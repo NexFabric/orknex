@@ -1,6 +1,6 @@
 # Orknex — Türkçe rehber
 
-Bu sayfa [README](README.md) dosyasının Türkçe bölümüdür: kurulum, ilk 10 dakika ve günlük kullanım. Ayrıntılı başvuru (komutlar, güvenlik, ayarlar) İngilizce [README](README.md) içindedir.
+Bu sayfa Türkçe ayrıntılı rehberdir: kurulum, ilk 10 dakika ve günlük kullanım. Kısa Türkçe ön sayfa için [README-TR.md](../README-TR.md), ayrıntılı başvuru (komutlar, güvenlik, ayarlar) için İngilizce [README](../README.md) ve [docs/](usage.md) dosyalarına bakın.
 
 ## Kurulum (adım adım)
 

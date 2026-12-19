@@ -6,7 +6,7 @@
 
 > **Early release (0.x).** Commands and settings may still change between minor versions; see the [changelog](CHANGELOG.md).
 
-Türkçe: [GUIDE.tr.md](GUIDE.tr.md)
+**🇹🇷 Türkçe okumak için: [README-TR.md](README-TR.md)**
 
 Run several AI coding agents (Claude Code, Codex, Gemini, Grok, Muse, Evren) side by side from one terminal. Each agent
 works in its own `tmux` session, they can message each other, and you stay in charge: every approval prompt waits for you.
@@ -84,7 +84,8 @@ In this documentation, the *operator* is you: the person at the terminal who sta
 | [docs/configuration.md](docs/configuration.md) | Config file, per-agent setup, usage limits, custom CLI rules |
 | [docs/security.md](docs/security.md) | Safety guarantees, per-CLI safety model, approval prompts |
 | [docs/development.md](docs/development.md) | Build, tests, troubleshooting, releases and versions |
-| [GUIDE.tr.md](GUIDE.tr.md) | Türkçe rehber |
+| [README-TR.md](README-TR.md) | Turkish version of this page |
+| [docs/rehber.tr.md](docs/rehber.tr.md) | Detailed Turkish guide: step-by-step install, first 10 minutes, roles, approval mode, Telegram, history |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 | [RULES.md](RULES.md) | One-page rules guide: roles, per-CLI safety, tool permissions |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System diagrams, state machine, security model |
