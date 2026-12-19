@@ -35,7 +35,7 @@ const TR = {
   menuHelp: 'Yardım',
 
   newTitle: 'Hangi yapay zekâ ile çalışmak istiyorsun?',
-  newNone: 'Bu bilgisayarda yapay zekâ aracı bulunamadı (Claude, Codex, Gemini, Grok, Muse, Evren). En az birini kur ve giriş yap; ayrıntı GUIDE.tr.md dosyasında "İlk 10 dakika" bölümünde.',
+  newNone: 'Bu bilgisayarda yapay zekâ aracı bulunamadı (Claude, Codex, Gemini, Grok, Muse, Evren). En az birini kur ve giriş yap; ayrıntı docs/rehber.tr.md dosyasında "İlk 10 dakika" bölümünde.',
   toolClaude: 'Claude (Anthropic)',
   toolCodex: 'Codex (OpenAI, ChatGPT)',
   toolGemini: 'Gemini (Google)',

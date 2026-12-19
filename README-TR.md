@@ -1,0 +1,106 @@
+# Orknex
+
+**Sadece orkestrasyon. Ofis politikası yok.**
+
+[![npm](https://img.shields.io/npm/v/@nexfabric/orknex)](https://www.npmjs.com/package/@nexfabric/orknex) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+> **Erken sürüm (0.x).** Komutlar ve ayarlar küçük sürümler arasında değişebilir; bkz. [değişiklik günlüğü](CHANGELOG.md).
+
+**🇬🇧 English version: [README.md](README.md)**
+
+Birden fazla yapay zekâ kodlama ajanını (Claude Code, Codex, Gemini, Grok, Muse, Evren) tek bir terminalden yan yana çalıştırın. Her ajan kendi `tmux` oturumunda çalışır, birbirlerine mesaj atabilirler ve kontrol sizde kalır: her onay isteği sizi bekler.
+
+## Neden Orknex
+
+- **Tüm ajanlar tek yerde.** Hepsini tek bir menüden başlatın, izleyin ve durdurun: `ork` yazın.
+- **Onaylarınız açık kalır.** Orknex, bir CLI'ın kendi onay sorularını atlayan başlatma bayraklarını reddeder. Onlara siz yanıt verirsiniz.
+- **Önce yerel.** Orknex'in kendisi yalnızca sizin makinenizde çalışır (`tmux`, SQLite, MCP). Web paneli `127.0.0.1` üzerinde dinler ve salt okunurdur.
+- **Ajanlar birbirleriyle konuşabilir.** Mesajlar yerel bir gelen kutusundan geçer, hiçbir zaman bir terminale yazılmaz.
+- **Kota mı doldu?** Bekleyen iş başka bir CLI'a aktarılabilir.
+
+## Kurulum
+
+```bash
+npm i -g @nexfabric/orknex     # `orknex`, `ork` ve `orknex-mcp` komutlarını PATH'e ekler
+```
+
+macOS veya Linux (Windows'ta WSL), Node.js `>= 20.15.0`, `tmux` **3.3 veya üstü**
+(`brew install tmux` / `sudo apt install tmux`; `npm` bunu sizin yerinize kurmaz), git ve giriş yapmış olduğunuz en az bir ajan CLI'ı gerekir. Ayrıntılar: [docs/usage.md](docs/usage.md). Bunun yerine kod üzerinde çalışmak için [docs/development.md](docs/development.md) dosyasına bakın.
+
+## Hızlı başlangıç
+
+Bir proje klasörüne gidin ve terminalde şunu yazın:
+
+```bash
+ork
+```
+
+Bu bir menü açar, yani hiçbir komutu ezberlemeniz gerekmez (menü dil ayarınızı izler; burada Türkçe gösteriliyor):
+
+```text
+Açık ajan yok.
+
+> 1. Yeni ajan başlat
+  2. Onaylar
+  3. Kapanan ajanları geri getir
+  4. Bitmiş kopyalara bak ve temizle
+  5. Kullanım
+  6. Web panelini aç
+  7. Diğer: roller, görevler, notlar, yorum
+  8. Ayarlar
+  9. Yardım
+  a. Çıkış
+
+↑↓ ile seç, Enter ile onayla, ya da satır başındaki numaraya ya da harfe bas. q: çıkış
+```
+
+1. **Yeni ajan başlat**'ı seçin, kullandığınız yapay zekâyı seçip onaylayın. Ajan bu klasörde açılır.
+2. Bir ajan izin istediğinde, sade bir dille açıklamasıyla birlikte **Onaylar** altında görünür. Kararı siz verirsiniz.
+3. Tüm ajanları tarayıcınızda canlı izlemek için **Web panelini aç**'ı seçin.
+
+Bir ajandan ayrılıp menüye dönmek için `Ctrl+b`, sonra `d` tuşlarına basın. Terminal penceresini kapatmak ajanı durdurur.
+
+Komut mu tercih edersiniz? Menü aynılarını çalıştırır:
+
+```bash
+ork claude w1                   # w1 adında bir Claude Code ajanı başlatır ve ona bağlanır
+ork status                      # çalışan ajanları listeler
+ork ui                          # web panelini başlatır ve tek kullanımlık giriş bağlantısını yazdırır
+ork approvals                   # bekleyen onay isteklerini ve kodlarını gösterir
+ork approve w1 --code <code>    # birini kendi terminalinizden yanıtlar (reddetmek için --deny ekleyin)
+ork --version                   # kurulu sürümü yazdırır
+```
+
+Bu belgelerde *operatör* sizsiniz: terminalin başındaki, ajanları başlatan ve onay isteklerini yanıtlayan kişi. *Orknex Stage* yerel web paneli (`ork ui`) demektir.
+
+## Belgeler
+
+| Dosya | İçinde ne var |
+| --- | --- |
+| [docs/rehber.tr.md](docs/rehber.tr.md) | Ayrıntılı Türkçe rehber: adım adım kurulum, ilk 10 dakika, roller, onay modu, Telegram, geçmiş kayıtları |
+| [docs/usage.md](docs/usage.md) | Menü, `ork` kısayolu, ajan ömrü, önkoşullar, adım adım ilk çalıştırma (İngilizce) |
+| [docs/commands.md](docs/commands.md) | CLI komutları ve MCP araçları başvurusu (İngilizce) |
+| [docs/configuration.md](docs/configuration.md) | Ayar dosyası, ajan başına kurulum, kullanım sınırları, özel CLI kuralları (İngilizce) |
+| [docs/security.md](docs/security.md) | Güvenlik garantileri, CLI başına güvenlik modeli, onay istekleri (İngilizce) |
+| [docs/development.md](docs/development.md) | Derleme, testler, sorun giderme, sürümler (İngilizce) |
+| [README.md](README.md) | Bu sayfanın İngilizcesi |
+| [CHANGELOG.md](CHANGELOG.md) | Her sürümde neyin değiştiği |
+| [RULES.md](RULES.md) | Tek sayfalık kurallar kılavuzu: roller, CLI başına güvenlik, araç izinleri |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Sistem diyagramları, durum makinesi, güvenlik modeli |
+| [SPEC-phase1.md](SPEC-phase1.md) | 1. aşama teknik şartname |
+
+## Güvenlik
+
+Onaylar hiçbir zaman kapatılmaz: Orknex, bir CLI'ın kendi onaylarını atlayan başlatma bayraklarını reddeder, mesaj gövdelerini asla bir terminale yazmaz, her ajana en az yetkiyi verir ve günlüklerdeki ve ekran görüntülerindeki gizli bilgileri maskeler. Web paneli salt okunurdur ve yalnızca tek kullanımlık yerel bir bağlantıyla erişilir. Ayrıntılar: [docs/security.md](docs/security.md). Bir güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
+
+## Katkı
+
+Depoyu çatallayın (fork) ve bir pull request açın; bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lisans
+
+[MIT](LICENSE)
+
+---
+
+Orknex bağımsız bir projedir. Başlatabildiği ajan araçlarının üreticileri olan Anthropic, OpenAI, Google, xAI, Meta ya da başka herhangi bir firmayla bağlantılı değildir, onlar tarafından onaylanmamıştır veya desteklenmemiştir; tüm ürün adları sahiplerine aittir.
