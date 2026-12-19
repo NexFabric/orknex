@@ -249,7 +249,7 @@ boundary. These guards stop ordinary use from an agent's shell, not a determined
 - agy iş bitince "How's the CLI experience so far?" anketi gösterir: bu onay sorusu değildir, ajan `boşta` görünür;
   yeni görev gelirken yönetici tek tuş (`0` = Skip) basıp anketi kapatır ve kayda `survey_skip` yazar.
 
-**[Kota dolarsa](./README.md#kota-dolunca-otomatik-aktarım)**
+**[Kota dolarsa](./README.md#usage-limits)**
 - Sürekli izlemek için `ork ui` açık kalsın. Altı CLI profilinde de ajan meşgul değilken en az 5 saniye
   görünen tanınmış kota uyarısı otomatik aktarımı tetikler. Panelde `KOTA DOLDU` görünür.
 - Orknex bekleyen, yanıtsız işi aynı projede aynı üst ajana bağlı, başka bir CLI kullanan uygun ve
