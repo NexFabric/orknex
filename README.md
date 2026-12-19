@@ -25,7 +25,7 @@ are signed in to.
 **Install:**
 
 ```bash
-npm i -g orknex     # puts `orknex`, `ork` and `orknex-mcp` on your PATH
+npm i -g @nexfabric/orknex     # puts `orknex`, `ork` and `orknex-mcp` on your PATH
 ```
 
 To work on the code instead, install from a checkout of this repository:
@@ -82,7 +82,7 @@ Görevi terminalden ver, ekibini Orknex Stage üzerinden izle.
 2. **tmux'u kur.** `npm` bunu senin yerine yapmaz.
    - Mac: `brew install tmux` (Homebrew yoksa önce https://brew.sh)
    - Ubuntu / Debian: `sudo apt install tmux` · Fedora: `sudo dnf install tmux` · Arch: `sudo pacman -S tmux`
-3. **Orknex'i kur:** `npm i -g orknex`. Kodu geliştirmek istersen depoyu indirip kaynaktan kur: `npm ci && npm run build`, sonra `npm link`.
+3. **Orknex'i kur:** `npm i -g @nexfabric/orknex`. Kodu geliştirmek istersen depoyu indirip kaynaktan kur: `npm ci && npm run build`, sonra `npm link`.
 4. **Kontrol et:** `ork --version` bir sürüm numarası yazmalı. Sonra `ork init` çalıştır; tmux eksikse sana kurulum komutunu söyler.
 5. **Başla:** bir proje klasörüne geç ve `ork` yaz. Menü açılır.
 

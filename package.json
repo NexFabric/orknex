@@ -1,5 +1,5 @@
 {
-  "name": "orknex",
+  "name": "@nexfabric/orknex",
   "version": "0.1.0",
   "type": "module",
   "description": "Small, safe multi-agent orchestrator over tmux, SQLite, and MCP",

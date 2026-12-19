@@ -3,7 +3,7 @@
 ## Supported versions
 
 Only the latest `0.x` minor release receives security fixes. Older minor releases are not patched; upgrade to the
-latest one (`npm i -g orknex@latest`). `ork --version` prints the version you have.
+latest one (`npm i -g @nexfabric/orknex@latest`). `ork --version` prints the version you have.
 
 ## Reporting a vulnerability
 
