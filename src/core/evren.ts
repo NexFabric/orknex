@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { OrknexError } from './errors.js';
+import { pick } from './i18n.js';
 
 /**
  * Evren LLM Gateway: an OpenAI-compatible third-party gateway that serves the model of `evren` agents.
@@ -101,15 +102,23 @@ export function parseEvrenEnv(content: string): Map<string, string> {
   return out;
 }
 
-const MISSING_FILE_MESSAGE =
-  'Evren env file not found: create ~/.config/evren/env (or set ORKNEX_EVREN_ENV_FILE) with EVREN_BASE_URL and EVREN_API_KEY';
+function missingFileMessage(): string {
+  return pick(
+    'Evren için anahtar dosyası yok. Evren, Codex programıyla çalışır; önce Codex\'in kurulu olduğundan emin ol. ' +
+      'Sonra ~/.config/evren/env dosyasını (ya da ORKNEX_EVREN_ENV_FILE ile gösterdiğin dosyayı) oluştur ve içine ' +
+      'EVREN_BASE_URL ile EVREN_API_KEY satırlarını yaz (dosya izni 600 olmalı).',
+    'The Evren key file is missing. Evren runs through the Codex program, so make sure Codex is installed first. ' +
+      'Then create ~/.config/evren/env (or the file named by ORKNEX_EVREN_ENV_FILE) with EVREN_BASE_URL and ' +
+      'EVREN_API_KEY lines (file mode 600).',
+  );
+}
 
 function readEnvFile(envFile: string): Map<string, string> {
   let stat: fs.Stats;
   try {
     stat = fs.lstatSync(envFile);
   } catch {
-    throw new OrknexError('VALIDATION_ERROR', MISSING_FILE_MESSAGE);
+    throw new OrknexError('VALIDATION_ERROR', missingFileMessage());
   }
   if (!stat.isFile()) {
     throw new OrknexError('VALIDATION_ERROR', 'Evren env file must be a regular file (not a symlink or directory)');

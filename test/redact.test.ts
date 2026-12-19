@@ -8,7 +8,7 @@ describe('redactSecrets', () => {
     const skKey = 'sk-proj-AbCdEfGhIjKlMnOpQrStUvWxYz123456';
     const ghToken = 'ghp_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890';
     const awsKey = 'AKIA1234567890ABCDEF';
-    const googleKey = 'AIzaSyDaGmWKa4JsXZ-HjGw7ISLn_3namBGt2E9';
+    const googleKey = 'AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz0123456';
     const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZ18xMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
     const authHeader = 'Authorization: Bearer my-super-secret-bearer-value';
     const basicHeader = 'Authorization: Basic dXNlcjpwYXNzd29yZA==';

@@ -402,7 +402,7 @@ describe('orknex worktrees', () => {
   it('offers the menu entry only when finished worktrees exist', () => {
     expect(mainItems({ open: 0, waiting: 0, resumable: 0 }, 'en').map((i) => i.id)).not.toContain('worktrees');
     const items = mainItems({ open: 0, waiting: 0, resumable: 0, worktrees: 2 }, 'tr');
-    expect(items.find((i) => i.id === 'worktrees')?.label).toBe('Bitmiş kopyaları temizle (2)');
+    expect(items.find((i) => i.id === 'worktrees')?.label).toBe('Bitmiş kopyalara bak ve temizle (2)');
   });
 
   describe('CLI', () => {

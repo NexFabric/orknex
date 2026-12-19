@@ -95,6 +95,17 @@ describe('menu logic', () => {
     expect(out).toContain('> 2. B');
     expect(printable('a\x1b[2Jb\x1b]0;t\x07c')).not.toMatch(/[\x00-\x1f]/);
   });
+
+  it('can hide the number shortcuts (used on the approval screen) and both languages have the keys it needs', () => {
+    const screen = { lines: ['x'], items: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], index: 0, hint: 'h', numbers: false };
+    const out = renderScreen(screen, false);
+    expect(out).not.toMatch(/\d\./);
+    expect(out).toContain('> ');
+    for (const lang of ['tr', 'en'] as const) {
+      expect(TEXTS[lang].hintNoNumbers).toMatch(/\S/);
+      expect(TEXTS[lang].telegramOffConfirm).toMatch(/\S/);
+    }
+  });
 });
 
 describe('menu language setting and folder check', () => {

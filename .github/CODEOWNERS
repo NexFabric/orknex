@@ -1,0 +1,8 @@
+# Every change needs a review from the maintainer; security-critical code and the release pipeline are called out.
+*                      @emrahub
+/src/core/             @emrahub
+/rules/                @emrahub
+/.github/              @emrahub
+/package.json          @emrahub
+/package-lock.json     @emrahub
+/SECURITY.md           @emrahub

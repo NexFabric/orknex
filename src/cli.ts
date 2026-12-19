@@ -235,6 +235,7 @@ Commands:
   audit      [--limit <n>] [--json]   ${pick('İşlem kaydını göster (kim ne yaptı)', 'Show the action log (who did what)')}
   setup-agy  [--remove] [--json]   ${pick('Tek seferlik: orknex MCP sunucusunu agy\'ye kaydet (ya da kaldır)', 'One-time: register (or remove) the orknex MCP server in agy')}
   setup-grok [--remove] [--json]   ${pick('Tek seferlik: orknex MCP sunucusunu grok\'a kaydet (ya da kaldır)', 'One-time: register (or remove) the orknex MCP server in grok')}
+  retention  [<days 7-3650>|forever] [--json]   ${pick('Geçmiş kayıtlar ne kadar saklanır (varsayılan: hep; sadece operatör)', 'How long the history is kept (default: forever; operator-only)')}
   telegram   setup [--chat-id <id>] | test | off | status   ${pick('Telefona giden bildirimler (sadece operatör)', 'Outbound phone notifications (operator-only)')}
   ui         [--port <n>] [--no-open]   ${pick('Canlı web panelini aç', 'Open the live web panel')}
 

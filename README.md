@@ -2,6 +2,8 @@
 
 **Just orchestration. No office politics.**
 
+One-page overview: https://nexfabric.github.io/orknex/
+
 Orknex is a local-first multi-agent orchestrator: it runs coding agents (Claude Code, Codex, Gemini `agy`,
 Grok, Muse and Evren) in isolated `tmux` sessions, lets them message each other through a SQLite inbox and MCP, and
 keeps every CLI's own approvals ON. You watch and steer everything from one terminal and a read-only local panel.
@@ -10,6 +12,9 @@ keeps every CLI's own approvals ON. You watch and steer everything from one term
 - Lets agents send messages to each other through a SQLite inbox and MCP tools.
 - Keeps each CLI's approval prompts on; you answer them yourself with `ork approvals`.
 - Shows every agent live in a local web panel bound to `127.0.0.1`, and can move pending work to another CLI when a quota runs out ([details](#usage-limits)).
+
+> Orknex is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI,
+> Google, xAI, Meta or any other vendor of the agent tools it can start; all product names belong to their owners.
 
 ## Quick start
 
@@ -89,12 +94,12 @@ Takılırsan:
 Komut ezberlemene gerek yok. Terminalde proje klasörüne geç ve sadece `ork` yaz.
 
 - İlk açılışta dili sorar (Türkçe / English); sonra **Ayarlar**'dan değiştirebilirsin.
-- Ok tuşları + Enter ile seçersin (ya da numarasına basarsın). `Esc` geri, `q` çıkış.
+- Ok tuşları + Enter ile seçersin (ya da numarasına basarsın). `Esc` ya da `q`: bir adım geri, ana ekranda çıkış.
 - Menüden: yeni ajan başlatma (rol seçerek), ajana bağlanma, onay verme / reddetme, kapananları geri getirme,
   **Diğer** (altında **Rollerim**, **Görevler** (GitHub hazırsa "GitHub issue'sunu bir ajana görev olarak ver" de burada) ve **Proje notları**),
   **Kullanım**, web panelini açıp kapatma (menü panelin tek seferlik bağlantısını senin için açar), ajan durdurma, ayarlar (Telegram kurulumu adım adım yazılıdır; geçmiş kayıtların ne kadar saklanacağı da burada) ve yardım.
 - Onay bekleyen varsa en üstte çıkar. Sorunun sade açıklaması ve risk seviyesi düğmelerin hemen üstünde yazar.
-  Hazır seçili olan **Geri**'dir; yanlışlıkla onaylamazsın.
+  Hazır seçili olan **Geri**'dir; yanlışlıkla onaylamazsın. Bu ekranda numara tuşları da kapalı.
 - Ajanın ekranındayken menüye dönmek için `Ctrl+b`, sonra `d`. Pencereyi kapatmak ajanı durdurur.
 
 ## The easy way: the menu (`ork`)
@@ -102,11 +107,11 @@ Komut ezberlemene gerek yok. Terminalde proje klasörüne geç ve sadece `ork` y
 You do not need to remember any command. Go to your project folder in a terminal and type just `ork`.
 
 - The first run asks for a language (Türkçe / English); change it later under **Settings**.
-- Pick with the arrow keys and Enter (or press the number). `Esc` goes back, `q` quits.
+- Pick with the arrow keys and Enter (or press the number). `Esc` or `q`: one step back, and quit on the main screen.
 - From the menu: start an agent (with or without a role), connect to one, approve or reject, bring back closed
-  agents, **My roles**, **Usage**, open or close the web panel (the menu opens its one-time access link for you), stop an agent, settings (including how long history is kept) and help.
+  agents, **Usage**, open or close the web panel (the menu opens its one-time access link for you), stop an agent, clean up finished copies (worktrees), **More** (roles, tasks, project notes, comments on changes), settings (including how long history is kept) and help.
 - Pending approvals appear at the top. A plain-language explanation and risk level sit right above the buttons,
-  and **Back** is preselected.
+  and **Back** is preselected. Number shortcuts are off on that screen, so a repeated key never approves.
 - To return from an agent to the menu press `Ctrl+b`, then `d`. Closing the window stops the agent.
 
 The menu opens only in your own terminal; in scripts, pipes and agent shells bare `ork` prints the help as
@@ -332,7 +337,7 @@ Orknex, ajanların ne yaptığının kaydını ve okunmuş mesajları kendi veri
 - Okunmamış mesajlar hiç silinmez. Claude, Codex, Gemini konuşma geçmişlerine dokunulmaz.
 
 History retention (`ork retention <days>|forever`, or Settings → History in the menu): by default everything is kept forever;
-with a number of days set, audit rows and answered messages older than that are deleted at most once a day. Unread messages
+with a number of days set, audit rows and read (acknowledged) messages older than that are deleted at most once a day. Unread messages
 and the agent CLIs' own conversation histories are never touched.
 
 ## Kullanım: hangi ajan ne kadar harcadı (`ork usage`)
@@ -518,7 +523,7 @@ and `--help` follow the language chosen in the menu; `--json` keys and values st
 | `orknex resume` | `<id\|name> \| --all [--json]` | Reopen ended `claude`/`codex`/`gemini`/`grok` agents with their old conversation as new agents. Operator terminal only; see [Yeniden başlatmadan sonra devam](#yeniden-başlatmadan-sonra-devam-ork-resume). |
 | `orknex mode` | `[<ana\|yardimci> <sor\|otomatik>] [--json]` | Show or set the Claude permission mode for operator-started (`ana`) / agent-started (`yardimci`) agents. Default `ana sor`, `yardimci otomatik`; applies to agents started afterwards. Changing it needs your own terminal. See [Claude onay modu](#claude-onay-modu-ork-mode). |
 | `orknex telegram` | `setup [--chat-id <id>] \| test \| off \| status [--json]` | Outbound-only phone notifications. Operator terminal only. See [Telegram bildirimi](#telegram-bildirimi-ork-telegram). |
-| `orknex retention` | `[<days 7-3650>\|hep\|forever] [--json]` | Show or set how long history is kept (audit rows and answered messages). Default: forever. A number deletes older rows, automatically at most once a day (from the `orknex ui` tracker and `status`); unread messages are never deleted. Config key `retention.days`; menu: Settings → History (Geçmiş kayıtlar). Operator terminal only. See [Geçmiş kayıtlar](#geçmiş-kayıtlar-ne-kadar-saklansın-ork-retention). |
+| `orknex retention` | `[<days 7-3650>\|hep\|forever] [--json]` | Show or set how long history is kept (audit rows and read messages). Default: forever. A number deletes older rows, automatically at most once a day (from the `orknex ui` tracker and `status`); unread messages are never deleted. Config key `retention.days`; menu: Settings → History (Geçmiş kayıtlar). Operator terminal only. See [Geçmiş kayıtlar](#geçmiş-kayıtlar-ne-kadar-saklansın-ork-retention). |
 | `orknex reconcile` | `[--json]` | Reconcile live tmux states, flush `deferred_busy` wakes, clean dead configs. |
 | `orknex attach` | `<id\|name>` | Attach interactively to the agent's tmux session (`Ctrl+b` then `d` detaches). Operator only: needs your own terminal, refused inside agent panes. |
 | `orknex approvals` | `[--json]` | List agents waiting for an approval: the redacted prompt box and a 6-character code. |
@@ -566,8 +571,9 @@ context window orknex passes. They are not silenced on purpose: that would need 
 
 ### Evren agents (optional: Codex harness on an OpenAI-compatible gateway)
 
-This provider is optional and off unless its env file exists (see Credentials); nothing personal or
-project-specific is built into the core.
+This provider is optional and off unless its env file exists (see Credentials). No account or key is built in;
+the default model list is in `src/core/evren.ts`. Evren is an OpenAI-compatible gateway; any such provider works
+the same way.
 
 `ork evren [name] [--model <id>]` (or `orknex start --cli evren --model <id>`,
 MCP `agent_start` with `cli: "evren", model`) launches the `codex` TUI with its
@@ -588,8 +594,7 @@ is written to `~/.codex`.
   `evren-key` prints only the key, refuses a terminal stdout, refuses inside a
   shell carrying an orknex agent identity, and writes errors as one non-secret
   line to stderr (exit 1). It writes no audit entry.
-- **Models** (tool-capable on Evren): `deepseek-v4.1-flash` (**default**: in the
-  lead's benchmark it used tools correctly and was the fastest), `glm-5.3`,
+- **Models** (tool-capable on Evren): `deepseek-v4.1-flash` (**default**), `glm-5.3`,
   `qwen3.8-flash-next`, `gemma-4-31b`, `qwen3-vl-30b`. Codex has no metadata
   for these ids, so Orknex also passes `model_context_window` and
   `model_auto_compact_token_limit` (80% of the window) from a static table;
@@ -598,8 +603,8 @@ is written to `~/.codex`.
 - **Default model:** set `"integrations": { "evrenModel": "glm-5.3" }` in
   `~/.orknex/config.json` (absent = `deepseek-v4.1-flash`); `--model` overrides
   it per launch. `--model` is rejected for every other CLI.
-- **Data leaves the machine:** Evren is a third-party gateway (evren-llmapi;
-  free until 2027-01-01). Prompts, file contents and tool output the agent
+- **Data leaves the machine:** Evren is a third-party gateway (evren-llmapi).
+  Prompts, file contents and tool output the agent
   reads are sent to it. Never use `evren` agents on secrets, credentials or
   customer data.
 - If the env file, base URL or key is missing, `agent_start` fails with a
@@ -805,7 +810,7 @@ Notes:
   variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY` and the like) and `SSH_AUTH_SOCK` are
   kept, and those sign-in keys are therefore visible to every agent. Worktree setup `run` steps get none of the sign-in
   keys. The tmux server reads the environment once: stop all agents so it restarts for a change to apply.
-- **`retention.days`:** absent = history is kept forever (default); `7`–`3650` deletes audit rows and answered messages
+- **`retention.days`:** absent = history is kept forever (default); `7`–`3650` deletes audit rows and read messages
   older than that, at most once a day. Set it with `ork retention` or the menu (Settings → History), not by hand.
 - **`limits.stuckMessageSec`:** a message still unread after this many seconds (default 600) is shown as
   stuck in `inbox`, `status` and the panel.

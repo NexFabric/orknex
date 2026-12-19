@@ -123,7 +123,7 @@ function readKeys(): Promise<Key[]> {
 async function choose<T extends string>(
   lines: readonly string[],
   items: readonly MenuItem<T>[],
-  opts: { preselect?: T; hint?: TextKey } = {},
+  opts: { preselect?: T; hint?: TextKey; noDigits?: boolean } = {},
 ): Promise<T | null> {
   let index = Math.max(0, items.findIndex((item) => item.id === opts.preselect));
   for (;;) {
@@ -131,8 +131,13 @@ async function choose<T extends string>(
     if (!plain) {
       process.stdout.write('\x1b[?25l');
     }
-    process.stdout.write(renderScreen({ lines, items, index, hint: t(opts.hint ?? 'hint') }, color));
+    process.stdout.write(
+      renderScreen({ lines, items, index, hint: t(opts.hint ?? 'hint'), numbers: opts.noDigits !== true }, color),
+    );
     for (const key of await readKeys()) {
+      if (opts.noDigits === true && typeof key === 'object') {
+        continue;
+      }
       const next = step(index, items.length, key);
       index = next.index;
       if (next.done === 'interrupt') {
@@ -355,7 +360,7 @@ async function newAgent(agents: readonly AgentListItem[]): Promise<void> {
       ...(role !== undefined ? [t('newRoleChosen', { name: roleLabel(role) })] : []),
       ...(withRoles ? [] : [t('newRoleUnavailable')]),
       t('newConfirmNote'),
-      ...(withCopy ? ['', t('newCopyNote')] : []),
+      ...(withCopy ? ['', t('newCopyNote')] : ['', t('newNoWorktree')]),
       '',
       t('leaveHint'),
       t('closeWarning'),
@@ -437,6 +442,7 @@ const ROLE_LABELS: Readonly<Record<string, TextKey>> = {
   tester: 'roleTester',
   reviewer: 'roleReviewer',
   coder: 'roleCoder',
+  advisor: 'roleAdvisor',
 };
 
 /** The first line of a role's own text, so a role the operator wrote says what it does. */
@@ -510,7 +516,7 @@ async function showRole(role: Role): Promise<void> {
       roleLabel(role),
       '',
       ...role.instructions.split('\n').map((line) => `  │ ${printable(line)}`),
-      ...(role.name === 'reviewer' ? ['', t('rolesReviewerNote')] : []),
+      ...(role.name === 'reviewer' || role.name === 'advisor' ? ['', t('rolesReviewerNote')] : []),
     ],
     [
       backItem(),
@@ -585,14 +591,16 @@ async function connect(agents: readonly AgentListItem[]): Promise<void> {
   }
 }
 
-async function approvals(): Promise<void> {
+async function approvals(agents: readonly AgentListItem[] = []): Promise<void> {
   clear();
   const result = readCli<PendingApproval[]>(['approvals']);
   if ('error' in result) {
     await message(t('errorGeneric'), result.error);
     return;
   }
-  const pending = result.data;
+  // An agent that hit its usage limit is not asking for approval; the main screen does not count it either.
+  const limited = new Set(agents.filter((a) => a.limitNotice).map((a) => a.id));
+  const pending = result.data.filter((p) => !limited.has(p.agentId));
   if (pending.length === 0) {
     await message(t('approvalsNone'));
     return;
@@ -617,8 +625,11 @@ async function approvals(): Promise<void> {
             backItem(),
           ];
     // "Back" is preselected so a repeated Enter never approves anything.
+    // No number shortcuts here: a repeated or typed-ahead "1" must never approve.
     const picked = await choose(p.code === null ? [...lines, '', t('approvalsElsewhere')] : lines, items, {
       preselect: 'back',
+      hint: 'hintNoNumbers',
+      noDigits: true,
     });
     if (picked === null || picked === 'back') {
       return;
@@ -669,6 +680,9 @@ async function tasks(agents: readonly AgentListItem[]): Promise<void> {
       } else if (task.blockedReason === 'agent_not_active') {
         lines.push(`      ${t('taskAgentGone')}`);
       }
+    }
+    if (all.length > 15) {
+      lines.push(t('tasksMore', { n: String(all.length - 15) }));
     }
     const picked = await choose(lines, [
       { id: 'add', label: t('tasksAdd') },
@@ -875,6 +889,8 @@ let panelAccessUrl: string | null = null;
 
 /** Starts a detached panel and reads its access URL from the first stdout line; null when it never came up. */
 async function startPanel(port: number): Promise<boolean> {
+  // Every start has a new token; a URL left from an earlier panel of this menu would open a 401 page.
+  panelAccessUrl = null;
   // Detached, so it neither blocks the menu nor dies with it. stdout is a pipe only to learn the token URL.
   const child = spawn(process.execPath, [cliPath, 'ui', '--no-open', '--port', String(port)], {
     detached: true,
@@ -931,7 +947,7 @@ async function panel(): Promise<void> {
   }
   if (!(await panelIsUp(port))) {
     if (!(await startPanel(port))) {
-      await message(t('panelFailed'));
+      await message(t('panelFailed', { port: String(port) }));
       return;
     }
   }
@@ -948,6 +964,7 @@ async function panel(): Promise<void> {
   if (picked === 'close' && pid !== null) {
     process.kill(pid, 'SIGTERM');
     fs.rmSync(panelPidFile(), { force: true });
+    panelAccessUrl = null;
     await message(t('panelClosed'));
   }
 }
@@ -1073,7 +1090,19 @@ async function settings(): Promise<void> {
           backItem(),
         ],
       );
-      if (value !== null && value !== 'back') {
+      if (value === 'off') {
+        // Turning it off deletes the saved token, so ask first (the default answer is "no").
+        const sure = await choose(
+          [t('telegramOffConfirm')],
+          [
+            { id: 'no', label: t('stopNo') },
+            { id: 'yes', label: t('telegramOffYes') },
+          ],
+        );
+        if (sure === 'yes') {
+          await runAndShow(['telegram', 'off']);
+        }
+      } else if (value !== null && value !== 'back') {
         await runAndShow(['telegram', value]);
       }
     } else if (picked === 'retention') {
@@ -1081,7 +1110,10 @@ async function settings(): Promise<void> {
         [t('retentionTitle'), '', ...t('retentionNote').split('\n')],
         [
           { id: 'hep', label: t('retentionChooseForever') },
-          ...RETENTION_CHOICES.map((days) => ({ id: String(days), label: t('retentionChooseDays', { days: String(days) }) })),
+          // A value set with `ork retention <days>` stays visible and selectable.
+          ...[...new Set([...RETENTION_CHOICES, ...(keepDays === null ? [] : [keepDays])])]
+            .sort((a, b) => a - b)
+            .map((days) => ({ id: String(days), label: t('retentionChooseDays', { days: String(days) }) })),
           backItem(),
         ],
         { preselect: keepDays === null ? 'hep' : String(keepDays) },
@@ -1151,7 +1183,7 @@ async function mainLoop(): Promise<void> {
         await connect(overview.agents);
         break;
       case 'approvals':
-        await approvals();
+        await approvals(overview.agents);
         break;
       case 'resume':
         await resume(overview.resumable, overview.resumableNames ?? '');

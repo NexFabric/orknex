@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orknex — local-first orchestration for coding agents</title>
+<meta name="description" content="Run Claude Code, Codex, Gemini, Grok and more side by side in isolated tmux sessions. Agents talk through a local inbox. Every approval stays yours.">
+<style>
+  :root { --bg:#0e1116; --card:#161b22; --line:#262d38; --text:#e6edf3; --mute:#9aa7b4; --accent:#7ee0b0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:20px 0; }
+  .logo { font-weight:700; font-size:20px; letter-spacing:.3px; }
+  .lang button { background:none; border:1px solid var(--line); color:var(--mute); padding:4px 10px; border-radius:6px; cursor:pointer; font:inherit; font-size:14px; }
+  .lang button[aria-pressed="true"] { color:var(--text); border-color:var(--accent); }
+  .hero { padding:64px 0 40px; }
+  h1 { font-size:clamp(34px,6vw,56px); line-height:1.1; margin:0 0 20px; }
+  .lead { font-size:20px; color:var(--mute); max-width:680px; margin:0 0 28px; }
+  .btns a { display:inline-block; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600; margin:0 10px 10px 0; }
+  .primary { background:var(--accent); color:#06281a; }
+  .ghost { border:1px solid var(--line); color:var(--text); }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; overflow-x:auto; font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  h2 { font-size:28px; margin:56px 0 18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .card h3 { margin:0 0 8px; font-size:18px; }
+  .card p { margin:0; color:var(--mute); font-size:16px; }
+  .flow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:15px; }
+  .flow span { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px; }
+  .flow i { color:var(--mute); font-style:normal; }
+  .clis span { display:inline-block; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 14px; margin:0 8px 8px 0; font-size:15px; }
+  footer { border-top:1px solid var(--line); margin-top:64px; padding:28px 0 48px; color:var(--mute); font-size:15px; }
+  [data-l] { display:none; }
+  html[data-lang="en"] [data-l="en"], html[data-lang="tr"] [data-l="tr"] { display:revert; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Orknex</div>
+    <div class="lang" role="group" aria-label="Language" id="lang-switch" hidden>
+      <button id="b-en" aria-pressed="true">EN</button>
+      <button id="b-tr" aria-pressed="false">TR</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Just orchestration.<br>No office politics.</h1>
+    <p class="lead" data-l="en">Run several coding agents side by side, each in its own isolated terminal. They message each other, you watch everything in one place, and every approval stays yours.</p>
+    <p class="lead" data-l="tr">Birden fazla kodlama ajanını yan yana, her biri kendi izole terminalinde çalıştırın. Ajanlar birbirine mesaj atar, her şeyi tek yerden izlersiniz, her onay sizde kalır.</p>
+    <div class="btns">
+      <a class="primary" href="#start"><span data-l="en">Get started</span><span data-l="tr">Başla</span></a>
+      <a class="ghost" href="https://github.com/NexFabric/orknex">GitHub</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid">
+      <div class="card">
+        <h3 data-l="en">Many agents, one view</h3><h3 data-l="tr">Çok ajan, tek ekran</h3>
+        <p data-l="en">Claude Code, Codex, Gemini, Grok and Muse each run in their own tmux session. A local web panel shows who is working, waiting or done.</p>
+        <p data-l="tr">Claude Code, Codex, Gemini, Grok ve Muse kendi tmux oturumunda çalışır. Yerel web paneli kimin çalıştığını, beklediğini ya da bitirdiğini gösterir.</p>
+      </div>
+      <div class="card">
+        <h3 data-l="en">They talk to each other</h3><h3 data-l="tr">Birbirleriyle konuşurlar</h3>
+        <p data-l="en">Agents hand work to one another through a local SQLite inbox and MCP tools. Orknex only sends a fixed wake-up nudge, and only when an agent is idle.</p>
+        <p data-l="tr">Ajanlar yerel bir SQLite gelen kutusu ve MCP araçlarıyla birbirine iş devreder. Orknex yalnızca ajan boştayken sabit bir uyandırma mesajı gönderir.</p>
+      </div>
+      <div class="card">
+        <h3 data-l="en">Approvals stay yours</h3><h3 data-l="tr">Onaylar sizde kalır</h3>
+        <p data-l="en">Each CLI keeps its own permission prompts on. You answer them from your own terminal with a one-time code.</p>
+        <p data-l="tr">Her CLI kendi izin sorularını açık tutar. Siz bunları kendi terminalinizden tek kullanımlık kodla yanıtlarsınız.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-l="en">How it works</h2><h2 data-l="tr">Nasıl çalışır</h2>
+    <div class="flow">
+      <span data-l="en">You</span><span data-l="tr">Siz</span><i>→</i><span>ork</span><i>→</i><span data-l="en">agents in tmux</span><span data-l="tr">tmux içinde ajanlar</span><i>⇄</i><span data-l="en">SQLite inbox + MCP</span><span data-l="tr">SQLite gelen kutusu + MCP</span><i>→</i><span data-l="en">local panel (127.0.0.1)</span><span data-l="tr">yerel panel (127.0.0.1)</span>
+    </div>
+    <p style="color:var(--mute)" data-l="en">Orknex itself runs on your machine and adds no cloud service, account or telemetry.</p>
+    <p style="color:var(--mute)" data-l="tr">Orknex kendi makinenizde çalışır; bulut servisi, hesap ya da izleme eklemez.</p>
+  </section>
+
+  <section id="start">
+    <h2 data-l="en">Get started</h2><h2 data-l="tr">Başlayın</h2>
+<pre>npm i -g orknex
+cd your-project
+ork claude w1      # start a Claude Code agent
+ork ui             # open the local panel
+ork approvals      # answer pending approvals</pre>
+    <p style="color:var(--mute)" data-l="en">Needs macOS or Linux, Node.js 20.15+, tmux 3.3+, and at least one agent CLI you are signed in to.</p>
+    <p style="color:var(--mute)" data-l="tr">macOS veya Linux, Node.js 20.15+, tmux 3.3+ ve giriş yapılmış en az bir ajan CLI'ı gerekir.</p>
+    <div class="clis">
+      <span>Claude Code</span><span>Codex</span><span>Gemini</span><span>Grok</span><span>Muse</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>MIT · NexFabric</span> · <span>Independent project, not affiliated with or endorsed by the tool vendors named here.</span> ·
+    <a href="https://github.com/NexFabric/orknex">GitHub</a> ·
+    <a href="https://github.com/NexFabric/orknex/blob/main/SECURITY.md">Security</a> ·
+    <a href="https://github.com/NexFabric/orknex/blob/main/CHANGELOG.md">Changelog</a>
+  </footer>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    function set(l) {
+      root.setAttribute('data-lang', l); root.lang = l;
+      document.getElementById('b-en').setAttribute('aria-pressed', String(l === 'en'));
+      document.getElementById('b-tr').setAttribute('aria-pressed', String(l === 'tr'));
+    }
+    var nav = (navigator.language || 'en').toLowerCase();
+    document.getElementById('lang-switch').hidden = false;
+    set(nav.indexOf('tr') === 0 ? 'tr' : 'en');
+    document.getElementById('b-en').onclick = function () { set('en'); };
+    document.getElementById('b-tr').onclick = function () { set('tr'); };
+  })();
+</script>
+</body>
+</html>

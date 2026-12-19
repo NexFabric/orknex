@@ -20,8 +20,8 @@ Orknex is a local-first, security-hardened multi-agent orchestrator over `tmux`,
   - `npm run build` — compiles `dist/` and sets `chmod +x dist/cli.js dist/mcp.js`
   - `npm test` — runs `pretest` (`npm run build`) then `vitest run`
   - `npm run gate` — typecheck + full test suite (~15 s): **the merge gate, run locally before every merge**
-- **CI:** `.github/workflows/ci.yml` (`ci / gate`) runs the same on PRs and `main`, but it is advisory (no branch
-  protection/auto-merge on this plan). The local `npm run gate` decides.
+- **CI:** `.github/workflows/ci.yml` (`ci / gate`) runs the same on PRs and `main`. On the public repository `main` is protected: a
+  pull request, a code-owner review and a passing `ci / gate` are required. `npm run gate` runs the same checks locally.
 
 ## Non-Negotiable Invariants
 

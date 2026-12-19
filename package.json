@@ -36,7 +36,8 @@
     "rules",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "!dist/**/*.map"
   ],
   "bin": {
     "orknex": "./dist/cli.js",

@@ -6,5 +6,5 @@ Be respectful and constructive in issues, pull requests and discussions. Disagre
 Unacceptable behaviour includes harassment, personal attacks, publishing others' private information without
 consent, and other conduct that a reasonable person would find inappropriate in a professional setting.
 
-To report a concern, contact the maintainers via GitHub's private reporting (the "Report a vulnerability" button on
-the repository's Security tab). The maintainers will review the report and respond. Enforcement follows the Contributor Covenant's guidelines.
+To report a concern, e-mail the maintainer at emrah@pulsarnex.com. Security vulnerabilities go through the
+private reporting path in SECURITY.md instead. The maintainers will review the report and respond. Enforcement follows the Contributor Covenant's guidelines.
