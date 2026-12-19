@@ -11,6 +11,12 @@ move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `n
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-20
+
+### Fixed
+
+- `ork ui` and the menu now say where an already open panel is, why its access link cannot be shown again, and how to close it (for example `kill <pid>`), instead of a bare error or "started somewhere else".
+
 ## [0.1.3] - 2026-12-20
 
 ### Changed

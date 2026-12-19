@@ -4,6 +4,7 @@
  * (The one thing it writes itself is its own language preference.)
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { findPanelListenerPid } from './core/panel-owner.js';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -922,6 +923,13 @@ async function startPanel(port: number): Promise<boolean> {
   return true;
 }
 
+/** Where an already running panel lives and how to close it, without ever signalling it from here. */
+function elsewhereText(port: number): string {
+  const pid = findPanelListenerPid(port);
+  const how = pid === null ? t('panelStopCtrlC') : t('panelStopKill', { pid: String(pid) });
+  return t('panelElsewhere', { url: `http://127.0.0.1:${port}`, how });
+}
+
 async function panel(): Promise<void> {
   if (!hasConfig()) {
     await message(t('panelNeedsSetup'));
@@ -935,7 +943,7 @@ async function panel(): Promise<void> {
       // A running panel's token is unknown here (memory-only by design): restart our own, never someone else's.
       const old = ownPanelPid();
       if (old === null) {
-        await message(t('panelElsewhere'));
+        await message(elsewhereText(port));
         return;
       }
       process.kill(old, 'SIGTERM');
@@ -958,7 +966,7 @@ async function panel(): Promise<void> {
   const lines = [
     t('panelOpened', { url }),
     '',
-    ...(pid === null ? [t('panelElsewhere')] : [t('panelStarted'), t('panelHowStop')]),
+    ...(pid === null ? [elsewhereText(port)] : [t('panelStarted'), t('panelHowStop')]),
   ];
   const picked = await choose(lines, [backItem(), ...(pid === null ? [] : [{ id: 'close', label: t('panelClose') }])]);
   if (picked === 'close' && pid !== null) {
