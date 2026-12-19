@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "fake secrets used as redaction test fixtures"
+paths = [
+  '''test/redact\.test\.ts''',
+  '''test/rules-hardening\.test\.ts''',
+  '''test/operator-approval\.test\.ts''',
+]

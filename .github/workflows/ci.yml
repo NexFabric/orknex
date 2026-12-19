@@ -1,0 +1,45 @@
+name: ci
+
+# Fast gate: typecheck + build + the full vitest suite (~15 s locally, incl. the isolated real-tmux
+# safety tests). One job, so its result is the single check to look at before merging.
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded PR runs are cancelled; main runs are never cancelled and queue serially.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install tmux (real-tmux safety tests use an isolated socket)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tmux
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      # pretest builds dist/ (tests exercise the compiled CLI too).
+      - run: npm test

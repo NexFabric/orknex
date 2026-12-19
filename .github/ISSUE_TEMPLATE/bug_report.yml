@@ -1,0 +1,86 @@
+name: Bug report
+description: Something Orknex does wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security problem, do not use this form: see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Orknex version
+      description: Output of `ork --version`
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "macOS 15 / Ubuntu 24.04"
+    validations:
+      required: true
+  - type: input
+    id: tmux
+    attributes:
+      label: tmux version
+      description: Output of `tmux -V`
+      placeholder: "tmux 3.4"
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: Output of `node -v`
+      placeholder: "v22.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: agent-cli
+    attributes:
+      label: Agent CLI involved
+      options:
+        - Claude Code
+        - Codex
+        - Gemini (agy)
+        - Grok
+        - Muse
+        - Evren
+        - Not sure / not agent-specific
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence of commands that shows the problem.
+      placeholder: |
+        1. ork init
+        2. ork claude w1
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Paste the error text or the relevant output.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed API keys, tokens, passwords and other secrets from this report.
+          required: true
+        - label: I removed terminal screen text and file contents that contain private data.
+          required: true

@@ -1,0 +1,58 @@
+{
+  "cli": "codex",
+  "binary": "codex",
+  "args": [
+    "-a",
+    "on-request",
+    "-s",
+    "workspace-write",
+    "-c",
+    "mcp_servers.orknex.command=\"{{mcpCommand}}\"",
+    "-c",
+    "mcp_servers.orknex.args=[\"{{mcpEntry}}\",\"--identity-file\",\"{{mcpConfigPath}}\"]",
+    "-c",
+    "mcp_servers.orknex.env={ORKNEX_HOME=\"{{orknexHome}}\"}",
+    "-c",
+    "mcp_servers.orknex.tool_timeout_sec=120",
+    "{{mcpAutoApproveArgs}}"
+  ],
+  "supportsAllowedTools": false,
+  "forbiddenArgs": [
+    "--dangerously-bypass-approvals-and-sandbox",
+    "--dangerously-bypass-hook-trust",
+    "--approve-for-me",
+    "--ask-for-approval=never",
+    "--sandbox=danger-full-access",
+    "danger-full-access"
+  ],
+  "tmuxSize": {
+    "cols": 120,
+    "rows": 35
+  },
+  "startupGraceSec": 15,
+  "submitDelayMs": 500,
+  "chromeLines": 6,
+  "wakeNudge": "You have unread orknex messages. Call the inbox_read MCP tool, handle the request, reply via agent_send (set replyTo to the messageId you answer), and mark processed messages with inbox_ack.",
+  "systemPromptTemplate": "You are an Orknex-managed agent (id={{agentId}}, name={{name}}, parent={{parentLabel}}).",
+  "patterns": {
+    "waitingApproval": [
+      "Enter to confirm",
+      "Do you want to (proceed|allow|run|create|edit)",
+      "(enter|Enter) (to )?select",
+      "esc back",
+      "(Approve|Deny|Yes, proceed|Allow once|Allow always|Would you like to run)",
+      "Allow the .* MCP server to run tool",
+      "enter to submit \\| esc to cancel",
+      "(Allow for this session|Always allow)"
+    ],
+    "busy": [
+      "(esc|Esc) to interrupt",
+      "esc to cancel",
+      "(tab|Tab) to queue message",
+      "Working \\(\\d+"
+    ],
+    "idleAll": [
+      "(\\? for shortcuts|context left|Ask Codex)"
+    ]
+  }
+}

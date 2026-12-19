@@ -1,0 +1,71 @@
+{
+  "name": "orknex",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Small, safe multi-agent orchestrator over tmux, SQLite, and MCP",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NexFabric/orknex.git"
+  },
+  "homepage": "https://github.com/NexFabric/orknex#readme",
+  "bugs": {
+    "url": "https://github.com/NexFabric/orknex/issues"
+  },
+  "keywords": [
+    "tmux",
+    "multi-agent",
+    "orchestrator",
+    "mcp",
+    "claude",
+    "codex",
+    "gemini",
+    "sqlite",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20.15.0"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "files": [
+    "dist",
+    "rules",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "bin": {
+    "orknex": "./dist/cli.js",
+    "ork": "./dist/cli.js",
+    "orknex-mcp": "./dist/mcp.js"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc && chmod +x dist/cli.js dist/mcp.js",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "gate": "npm run typecheck && npm test",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "better-sqlite3": "^12.11.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
