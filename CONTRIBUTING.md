@@ -47,7 +47,7 @@ These come from [CLAUDE.md](./CLAUDE.md), the project contract. Read it before a
 ## Changelog
 
 Add every user-visible change under `## [Unreleased]` in [CHANGELOG.md](./CHANGELOG.md). Maintainers turn that
-section into a version when they release; the steps are in the README under "Releases and versions".
+section into a version when they release; the steps are in docs/development.md under "Releases and versions".
 
 ## Pull requests
 
