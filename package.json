@@ -1,7 +1,6 @@
 {
   "name": "orknex",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Small, safe multi-agent orchestrator over tmux, SQLite, and MCP",
   "license": "MIT",

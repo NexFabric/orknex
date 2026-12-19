@@ -1,7 +1,6 @@
 name: publish
 
-# INERT until a release. This workflow runs only when a GitHub release is published.
-# While package.json has `"private": true`, `npm publish` refuses, so a release cannot publish by accident.
+# Runs only when a GitHub release is published, and then only after the maintainer approves the `npm` environment.
 # No npm token is stored: publishing uses npm trusted publishing (OIDC, `id-token: write`), which the
 # maintainer enables on npmjs.com for this repository, this workflow file and the `npm` environment.
 # The tests run in a job that has no publish rights; the publish job installs without running dependency
