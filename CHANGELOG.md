@@ -11,6 +11,13 @@ move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `n
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
+### Changed
+
+- The README is shorter and fits the npm page: the Turkish guide moved to `README.tr.md`, and the top now has badges, an early-release note and a short glossary.
+- The package is published from GitHub Actions with provenance from this version on.
+
 ## [0.1.0] - 2026-12-19
 
 First public release.

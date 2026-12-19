@@ -1,6 +1,6 @@
 {
   "name": "@nexfabric/orknex",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Small, safe multi-agent orchestrator over tmux, SQLite, and MCP",
   "license": "MIT",
@@ -34,6 +34,7 @@
     "dist",
     "rules",
     "README.md",
+    "README.tr.md",
     "LICENSE",
     "CHANGELOG.md",
     "!dist/**/*.map"
