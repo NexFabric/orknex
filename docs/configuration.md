@@ -142,6 +142,11 @@ Set `ORKNEX_HOME` to override `~/.orknex`.
 ```
 
 Notes:
+- **Ranges (validated on load):** `tmuxSocket` only letters, digits, `.`, `_`, `-`; `limits.maxAgents` ≥ 1; `limits.maxDepth` ≥ 0;
+  `limits.maxMessagesPerMinute` 1–10000; `worktreeSetupTimeoutSec` 1–7200; `worktreeSetupPortRange` two ports from 1024 to 65535
+  with `from` ≤ `to`; `worktreeSetup` per repo: at most 100 `copy` entries and 50 `run` steps of at most 200 arguments, each up
+  to 8192 characters. `defaultCli` is currently informational (the CLI is always chosen at start). `notifications.telegram.enabled`
+  is written by `ork telegram`, not edited by hand.
 - **`allowedDirs`:** Add every project directory agents are permitted to run in.
   Symlinks escaping these directories and `..` traversals are rejected.
 - **`permissions.autoAllowMcpTools`:** An allowlist. Only the exact names

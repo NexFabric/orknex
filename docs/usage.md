@@ -152,7 +152,9 @@ Only agents launched after this behavior shipped carry the close-terminal hook; 
 
 ---
 
-## Installation
+## Installation from source (contributors)
+
+Most people only need `npm i -g @nexfabric/orknex` (see the README). To run a checkout instead:
 
 ```bash
 cd /path/to/orknex
@@ -217,7 +219,7 @@ is not on your `PATH` (add `export PATH="$HOME/.local/bin:$PATH"` to your shell 
 8. **Open the Orknex Stage dashboard (`127.0.0.1`, read-only):**
    ```bash
    orknex ui
-   # Opens http://127.0.0.1:4321 in your browser (Ctrl+C to stop)
+   # Prints and opens a one-time link (http://127.0.0.1:4321/?k=<token>) in your browser (Ctrl+C to stop)
    # Tabs `Görevler` (who gave which task to whom, its state and the reply),
    # `Değişiklikler` (the selected agent's code changes, read-only) and `Mesajlar`;
    # `Çalışmalar` and `Denetim kaydı` under "Diğer". Approval strip on top,

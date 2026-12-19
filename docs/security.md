@@ -18,7 +18,7 @@ Safety guarantees, the per-CLI safety model and how approval prompts are handled
   mode) and `muse` with `--approval-mode untrusted` (rejecting `--yolo`,
   `--disable-approval`, `--disable-sandbox`, `--trust-workspace`, `never`).
   `evren` runs the same `codex` binary under the same codex guard plus a
-  provider pin (see "Evren agents" below).
+  provider pin (see [Evren agents](configuration.md)).
   See "Safety model per CLI" below: grok and muse do not ask before every
   action the way claude's manual mode does.
 - **Zero raw terminal injection:** Message bodies are stored in SQLite, never
@@ -79,7 +79,6 @@ The approval mode stays (`manual` / `request-review`); Orknex only pre-allows a 
 |---|---|---|
 | `claude` | `Read(//<cwd>/**)` (also Grep/Glob), `Read`/`Edit(//<outDir>/**)`, `WebSearch`, `WebFetch(domain:<d>)` | `Bash`, `NotebookEdit`, `Edit(//<cwd>/**)` (covers Write) |
 | `gemini` | `read(<cwd>)`, `read(<outDir>)`, `write_file(<outDir>)`, `read_url(<d>)` (agy matches a directory only in this bare form) | `command(*)`, `write_file(<cwd>)`, `mcp(<server>/*)` for every other agy MCP server (agy deny beats allow) |
-
 | `codex` | Launches `-a never -s workspace-write -C <outDir>` with `sandbox_workspace_write.{network_access=false, writable_roots=[], exclude_slash_tmp=true, exclude_tmpdir_env_var=true}`: nothing prompts, escalations fail inside the sandbox, only `outDir` is writable, no network (`webDomains` refused); the repo stays readable, name its path in the task | repo writes, network, anything outside the sandbox |
 
 `outDir` is `~/.orknex/out/<agentId>` (outside the repo, `0700`, returned by `start`); domains are plain hostnames

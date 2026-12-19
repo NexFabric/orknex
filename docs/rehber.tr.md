@@ -207,10 +207,6 @@ Orknex, ajanların ne yaptığının kaydını ve okunmuş mesajları kendi veri
 - `ork retention` — şu anki ayar · `ork retention 90` — 90 günden eskileri sil (7–3650) · `ork retention hep` — hep sakla
 - Okunmamış mesajlar hiç silinmez. Claude, Codex, Gemini konuşma geçmişlerine dokunulmaz.
 
-History retention (`ork retention <days>|forever`, or Settings → History in the menu): by default everything is kept forever;
-with a number of days set, audit rows and read (acknowledged) messages older than that are deleted at most once a day. Unread messages
-and the agent CLIs' own conversation histories are never touched.
-
 ## Kullanım: hangi ajan ne kadar harcadı (`ork usage`)
 
 `ork usage` yaz, ya da menüde **Kullanım**'ı seç. Bugün ve son 7 gün için her ajanın kullandığı token
@@ -230,3 +226,13 @@ Bugün: toplam 1,1 milyon
 - Her şey bilgisayarındaki ajan kayıtlarından okunur: internete bir şey gitmez, konuşma metni gösterilmez
   ve saklanmaz.
 
+## Diğer komutlar (kısaca)
+
+Ayrıntılı bayrak listesi için [docs/commands.md](commands.md) (İngilizce).
+
+- **Salt okunur inceleme:** `ork start --cwd <klasör> --read-only [--web-domains a.com,b.com]` — ajan dosyaları okur, siteleri okur, kod değiştiremez; raporunu kendi çıktı klasörüne yazar (Claude, Gemini, Codex).
+- **GitHub sorunundan ajan:** `ork issue <numara|bağlantı>` — sorunu salt okunur okur, ajanı onunla başlatır.
+- **Kod incelemesi:** `ork review <ajan>` — ajanın değişikliklerini gösterir; `--comment dosya:satır "yorum"` ile satır yorumları tek mesaj olarak ajana gider.
+- **Bağımlı görevler:** `ork task add "<başlık>" --to <ajan> [--after <görev>]`, `ork task list`, `ork task done <id>`, `ork task cancel <id>` — görev, bağlı olduğu görevler bitince ajana gelen kutusundan iletilir.
+- **Çalışma kopyaları:** `ork worktrees` listeler, `ork worktrees clean` yalnızca durmuş ajanların temiz kopyalarını siler (kaydedilmemiş iş korunur).
+- **Evren sağlayıcısı (isteğe bağlı):** `ork start --cli evren --model <model>`; kurulum ve anahtar için [docs/configuration.md](configuration.md#evren-agents-optional-codex-harness-on-an-openai-compatible-gateway).
