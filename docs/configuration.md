@@ -158,7 +158,7 @@ Notes:
   gemini agents are never nudged.
 - **`integrations.grokMcpRegistered`:** Set only by `orknex setup-grok`
   (default `false`). While false, grok agents are never nudged.
-- **`notifications.onDone` / `doneMinBusySec`:** "İş bitti" notification (macOS and Telegram) when an agent
+- **`notifications.onDone` / `doneMinBusySec`:** "Done" notification (macOS and Telegram) when an agent
   goes straight from busy to idle after at least `doneMinBusySec` (default 60). Not after an approval prompt, a
   usage-limit stop, or for stopped/dead agents. It never uses up the approval alert's debounce slot. The body
   holds only name, CLI, event and duration.
@@ -167,6 +167,7 @@ Notes:
   `LANG`): `tr*` gives Turkish, anything else English.
 - **`claude.settingSources`:** which Claude Code settings files a Claude agent reads: `"user"` (default: a repository's own
   `.claude/settings*.json` is ignored), `"user,project"` or `"user,project,local"`. Applies to agents started afterwards.
+- **`permissions.claudeMode`:** `{ "root": "manual|auto", "child": "manual|auto" }`, set with `ork mode` (default: agents you start `manual`, agents they start `auto`). Applies to agents started afterwards; changing it is refused inside any agent shell and audited as `mode_change`.
 - **`agentEnv.passthrough`:** exact environment variable names an agent may inherit. Secret-looking variables (names with
   `TOKEN`, `SECRET`, `PASSWORD`, `API_KEY`, `AUTH`, `COOKIE` and similar, or starting with `AWS_`, `GH_`, `GITHUB_`,
   `GITLAB_`) are stripped before the orknex tmux server starts; the CLI sign-in

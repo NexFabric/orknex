@@ -23,6 +23,7 @@ import { redactSecrets } from './redact.js';
 import { stripTerminalControls } from './terminal-text.js';
 import { loadCliRule } from './rules.js';
 import type { OrknexContext } from './service.js';
+import { pick } from './i18n.js';
 import { classifyScreen, detectLimitNotice, showsGeminiSurvey, wakeBlockedAt } from './state.js';
 import type { AgentRow, CallerContext, CliRule, OrknexConfig, WakeStatus } from './types.js';
 
@@ -734,8 +735,11 @@ export function sendMessage(
 
   if (txOutcome.shouldNotifyApproval && ctx.config.notifications.macos) {
     ctx.notifier.notify(
-      'Orknex: onay gerekiyor',
-      `${target.name} onay bekliyor — bağlan: orknex attach ${target.name}`,
+      pick('Orknex: onay gerekiyor', 'Orknex: approval needed'),
+      pick(
+        `${target.name} onay bekliyor — bağlan: orknex attach ${target.name}`,
+        `${target.name} is waiting for approval — connect: orknex attach ${target.name}`,
+      ),
     );
   }
 

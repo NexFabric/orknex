@@ -11,10 +11,11 @@ move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `n
 
 ## [Unreleased]
 
-## [0.1.6] - 2026-12-20
+## [0.2.0] - 2026-12-20
 
 ### Changed
 
+- Every remaining Turkish-only message now follows the chosen language: desktop and Telegram notifications, the output of `start`, `send`, `inbox`, `search`, `approvals`, `telegram`, `setup-agy` / `setup-grok`, `mode`, and the quota texts. A test keeps English output free of Turkish.
 - `ork --help` headings, the title and the `evren-key` note now follow the chosen language; the help lists `list --no-reconcile` and `screen --passive`.
 - The command reference documents `orknex note` and now holds the MCP tool table (it was inside the security page).
 

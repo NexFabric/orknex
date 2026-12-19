@@ -71,7 +71,7 @@ cli, how long, the first prompt line from the redacted screen, labelled untruste
 the parent when it is idle. It is sent again only after the child left `waiting_approval` and re-entered it. An
 operator parent keeps today's behaviour (panel + notification). The alert never answers the prompt.
 
-**Read-only analysis profile (operator decision, 2026-11-26).** `orknex start --read-only [--web-domains a.com,b.com]`
+**Read-only analysis profile .** `orknex start --read-only [--web-domains a.com,b.com]`
 (MCP `agent_start` `readOnly` / `webDomains`), `claude`, `gemini` and `codex` only (`grok` is refused, see below).
 The approval mode stays (`manual` / `request-review`); Orknex only pre-allows a generated, validated list:
 

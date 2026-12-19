@@ -155,7 +155,7 @@ describe('orknex setup-agy (fake agy on PATH)', () => {
 
   it('prints a Turkish summary without --json', () => {
     const res = spawnSync(process.execPath, [CLI_PATH, 'setup-agy'], {
-      env: { PATH: `${bin}:/usr/bin:/bin`, HOME: os.homedir(), ORKNEX_HOME: home, FAKE_AGY_STATE: stateFile, FAKE_AGY_LOG: logFile },
+      env: { PATH: `${bin}:/usr/bin:/bin`, HOME: os.homedir(), ORKNEX_HOME: home, LC_ALL: 'tr_TR.UTF-8', FAKE_AGY_STATE: stateFile, FAKE_AGY_LOG: logFile },
       encoding: 'utf8',
       timeout: 20_000,
     });

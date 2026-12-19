@@ -803,25 +803,28 @@ export function formatAgentRow(agent: AgentListItem, all: readonly AgentListItem
 }
 
 export function formatStartHuman(res: StartAgentResult): string {
-  const dedup = res.deduplicated ? ' (aynı istek, yeni ajan açılmadı)' : '';
+  const dedup = res.deduplicated
+    ? pick(' (aynı istek, yeni ajan açılmadı)', ' (same request, no new agent was started)')
+    : '';
+  const status = pick(STATUS_TR[res.status] ?? res.status, STATUS_EN[res.status] ?? res.status);
   const lines = [
-    `Ajan başladı: ${res.name} (${res.agentId})${dedup}`,
-    `  durum: ${STATUS_TR[res.status] ?? res.status}`,
-    `  klasör: ${res.cwd}`,
+    `${pick('Ajan başladı', 'Agent started')}: ${res.name} (${res.agentId})${dedup}`,
+    `  ${pick('durum', 'state')}: ${status}`,
+    `  ${pick('klasör', 'folder')}: ${res.cwd}`,
   ];
   if (res.worktreeBranch) {
-    lines.push(`  dal: ${res.worktreeBranch}`);
+    lines.push(`  ${pick('dal', 'branch')}: ${res.worktreeBranch}`);
   }
   if (res.outDir) {
-    lines.push(`  salt okunur; rapor klasörü: ${res.outDir}`);
+    lines.push(`  ${pick(`salt okunur; rapor klasörü: ${res.outDir}`, `read-only; report folder: ${res.outDir}`)}`);
   }
   if (res.role) {
     lines.push(`  ${pick('rol', 'role')}: ${res.role}`);
   }
   if (res.notice) {
-    lines.push(`  not: ${res.notice}`);
+    lines.push(`  ${pick('not', 'note')}: ${res.notice}`);
   }
-  lines.push(`  bağlan: orknex attach ${res.name}`);
+  lines.push(`  ${pick('bağlan', 'attach')}: orknex attach ${res.name}`);
   return lines.join('\n');
 }
 
@@ -997,24 +1000,35 @@ export function formatStatusHuman(res: ListAgentsResult, resumable = 0): string 
 }
 
 export function formatSendHuman(res: SendMessageResult): string {
-  const dedup = res.deduplicated ? ' (aynı mesaj daha önce gönderilmişti)' : '';
-  const head = `${res.toName} ajanına mesaj kaydedildi.`;
+  const dedup = res.deduplicated
+    ? pick(' (aynı mesaj daha önce gönderilmişti)', ' (the same message was already sent)')
+    : '';
+  const head = pick(`${res.toName} ajanına mesaj kaydedildi.`, `Message saved for agent ${res.toName}.`);
   let result: string;
   switch (res.wakeStatus) {
     case 'sent':
-      result = 'Mesaj iletildi, ajan uyandırıldı.';
+      result = pick('Mesaj iletildi, ajan uyandırıldı.', 'Message delivered, the agent was woken up.');
       break;
     case 'deferred_busy':
-      result = 'Mesaj duruyor; ajan çalışıyor, boşalınca iletilecek.';
+      result = pick(
+        'Mesaj duruyor; ajan çalışıyor, boşalınca iletilecek.',
+        'Message is waiting; the agent is busy and will get it when it is free.',
+      );
       break;
     case 'blocked_approval':
-      result = 'Mesaj duruyor; ajan onay bekliyor. Sonraki: ork approvals';
+      result = pick(
+        'Mesaj duruyor; ajan onay bekliyor. Sonraki: ork approvals',
+        'Message is waiting; the agent is waiting for approval. Next: ork approvals',
+      );
       break;
     case 'target_dead':
-      result = 'Ajan kapalı; mesaj iletilemedi.';
+      result = pick('Ajan kapalı; mesaj iletilemedi.', 'The agent is closed; the message could not be delivered.');
       break;
     default:
-      result = 'Mesaj kaydedildi, ajan uyandırılmadı (bu ajan orknex MCP ile kurulu olmayabilir; Gemini/Grok için: ork setup-agy / ork setup-grok).';
+      result = pick(
+        'Mesaj kaydedildi, ajan uyandırılmadı (bu ajan orknex MCP ile kurulu olmayabilir; Gemini/Grok için: ork setup-agy / ork setup-grok).',
+        'Message saved, the agent was not woken up (this agent may not have the orknex MCP set up; for Gemini/Grok: ork setup-agy / ork setup-grok).',
+      );
   }
   return `${head} ${result}${dedup}`;
 }
@@ -1023,9 +1037,16 @@ export function formatInboxHuman(
   res: Omit<InboxReadResult, 'messages'> & { messages: Array<InboxReadResult['messages'][number] & { delivery?: DeliveryState }> },
 ): string {
   if (res.messages.length === 0) {
-    return stripTerminalControlsLine(`Gelen kutusu boş (${res.agentId}).`);
+    return stripTerminalControlsLine(pick(`Gelen kutusu boş (${res.agentId}).`, `Inbox is empty (${res.agentId}).`));
   }
-  const lines = [stripTerminalControlsLine(`Gelen kutusu (${res.agentId}, ${res.messages.length} mesaj):`)];
+  const lines = [
+    stripTerminalControlsLine(
+      pick(
+        `Gelen kutusu (${res.agentId}, ${res.messages.length} mesaj):`,
+        `Inbox (${res.agentId}, ${res.messages.length} messages):`,
+      ),
+    ),
+  ];
   for (const msg of res.messages) {
     const delivery = msg.delivery !== undefined ? ` · [${deliveryLabel(msg.delivery)}]` : '';
     // The body is the sender's text (another agent's): stored stripped, stripped again for rows from before that.
@@ -1153,34 +1174,54 @@ function formatAuditHuman(entries: readonly AuditLogRow[]): string {
 }
 
 function formatSetupGlobalMcpHuman(res: SetupGlobalMcpResult, label: string, agentKind: string): string {
-  const others = res.otherServers.length > 0 ? res.otherServers.join(', ') : 'yok';
+  const others = res.otherServers.length > 0 ? res.otherServers.join(', ') : pick('yok', 'none');
   const lines: string[] = [];
   switch (res.action) {
     case 'added':
-      lines.push(`${label} için orknex MCP sunucusu eklendi.`);
+      lines.push(pick(`${label} için orknex MCP sunucusu eklendi.`, `The orknex MCP server was added for ${label}.`));
       break;
     case 'updated':
-      lines.push(`${label} içindeki orknex MCP sunucusu güncellendi.`);
-      lines.push(`  Eski: ${res.previousDetail ?? '-'}`);
+      lines.push(
+        pick(`${label} içindeki orknex MCP sunucusu güncellendi.`, `The orknex MCP server in ${label} was updated.`),
+      );
+      lines.push(`  ${pick('Eski', 'Previous')}: ${res.previousDetail ?? '-'}`);
       break;
     case 'unchanged':
-      lines.push(`${label} içindeki orknex MCP sunucusu zaten güncel, değişiklik yapılmadı.`);
+      lines.push(
+        pick(
+          `${label} içindeki orknex MCP sunucusu zaten güncel, değişiklik yapılmadı.`,
+          `The orknex MCP server in ${label} is already up to date; nothing was changed.`,
+        ),
+      );
       break;
     case 'removed':
-      lines.push(`orknex MCP sunucusu ${label} listesinden kaldırıldı.`);
+      lines.push(
+        pick(`orknex MCP sunucusu ${label} listesinden kaldırıldı.`, `The orknex MCP server was removed from the ${label} list.`),
+      );
       break;
     case 'absent':
-      lines.push(`orknex MCP sunucusu ${label} listesinde zaten yoktu.`);
+      lines.push(
+        pick(
+          `orknex MCP sunucusu ${label} listesinde zaten yoktu.`,
+          `The orknex MCP server was not in the ${label} list.`,
+        ),
+      );
       break;
   }
   if (res.ranArgs !== null) {
-    lines.push(`  Çalıştırılan: ${label} ${res.ranArgs.join(' ')}`);
+    lines.push(`  ${pick('Çalıştırılan', 'Ran')}: ${label} ${res.ranArgs.join(' ')}`);
   }
-  lines.push(`  Dokunulmayan diğer sunucular: ${others}`);
+  lines.push(`  ${pick('Dokunulmayan diğer sunucular', 'Other servers left untouched')}: ${others}`);
   lines.push(
     res.registered
-      ? `  Yeni başlatılan ${agentKind} ajanları artık orknex mesajlarını okuyabilir.`
-      : `  ${agentKind} ajanlarına giden mesajlar yalnızca saklanır, ajan uyandırılmaz.`,
+      ? pick(
+          `  Yeni başlatılan ${agentKind} ajanları artık orknex mesajlarını okuyabilir.`,
+          `  Newly started ${agentKind} agents can now read orknex messages.`,
+        )
+      : pick(
+          `  ${agentKind} ajanlarına giden mesajlar yalnızca saklanır, ajan uyandırılmaz.`,
+          `  Messages to ${agentKind} agents are only stored; the agent is not woken up.`,
+        ),
   );
   return lines.join('\n');
 }
@@ -2096,15 +2137,28 @@ function promptHidden(question: string): Promise<string> {
 
 function formatTelegramStatusHuman(res: TelegramStatus): string {
   if (!res.enabled) {
-    return 'Telegram bildirimi KAPALI. Kurmak için: orknex telegram setup';
+    return pick(
+      'Telegram bildirimi KAPALI. Kurmak için: orknex telegram setup',
+      'Telegram notifications are OFF. To set up: orknex telegram setup',
+    );
   }
-  const lines = ['Telegram bildirimi AÇIK (sadece giden). Mesajlar "ork ui" açıkken gider.'];
+  const lines = [
+    pick(
+      'Telegram bildirimi AÇIK (sadece giden). Mesajlar "ork ui" açıkken gider.',
+      'Telegram notifications are ON (outbound only). Messages are sent while "ork ui" is running.',
+    ),
+  ];
   if (!res.configured) {
-    lines.push('  telegram.env okunamıyor: orknex telegram setup ile yeniden kur.');
+    lines.push(
+      pick(
+        '  telegram.env okunamıyor: orknex telegram setup ile yeniden kur.',
+        '  telegram.env cannot be read: set it up again with orknex telegram setup.',
+      ),
+    );
   }
-  lines.push(`  Bekleyen bildirim: ${res.pending}`);
+  lines.push(`  ${pick('Bekleyen bildirim', 'Pending notifications')}: ${res.pending}`);
   if (res.lastError !== null) {
-    lines.push(`  Son hata: ${res.lastError}`);
+    lines.push(`  ${pick('Son hata', 'Last error')}: ${res.lastError}`);
   }
   return lines.join('\n');
 }
@@ -2116,11 +2170,17 @@ async function runTelegram(
   requestId: string,
 ): Promise<number> {
   if (action !== 'setup' && action !== 'test' && action !== 'off' && action !== 'status') {
-    throw new OrknexError('VALIDATION_ERROR', 'Kullanım: ork telegram setup|test|off|status');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick('Kullanım: ork telegram setup|test|off|status', 'Usage: ork telegram setup|test|off|status'),
+    );
   }
   if (chatIdFlag !== undefined) {
     if (action !== 'setup') {
-      throw new OrknexError('VALIDATION_ERROR', '--chat-id yalnızca "telegram setup" ile kullanılır');
+      throw new OrknexError(
+        'VALIDATION_ERROR',
+        pick('--chat-id yalnızca "telegram setup" ile kullanılır', '--chat-id is only used with "telegram setup"'),
+      );
     }
     assertTelegramChatId(chatIdFlag);
   }
@@ -2239,15 +2299,18 @@ function menuCanOpen(): boolean {
 
 function formatApprovalsHuman(pending: readonly PendingApproval[]): string {
   if (pending.length === 0) {
-    return 'Onay bekleyen ajan yok.';
+    return pick('Onay bekleyen ajan yok.', 'No agent is waiting for approval.');
   }
   return pending
     .map((p) => {
-      const head = `■ ${p.name} (${p.cli}) onay bekliyor`;
+      const head = `■ ${p.name} (${p.cli}) ${pick('onay bekliyor', 'waiting for approval')}`;
       const tail =
         p.code !== null
-          ? `Onayla:  orknex approve ${p.name} --code ${p.code}\nReddet:  orknex approve ${p.name} --code ${p.code} --deny`
-          : `Bu soru buradan cevaplanamaz (${p.reason ?? 'bilinmiyor'}): orknex attach ${p.name}`;
+          ? `${pick('Onayla', 'Approve')}:  orknex approve ${p.name} --code ${p.code}\n${pick('Reddet', 'Deny')}:  orknex approve ${p.name} --code ${p.code} --deny`
+          : pick(
+              `Bu soru buradan cevaplanamaz (${p.reason ?? 'bilinmiyor'}): orknex attach ${p.name}`,
+              `This prompt cannot be answered from here (${p.reason ?? 'unknown'}): orknex attach ${p.name}`,
+            );
       const advice = `  ${p.explanation.summary}\n  ${p.explanation.risk}`;
       return stripTerminalControls(`${head}\n${advice}\n${p.prompt.split('\n').map((l) => `  │ ${l}`).join('\n')}\n${tail}`);
     })
@@ -2742,7 +2805,7 @@ async function run(): Promise<number> {
           requestId,
           { hits },
           hits.length === 0
-            ? 'Eşleşen mesaj yok.'
+            ? pick('Eşleşen mesaj yok.', 'No matching messages.')
             : hits
                 .map((h) => stripTerminalControlsLine(`- ${h.createdAt} · ${h.from} → ${h.to} · ${h.id}: ${h.snippet}`))
                 .join('\n'),
@@ -3143,7 +3206,13 @@ async function run(): Promise<number> {
         const role = MODE_ROLES.get(roleArg);
         const mode = modeArg === undefined ? undefined : MODE_VALUES.get(modeArg);
         if (role === undefined || mode === undefined) {
-          throw new OrknexError('VALIDATION_ERROR', 'Kullanım: ork mode <ana|yardimci> <sor|otomatik>');
+          throw new OrknexError(
+            'VALIDATION_ERROR',
+            pick(
+              'Kullanım: ork mode <ana|yardimci> <sor|otomatik>',
+              'Usage: ork mode <ana|yardimci> <sor|otomatik> (ana = operator-started, yardimci = agent-started; sor = ask, otomatik = auto)',
+            ),
+          );
         }
         // Same guard as the other operator-only settings: an agent must never loosen its own or a sibling's approvals.
         assertOperatorShell('mode');
@@ -3227,7 +3296,13 @@ async function run(): Promise<number> {
       case 'telegram': {
         // Not rejectExtraPositionals: it echoes the argument, which could be a pasted token.
         if (positionals.length > 1) {
-          throw new OrknexError('VALIDATION_ERROR', 'Kullanım: ork telegram setup|test|off|status (token argüman olarak verilmez)');
+          throw new OrknexError(
+            'VALIDATION_ERROR',
+            pick(
+              'Kullanım: ork telegram setup|test|off|status (token argüman olarak verilmez)',
+              'Usage: ork telegram setup|test|off|status (the token is never passed as an argument)',
+            ),
+          );
         }
         return await runTelegram(positionals[0] ?? 'status', getStringFlag(flags, 'chat-id'), jsonMode, requestId);
       }

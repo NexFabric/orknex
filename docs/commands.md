@@ -12,8 +12,8 @@ Every command except `attach` and `ui` supports `--json` for structured machine 
 - Success: `{ "ok": true, "requestId": "req_...", "data": { ... } }`
 - Error (exits `1`): `{ "ok": false, "requestId": "req_...", "error": { "code": "...", "message": "..." } }`
 
-Plain-text (non-`--json`) output is Turkish by default (e.g. `Çalışıyor` instead of `meşgul`); `status`, `list`
-and `--help` follow the language chosen in the menu; `--json` keys and values stay unchanged.
+Plain-text (non-`--json`) output, notifications and `--help` follow the language chosen in the menu (Turkish or English;
+without a saved choice, your system locale decides). `--json` keys and values never change with the language.
 
 | Command | Arguments & Flags | Purpose |
 | --- | --- | --- |

@@ -1,5 +1,6 @@
 import { writeAuditLog } from './audit.js';
 import { generateMessageId } from './auth.js';
+import { pick } from './i18n.js';
 import { enqueueNotification } from './outbox.js';
 import { redactSecrets } from './redact.js';
 import { deliverReadyTasksForAgent } from './tasks.js';
@@ -46,7 +47,7 @@ function formatPreview(summary: TaskSummary, includeIds: boolean): string {
   if (remaining === 0) {
     return preview;
   }
-  return preview + (includeIds ? ` (and ${remaining} more)` : ` (ve ${remaining} görev daha)`);
+  return preview + (includeIds ? ` (and ${remaining} more)` : pick(` (ve ${remaining} görev daha)`, ` (and ${remaining} more)`));
 }
 
 /** Run under the caller's immediate transaction so the batches and notices commit together. */
@@ -258,18 +259,24 @@ function announceCancelled(
     insertSystemMessage(ctx, recipient, parts.join(' '), `limit-${agent.id}-${nowIso}`, nowIso);
   }
   const fromOperator = pending.operator.count;
-  const parts = [`${agent.name} kotası doldu (${notice}).`];
-  if (pending.transferred) parts.push(`Otomatik aktarılan işler: ${destinations(pending.moved)}.`);
-  if (pending.count) parts.push(`${pending.count} bekleyen görevi iptal edildi` +
-    (fromOperator > 0 ? ` (${fromOperator} tanesi senindi)` : '') + '. Aktarılamayan işleri kontrol et.');
-  parts.push('Kota açılınca haber verilecek.');
+  const parts = [pick(`${agent.name} kotası doldu (${notice}).`, `${agent.name} hit its usage limit (${notice}).`)];
+  if (pending.transferred) parts.push(pick(`Otomatik aktarılan işler: ${destinations(pending.moved)}.`, `Automatically reassigned: ${destinations(pending.moved)}.`));
+  if (pending.count) {
+    parts.push(pick(
+      `${pending.count} bekleyen görevi iptal edildi` +
+        (fromOperator > 0 ? ` (${fromOperator} tanesi senindi)` : '') + '. Aktarılamayan işleri kontrol et.',
+      `${pending.count} pending task(s) were cancelled` +
+        (fromOperator > 0 ? ` (${fromOperator} of them yours)` : '') + '. Check the work that was not reassigned.',
+    ));
+  }
+  parts.push(pick('Kota açılınca haber verilecek.', 'You will be told when the limit clears.'));
   insertOperatorMessage(ctx, agent.id, parts.join(' '), `limit-${agent.id}-${nowIso}`, nowIso);
   return pending;
 }
 
 function notifyLimit(ctx: OrknexContext, agentName: string, text: string): void {
   if (ctx.config.notifications.macos) {
-    ctx.notifier.notify('Orknex: kota doldu', `${agentName}: ${shorten(text, 120)}`);
+    ctx.notifier.notify(pick('Orknex: kota doldu', 'Orknex: usage limit reached'), `${agentName}: ${shorten(text, 120)}`);
   }
 }
 
@@ -315,7 +322,7 @@ function onLimitReached(
     name: agent.name,
     cancelled: pending.count,
   });
-  notifyLimit(ctx, agent.name, pending.transferred ? `${notice} · Aktarıldı: ${destinations(pending.moved)}` : notice);
+  notifyLimit(ctx, agent.name, pending.transferred ? `${notice} · ${pick('Aktarıldı', 'Reassigned')}: ${destinations(pending.moved)}` : notice);
 }
 
 function onLimitCleared(ctx: OrknexContext, agent: AgentRow, requestId: string, nowIso: string): void {
@@ -367,8 +374,12 @@ function onLimitCleared(ctx: OrknexContext, agent: AgentRow, requestId: string, 
     insertOperatorMessage(
       ctx,
       agent.id,
-      `${agent.name} tekrar kullanılabilir: kota uyarısı ekrandan kalktı.` +
-        (redelivered > 0 ? ' Kuyruktaki görevler yeniden gönderildi.' : ''),
+      pick(
+        `${agent.name} tekrar kullanılabilir: kota uyarısı ekrandan kalktı.` +
+          (redelivered > 0 ? ' Kuyruktaki görevler yeniden gönderildi.' : ''),
+        `${agent.name} is available again: the usage-limit notice cleared from the screen.` +
+          (redelivered > 0 ? ' Queued tasks were sent again.' : ''),
+      ),
       `limit-clear-${agent.id}-${nowIso}`,
       nowIso,
     );
@@ -402,8 +413,12 @@ export function cancelUndeliveredTasks(
     insertOperatorMessage(
       ctx,
       agent.id,
-      `${agent.name} ${reason === 'agent dead' ? 'koptu' : 'durduruldu'}; senin verdiğin ${cancelled.operator.count} görev bitmeden iptal edildi: ` +
-        formatPreview(cancelled.operator, false) + '. Başka bir ajana ver.',
+      pick(
+        `${agent.name} ${reason === 'agent dead' ? 'koptu' : 'durduruldu'}; senin verdiğin ${cancelled.operator.count} görev bitmeden iptal edildi: ` +
+          formatPreview(cancelled.operator, false) + '. Başka bir ajana ver.',
+        `${agent.name} ${reason === 'agent dead' ? 'died' : 'was stopped'}; ${cancelled.operator.count} task(s) you gave were cancelled before finishing: ` +
+          formatPreview(cancelled.operator, false) + '. Give them to another agent.',
+      ),
       `undelivered-${agent.id}-${nowIso}`,
       nowIso,
     );

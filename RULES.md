@@ -115,7 +115,7 @@ unattended). Code: `src/core/rules.ts`.
    terminal (refused in agent panes). Stopping an agent cancels the tasks it never finished; senders are told.
 4. Anything that needs approval shows as `waiting_approval` on the panel and in the tab title `(N) Onay bekliyor`.
 
-### 5b. Orchestration practice (operator, 2026-11-26)
+### 5b. Orchestration practice
 
 - **Iterate until the result is the best one, not until one message is answered.** After a worker reports, the
   orchestrator verifies its claims against the code. Anything open, unclear, unverified or contradicted goes back
@@ -128,7 +128,7 @@ unattended). Code: `src/core/rules.ts`.
   (`~/.orknex/out/<agentId>`), and start reviewers in a checkout inside an allowlisted directory. Prompts that still
   appear go through the operator channel in §4b; the orchestrator never answers them with raw tmux keys (§2).
 
-### 5c. Codex read-only profile (operator, 2026-11-26)
+### 5c. Codex read-only profile
 
 `agent_start readOnly` now also covers `codex` (never `evren`). Orknex builds `-a never -s workspace-write -C <outDir>`
 plus `sandbox_workspace_write.network_access=false`, `writable_roots=[]`, `exclude_slash_tmp=true`,
@@ -140,7 +140,7 @@ path. `never` is accepted ONLY with this Orknex-built sandbox (`assertSafeCodexA
 overrides and user args still cannot pass `never`, `-C`, or any `sandbox_workspace_write` override; the bypass and
 `danger-full-access` flags stay forbidden. `webDomains` is refused for codex (no network). `--add-dir` is refused too (it would add a writable root beside `-C`).
 
-### 5d. Stuck-approval alert and grok (operator, 2026-11-26)
+### 5d. Stuck-approval alert and grok
 
 - **Parent alert:** a child agent that stays `waiting_approval` for `limits.approvalAlertSec` (default 20 s) makes
   Orknex insert ONE system message (from `orknex`) into its parent agent's inbox: name, cli, duration, first prompt
@@ -152,7 +152,7 @@ overrides and user args still cannot pass `never`, `-C`, or any `sandbox_workspa
   `--sandbox` profiles cannot name a custom report dir without a global `sandbox.toml`. No bypass is added;
   `agent_start readOnly` is rejected for grok. grok reviewers can stall on prompts: give them read/grep-only tasks.
 
-### 5e. Operator-only settings and background features (2026-12-10)
+### 5e. Operator-only settings and background features
 
 All four commands below run only in the operator's own terminal and are never MCP tools.
 
@@ -163,7 +163,7 @@ All four commands below run only in the operator's own terminal and are never MC
 | `orknex attach <name>` | Attaches your terminal to an agent's session; needs your own terminal, refused in agent panes and denied to every Claude agent's Bash | run by hand |
 | `orknex resume <name>\|--all` | Reopens ended `claude`/`codex`/`gemini`/`grok` agents with their conversation, under the same launch guards (grok untested live; agents started before this release cannot be resumed) | run by hand |
 
-### 5g. Operator-only command list (2026-12-16)
+### 5g. Operator-only command list
 
 Refused inside agent panes and with an agent identity in the environment; every Claude agent's Bash tool is denied
 them at launch (`OPERATOR_ONLY_BASH_DENY`). Agents use the MCP tools instead.
@@ -176,7 +176,7 @@ them at launch (`OPERATOR_ONLY_BASH_DENY`). Agents use the MCP tools instead.
 `retention` sets how long history is kept: default forever; `ork retention <7-3650>` deletes older audit rows and answered
 messages (at most once a day), `ork retention hep` keeps all again. Menu: Settings → History.
 
-### 5f. Operator-only workflow commands (2026-12-11)
+### 5f. Operator-only workflow commands
 
 Run only in the operator's own terminal (refused in agent panes), never MCP tools. Audit rows hold counts and ids,
 never issue, comment or task text.
@@ -192,7 +192,7 @@ Background additions: the "iş bitti" notification (`agent_done`, macOS + Telegr
 delivery state of each message (read, delivered, waiting busy, held approval, target gone, stuck), and
 `worktreeSetup` (operator config only, never read from the repository; audited `worktree_setup`).
 
-Launch environment (2026-12-16): Claude launches with `--setting-sources user`, so a repository's own Claude settings
+Launch environment: Claude launches with `--setting-sources user`, so a repository's own Claude settings
 are ignored (`claude.settingSources` opts in). Secret-looking environment variables are stripped before the orknex tmux
 server starts; the CLI sign-in keys and `SSH_AUTH_SOCK` stay (so every agent can see the sign-in keys) and
 `agentEnv.passthrough` lists extra exact names. Stop all agents so the tmux server restarts for a change to apply.
