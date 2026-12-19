@@ -190,7 +190,7 @@ describe('bare `ork` in a real terminal', () => {
     const help = spawnSync(process.execPath, [CLI_PATH, '--help'], { env, encoding: 'utf8' });
     expect(bare.status).toBe(0);
     expect(bare.stdout).toBe(help.stdout);
-    expect(bare.stdout).toContain('Usage:');
+    expect(bare.stdout).toMatch(/Usage:|Kullanım:/);
   });
 
   it('asks the language once, shows the menu, saves the choice and gives the terminal back', async () => {

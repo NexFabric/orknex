@@ -206,27 +206,27 @@ export function commandHelpText(command: string, fullHelp: string): string {
 }
 
 function orknexHelp(): string {
-  return `Orknex — local multi-agent orchestrator
+  return `Orknex — ${pick('yerel çok ajanlı orkestratör', 'local multi-agent orchestrator')}
 
 ${dailyHelp()}
 ${pick('Tüm komutlar', 'All commands')}:
 
-Usage:
+${pick('Kullanım', 'Usage')}:
   orknex <command> [options]
 
-Commands:
+${pick('Komutlar', 'Commands')}:
   init       [--cwd <dir>] [--json]   ${pick('Orknex klasörünü ve ayarlarını oluştur', 'Create the Orknex home and config')}
   go         [claude|codex|gemini|grok|muse|evren] [name] [--role <role>] [--model <id>] [--cwd <dir>] [--wt|--worktree] [--worktree-branch <branch>] [--no-attach] [--json]   ${pick('Ajan başlat ve pencereye bağlan', 'Start an agent and attach to it')}
   issue      <number|url> [--cli <cli>] [--name <name>] [--role <role>] [--model <id>] [--wt|--worktree] [--cwd <dir>] [--no-attach] [--json]   ${pick('GitHub issue\'sunu okuyup (gh, salt okunur) ajan başlat; issue ilk mesaj olur (sadece operatör)', 'Read a GitHub issue (gh, read-only) and start an agent with it as the first message (operator only)')}
   start      --cwd <dir> [--cli claude|gemini|codex|grok|muse|evren] [--role <role>] [--model <id>] [--name <name>] [--worktree] [--worktree-branch <branch>] [--read-only [--web-domains <a,b>]] [--idempotency-key <key>] [--json]   ${pick('Ajanı bağlanmadan başlat (betikler için)', 'Start an agent without attaching (for scripts)')}
-  list       [--include-stopped|--all] [--limit <n>] [--json]   ${pick('Ajanları listele', 'List agents')}
+  list       [--include-stopped|--all] [--limit <n>] [--no-reconcile] [--json]   ${pick('Ajanları listele', 'List agents')}
   status     [--watch] [--interval <sec>] [--include-stopped|--all] [--json]   ${pick('Kim ne yapıyor göster', 'Show who is doing what')}
   send       --to <id|name> --body <text> --idempotency-key <key> [--json]   ${pick('Bir ajana mesaj gönder', 'Send a message to an agent')}
   inbox      [--as <id|name>] [--limit <n>] [--json]   ${pick('Gelen mesajları oku (sadece operatör)', 'Read incoming messages (operator only)')}
   search     <text> [--limit <n>] [--json]   ${pick('Metni içeren eski mesajları bul (sadece operatör)', 'Find past messages containing the text (operator only)')}
   review     <id|name> [--comment <path>:<line> "<text>" ... | --interactive] [--json]   ${pick('Ajanın değişikliklerini satır numaralarıyla göster; --comment ile satıra not yaz, --interactive ile terminalde tek tek yaz (sadece operatör)', 'Show an agent\'s changes with line numbers; --comment sends line notes to it, --interactive lets you type them one by one (operator only)')}
   ack        --message-id <id> [--as <id|name>] [--json]   ${pick('Mesajı okundu işaretle', 'Mark a message as read')}
-  screen     <id|name> [--lines <n>] [--json]   ${pick('Ajanın ekranını göster (şifreler gizli)', 'Show an agent\'s current screen (secrets hidden)')}
+  screen     <id|name> [--lines <n>] [--passive] [--json]   ${pick('Ajanın ekranını göster (şifreler gizli)', 'Show an agent\'s current screen (secrets hidden)')}
   approvals  [--json]   ${pick('Onay bekleyen ajanları, soruyu ve kodunu göster', 'Show agents waiting for an approval, the prompt and its code')}
   approve    <id|name> --code <code> [--deny] [--json]   ${pick('O soruyu cevapla (sadece operatör; kod okuduğunla aynı olmalı)', 'Answer that prompt (operator only; the code must match what you read)')}
   stop       <id|name> [--reason <reason>] | --all [--json]   ${pick('Bir ajanı ya da hepsini durdur', 'Stop one agent or all of them')}
@@ -248,9 +248,9 @@ Commands:
   telegram   setup [--chat-id <id>] | test | off | status   ${pick('Telefona giden bildirimler (sadece operatör)', 'Outbound phone notifications (operator-only)')}
   ui         [--port <n>] [--no-open]   ${pick('Canlı web panelini aç', 'Open the live web panel')}
 
-  (evren-key is internal: Codex runs it to fetch the Evren API key; it refuses to print to a terminal.)
+  ${pick('(evren-key dahilidir: Codex, Evren API anahtarını almak için çalıştırır; bir terminale yazdırmayı reddeder.)', '(evren-key is internal: Codex runs it to fetch the Evren API key; it refuses to print to a terminal.)')}
 
-Options:
+${pick('Seçenekler', 'Options')}:
   -h, --help ${pick('Bu yardımı göster', 'Show this help message')}
   --json     ${pick('Makine tarafından okunur JSON çıktısı ver', 'Output machine-readable JSON envelope')}
 `;

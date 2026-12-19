@@ -107,16 +107,7 @@ environment to MCP children, so only `ORKNEX_HOME` is forwarded, as a
 `-c mcp_servers.orknex.tools.<tool>.approval_mode="approve"`; every other tool
 still asks the operator.
 
-| Tool | Inputs | Behavior |
-| --- | --- | --- |
-| `agent_start` | `{ cwd, cli?, name?, idempotencyKey?, worktree?, model?, role?, readOnly?, webDomains? }` | Spawn a child agent (`depth = caller.depth + 1`, `cli`: `claude\|gemini\|codex\|grok\|muse\|evren`; `model` only for `evren`) inside `allowedDirs` and, for an agent caller, inside its own project (`OUTSIDE_PROJECT` otherwise, also when a planted `.git` gitdir file would resolve the child to another project; read-only-profile agents are refused). `webDomains` is operator-only (an agent passing it gets `POLICY_DENIED`). |
-| `agent_list` | `{ includeStopped?, limit? }` | Reconcile live states and list managed agents + unread counts. An agent sees only itself, its parent, its descendants and agents of its own project (other projects' agents are not listed). |
-| `agent_send` | `{ to, body, idempotencyKey, replyTo? }` | Send a redacted message to an active agent inbox (safe-waking if `idle`) or to `to: "operator"` (`operator_messages`). Reaches only the operator, itself, its parent, its descendants and agents of its own project; any other target answers `AGENT_NOT_FOUND`, the same as an unknown name. Reusing an `idempotencyKey` with a different body is refused (`VALIDATION_ERROR`). `replyTo` = the `messageId` you are answering (must be a message that recipient sent you); it links the answer to its task in the panel's `Görevler` tab. Reusing an `idempotencyKey` with a different `replyTo` is refused. |
-| `inbox_read` | `{ limit? }` | Read pending messages addressed to **this agent only** (`untrusted: true`). |
-| `inbox_ack` | `{ messageId }` | Acknowledge a message belonging to **this agent only**. |
-| `note_add` | `{ body }` | Add a project note that every later agent of the project sees (untrusted data). Claude agents launched in `manual` mode only; never auto-allowed. |
-| `agent_screen` | `{ agent, lines? }` | Read redacted terminal tail lines and classified status of an active agent: the caller itself, its parent or a descendant (`POLICY_DENIED` otherwise). |
-| `agent_stop` | `{ agent }` | Bottom-up cascade-stop a **strict descendant** of this agent (`POLICY_DENIED` otherwise). |
+The MCP tools an agent can call are listed in [docs/commands.md](commands.md#mcp-tools).
 
 ---
 

@@ -11,6 +11,13 @@ move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `n
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-20
+
+### Changed
+
+- `ork --help` headings, the title and the `evren-key` note now follow the chosen language; the help lists `list --no-reconcile` and `screen --passive`.
+- The command reference documents `orknex note` and now holds the MCP tool table (it was inside the security page).
+
 ## [0.1.5] - 2026-12-20
 
 ### Changed
