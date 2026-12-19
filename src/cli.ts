@@ -127,6 +127,7 @@ import {
   type SetupGlobalMcpResult,
 } from './core/index.js';
 import { readEvrenApiKey } from './core/evren.js';
+import { findPanelListenerPid } from './core/panel-owner.js';
 import { isNoTmuxServerError } from './core/tmux.js';
 import { groupByProject, projectLabelOf, projectLabels, projectRootOrCwd } from './core/project.js';
 import { panelPort } from './menu-model.js';
@@ -3239,7 +3240,26 @@ async function run(): Promise<number> {
         }
         const noOpen = getBooleanFlag(flags, 'no-open');
         const sends = isOperatorShell(loadConfig().tmuxSocket);
-        const handle = await startPanelServer({ port, ...(sends ? { telegramTransport: httpsTelegramTransport } : {}) });
+        let handle: Awaited<ReturnType<typeof startPanelServer>>;
+        try {
+          handle = await startPanelServer({ port, ...(sends ? { telegramTransport: httpsTelegramTransport } : {}) });
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code !== 'EADDRINUSE') {
+            throw err;
+          }
+          const pid = findPanelListenerPid(port);
+          const how =
+            pid === null
+              ? pick('onu açtığın terminalde Ctrl+C\'ye bas', 'press Ctrl+C in the terminal that opened it')
+              : pick(`terminalde: kill ${String(pid)}`, `in a terminal: kill ${String(pid)}`);
+          throw new OrknexError(
+            'VALIDATION_ERROR',
+            pick(
+              `Panel zaten açık: http://127.0.0.1:${String(port)}\nGiriş bağlantısı (gizli anahtar) yalnızca panel başlarken gösterilir, bu yüzden yeniden gösterilemez.\nYeni bağlantı için eski paneli kapat (${how}), sonra tekrar "ork ui" yaz.`,
+              `The panel is already open: http://127.0.0.1:${String(port)}\nIts access link (a secret key) is shown only when the panel starts, so it cannot be shown again.\nFor a new link, close the old panel (${how}), then run "ork ui" again.`,
+            ),
+          );
+        }
         // The menu reads this line through a pipe and then closes it; a closed pipe must never crash the panel.
         process.stdout.on('error', () => undefined);
         process.stdout.write(
