@@ -56,6 +56,7 @@ First public release.
 - The web panel picks its language per browser (a saved choice, else the browser's language, else the Orknex language) and has
   a TR | EN switch in the header; the choice lives only in a browser cookie.
 - Unknown commands print one short line (with a "did you mean" hint) instead of the full help.
+- `<command> --help` shows only that command's lines instead of the whole help.
 - tmux 3.3 or newer is required; older versions are refused with an upgrade hint.
 
 - Starting an agent whose CLI is not installed now says so, instead of opening a window that closes at once.

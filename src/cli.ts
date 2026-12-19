@@ -196,6 +196,14 @@ Closing the window stops the agent; to keep it running press Ctrl+b then d, or u
   );
 }
 
+/** `<command> --help`: only that command's lines of the full help (the full help when the command is unknown). */
+export function commandHelpText(command: string, fullHelp: string): string {
+  const escaped = command.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const own = new RegExp(`^ {2}(ork )?${escaped}(\\s|$)`);
+  const lines = fullHelp.split('\n').filter((line) => own.test(line));
+  return lines.length === 0 ? fullHelp : `${lines.join('\n')}\n\n${pick('Tüm komutlar için: ork --help', 'All commands: ork --help')}\n`;
+}
+
 function orknexHelp(): string {
   return `Orknex — local multi-agent orchestrator
 
@@ -2433,7 +2441,7 @@ async function run(): Promise<number> {
     const { flags, positionals, pairs, lists } = parseCommandArgs(command, restArgs);
     jsonMode = getBooleanFlag(flags, 'json');
     if (getBooleanFlag(flags, 'help')) {
-      process.stdout.write(activeHelpText());
+      process.stdout.write(commandHelpText(command, activeHelpText()));
       return 0;
     }
 

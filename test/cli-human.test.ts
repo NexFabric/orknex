@@ -155,6 +155,14 @@ describe('Turkish human CLI text', () => {
     })).toContain('ajan çalışıyor');
   });
 
+  it('shows only the asked command with <command> --help', () => {
+    const help = spawnSync(process.execPath, [CLI_PATH, 'retention', '--help'], { encoding: 'utf8' });
+    expect(help.status).toBe(0);
+    expect(help.stdout).toContain('retention');
+    expect(help.stdout).not.toContain('telegram');
+    expect(help.stdout).toContain('ork --help');
+  });
+
   it('documents --all and stop --reason, and forwards a valid reason before --', () => {
     const help = spawnSync(process.execPath, [CLI_PATH, '--help'], { encoding: 'utf8' });
     expect(help.status).toBe(0);
