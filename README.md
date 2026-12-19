@@ -8,25 +8,16 @@
 
 Türkçe: [GUIDE.tr.md](GUIDE.tr.md)
 
-In this documentation, the *operator* is you: the person at the terminal who starts agents and answers their approval prompts. *Orknex Stage* is the local web panel (`ork ui`).
+Run several AI coding agents (Claude Code, Codex, Gemini, Grok, Muse, Evren) side by side from one terminal. Each agent
+works in its own `tmux` session, they can message each other, and you stay in charge: every approval prompt waits for you.
 
-Orknex is a local-first multi-agent orchestrator built on `tmux`, SQLite and MCP. It runs coding agents (Claude Code, Codex, Gemini `agy`, Grok, Muse and Evren) in isolated `tmux` sessions and lets them message each other through a SQLite inbox, while every CLI's own approvals stay ON. You watch and steer everything from one terminal and a read-only local panel.
+## Why Orknex
 
-- Each agent runs in its own `tmux` session on a dedicated socket; your own tmux sessions are untouched.
-- Agents exchange messages through a SQLite inbox and MCP tools.
-- Approval prompts stay on; you answer them yourself with `ork approvals`.
-- A local web panel (`ork ui`, bound to `127.0.0.1`) shows every agent live.
-- Pending work can move to another CLI when a quota runs out.
-- An `ork` menu means you do not need to remember commands.
-
-> Orknex is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI,
-> Google, xAI, Meta or any other vendor of the agent tools it can start; all product names belong to their owners.
-
-## Requirements
-
-macOS or Linux (on Windows use WSL), Node.js `>= 20.15.0`, `tmux` **3.3 or newer**
-(`brew install tmux` / `sudo apt install tmux`; `npm` does not install it for you), git, and at least one agent CLI you
-are signed in to. Details: [docs/usage.md](docs/usage.md).
+- **One place for all your agents.** Start, watch and stop them from a single menu: type `ork`.
+- **Your approvals stay on.** Orknex refuses launch flags that skip a CLI's own approval prompts. You answer them yourself.
+- **Local first.** Orknex itself runs only on your machine (`tmux`, SQLite, MCP). The web panel listens on `127.0.0.1` and is read-only.
+- **Agents can talk to each other.** Messages go through a local inbox, never typed into a terminal.
+- **Quota ran out?** Pending work can move to another CLI.
 
 ## Install
 
@@ -34,23 +25,55 @@ are signed in to. Details: [docs/usage.md](docs/usage.md).
 npm i -g @nexfabric/orknex     # puts `orknex`, `ork` and `orknex-mcp` on your PATH
 ```
 
-To work on the code instead, see [docs/development.md](docs/development.md).
+You need macOS or Linux (on Windows use WSL), Node.js `>= 20.15.0`, `tmux` **3.3 or newer**
+(`brew install tmux` / `sudo apt install tmux`; `npm` does not install it for you), git, and at least one agent CLI
+you are signed in to. Details: [docs/usage.md](docs/usage.md). To work on the code instead, see [docs/development.md](docs/development.md).
 
-## Quick start (5 minutes)
+## Quick start
 
-In a project folder:
+Go to your project folder in a terminal and type:
 
 ```bash
-ork --version                   # prints the installed version
-ork                             # opens the menu (language, start an agent, approvals, web panel)
+ork
+```
+
+This opens a menu, so you do not need to remember any command (shown here in English; the menu follows your language setting):
+
+```text
+No agents are open.
+
+> 1. Start a new agent
+  2. Approvals
+  3. Bring back closed agents
+  4. Review and clean up finished copies
+  5. Usage
+  6. Open the web panel
+  7. More: roles, tasks, notes, comments
+  8. Settings
+  9. Help
+  a. Quit
+
+Move with ↑↓ and press Enter, or press the number or letter at the start of the row. q: quit
+```
+
+1. Choose **Start a new agent**, pick the AI you use, and confirm. The agent opens in this folder.
+2. When an agent asks for permission, it shows up under **Approvals** with a plain-language explanation. You decide.
+3. Choose **Open the web panel** to watch every agent live in your browser.
+
+Press `Ctrl+b`, then `d`, to leave an agent and return to the menu. Closing the terminal window stops the agent.
+
+Prefer commands? The menu runs the same ones:
+
+```bash
 ork claude w1                   # starts a Claude Code agent named w1 and attaches to it
 ork status                      # lists running agents
 ork ui                          # starts the web panel and prints its one-time access link
 ork approvals                   # shows pending approval prompts and their codes
 ork approve w1 --code <code>    # answers one from your own terminal (add --deny to reject)
+ork --version                   # prints the installed version
 ```
 
-Detach from an agent with `Ctrl+b` then `d`; closing the terminal window stops the agent.
+In this documentation, the *operator* is you: the person at the terminal who starts agents and answers their approval prompts. *Orknex Stage* is the local web panel (`ork ui`).
 
 ## Documentation
 
@@ -81,3 +104,8 @@ Fork the repository and open a pull request; see [CONTRIBUTING.md](CONTRIBUTING.
 ## License
 
 [MIT](LICENSE)
+
+---
+
+Orknex is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI,
+Google, xAI, Meta or any other vendor of the agent tools it can start; all product names belong to their owners.
