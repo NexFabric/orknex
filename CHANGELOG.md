@@ -11,6 +11,12 @@ move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `n
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-20
+
+### Fixed
+
+- The npm page showed the Turkish guide instead of the main README. The Turkish guide is now `GUIDE.tr.md`.
+
 ## [0.1.1] - 2026-12-19
 
 ### Changed
