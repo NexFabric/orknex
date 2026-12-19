@@ -11,6 +11,17 @@ move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `n
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-20
+
+### Changed
+
+- The README now leads with the `ork` menu and a short "Why Orknex" section.
+- The one-page site lists Evren and starts with the menu.
+
+### Fixed
+
+- The Turkish "no AI tool found" hint pointed at a README section that moved; it now points at `GUIDE.tr.md`.
+
 ## [0.1.2] - 2026-12-20
 
 ### Fixed
