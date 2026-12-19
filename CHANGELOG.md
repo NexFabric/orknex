@@ -5,7 +5,7 @@ All notable changes to Orknex are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, a minor bump (0.x.0) may change
 behaviour or configuration; a patch bump (0.x.y) only fixes things.
 
-How a release is cut (see README → "Releases"): add the changes under `## [Unreleased]` as you merge them, then
+How a release is cut (see docs/development.md → "Releases and versions"): add the changes under `## [Unreleased]` as you merge them, then
 move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `npm version x.y.z`, which writes
 `package.json` and creates the `vx.y.z` git tag. A test refuses a `package.json` version that has no heading here.
 
@@ -16,6 +16,10 @@ move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `n
 ### Fixed
 
 - The npm page showed the Turkish guide instead of the main README. The Turkish guide is now `GUIDE.tr.md`.
+
+### Changed
+
+- The README is now a short front page (install, quick start, links). The command reference, configuration, security details and development notes moved to `docs/`.
 
 ## [0.1.1] - 2026-12-19
 

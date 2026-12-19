@@ -19,7 +19,7 @@ status/screens without bypassing operator approvals.
 > agents via one session-only `-c mcpServers.orknex=<JSON>` override (`evren`
 > agents are codex agents with the same wiring plus a pinned Evren provider). `gemini`
 > (`agy`) and `grok` agents use a static global `orknex` server registered once
-> by `orknex setup-agy` / `orknex setup-grok` (see the README);
+> by `orknex setup-agy` / `orknex setup-grok` (see docs/configuration.md);
 > until then messages to them are stored with `wake_status = 'not_attempted'`
 > and are never nudged.
 
