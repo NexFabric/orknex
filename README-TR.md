@@ -25,11 +25,11 @@ npm i -g @nexfabric/orknex     # `orknex`, `ork` ve `orknex-mcp` komutlarını P
 ```
 
 macOS veya Linux (Windows'ta WSL), Node.js `>= 20.15.0`, `tmux` **3.3 veya üstü**
-(`brew install tmux` / `sudo apt install tmux`; `npm` bunu sizin yerinize kurmaz), git ve giriş yapmış olduğunuz en az bir ajan CLI'ı gerekir. Ayrıntılar: [docs/usage.md](docs/usage.md). Bunun yerine kod üzerinde çalışmak için [docs/development.md](docs/development.md) dosyasına bakın.
+(`brew install tmux` / `sudo apt install tmux`; `npm` bunu sizin yerinize kurmaz), git ve giriş yapmış olduğunuz en az bir ajan CLI'ı gerekir. Ayrıntılar: [docs/usage.md](docs/usage.md). Kod üzerinde çalışmak isterseniz [docs/development.md](docs/development.md) dosyasına bakın.
 
 ## Hızlı başlangıç
 
-Bir proje klasörüne gidin ve terminalde şunu yazın:
+Terminalde proje klasörünüze gidin ve şunu yazın:
 
 ```bash
 ork
@@ -65,7 +65,7 @@ Komut mu tercih edersiniz? Menü aynılarını çalıştırır:
 ```bash
 ork claude w1                   # w1 adında bir Claude Code ajanı başlatır ve ona bağlanır
 ork status                      # çalışan ajanları listeler
-ork ui                          # web panelini başlatır ve tek kullanımlık giriş bağlantısını yazdırır
+ork ui                          # web panelini başlatır ve tek kullanımlık erişim bağlantısını gösterir
 ork approvals                   # bekleyen onay isteklerini ve kodlarını gösterir
 ork approve w1 --code <code>    # birini kendi terminalinizden yanıtlar (reddetmek için --deny ekleyin)
 ork --version                   # kurulu sürümü yazdırır
@@ -77,13 +77,13 @@ Bu belgelerde *operatör* sizsiniz: terminalin başındaki, ajanları başlatan 
 
 | Dosya | İçinde ne var |
 | --- | --- |
-| [docs/rehber.tr.md](docs/rehber.tr.md) | Ayrıntılı Türkçe rehber: adım adım kurulum, ilk 10 dakika, roller, onay modu, Telegram, geçmiş kayıtları |
 | [docs/usage.md](docs/usage.md) | Menü, `ork` kısayolu, ajan ömrü, önkoşullar, adım adım ilk çalıştırma (İngilizce) |
 | [docs/commands.md](docs/commands.md) | CLI komutları ve MCP araçları başvurusu (İngilizce) |
 | [docs/configuration.md](docs/configuration.md) | Ayar dosyası, ajan başına kurulum, kullanım sınırları, özel CLI kuralları (İngilizce) |
 | [docs/security.md](docs/security.md) | Güvenlik garantileri, CLI başına güvenlik modeli, onay istekleri (İngilizce) |
 | [docs/development.md](docs/development.md) | Derleme, testler, sorun giderme, sürümler (İngilizce) |
 | [README.md](README.md) | Bu sayfanın İngilizcesi |
+| [docs/rehber.tr.md](docs/rehber.tr.md) | Ayrıntılı Türkçe rehber: adım adım kurulum, ilk 10 dakika, roller, onay modu, Telegram, geçmiş kayıtları |
 | [CHANGELOG.md](CHANGELOG.md) | Her sürümde neyin değiştiği |
 | [RULES.md](RULES.md) | Tek sayfalık kurallar kılavuzu: roller, CLI başına güvenlik, araç izinleri |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Sistem diyagramları, durum makinesi, güvenlik modeli |
@@ -95,7 +95,7 @@ Onaylar hiçbir zaman kapatılmaz: Orknex, bir CLI'ın kendi onaylarını atlaya
 
 ## Katkı
 
-Depoyu çatallayın (fork) ve bir pull request açın; bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
+Depoyu fork'layın ve bir pull request açın; bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Lisans
 
@@ -103,4 +103,4 @@ Depoyu çatallayın (fork) ve bir pull request açın; bkz. [CONTRIBUTING.md](CO
 
 ---
 
-Orknex bağımsız bir projedir. Başlatabildiği ajan araçlarının üreticileri olan Anthropic, OpenAI, Google, xAI, Meta ya da başka herhangi bir firmayla bağlantılı değildir, onlar tarafından onaylanmamıştır veya desteklenmemiştir; tüm ürün adları sahiplerine aittir.
+Orknex bağımsız bir projedir. Başlatabildiği ajan araçlarının üreticileri olan Anthropic, OpenAI, Google, xAI, Meta ya da başka bir şirketle bağlantılı değildir, onlar tarafından onaylanmamıştır veya desteklenmemiştir; tüm ürün adları sahiplerine aittir.
