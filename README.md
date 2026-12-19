@@ -52,6 +52,25 @@ ork approve w1 --code <code>    # answers one from your own terminal (add --deny
 
 Detach from an agent with `Ctrl+b` then `d`; closing the terminal window stops the agent.
 
+Typing just `ork` opens this menu, so you do not need to remember any command (shown here in English; the menu follows your language setting):
+
+```text
+No agents are open.
+
+> 1. Start a new agent
+  2. Approvals
+  3. Bring back closed agents
+  4. Review and clean up finished copies
+  5. Usage
+  6. Open the web panel
+  7. More: roles, tasks, notes, comments
+  8. Settings
+  9. Help
+  a. Quit
+
+Move with ↑↓ and press Enter, or press the number or letter at the start of the row. q: quit
+```
+
 ## Documentation
 
 | File | What is in it |
