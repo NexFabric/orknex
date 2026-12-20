@@ -6,7 +6,7 @@
 
 > **Early release (0.x).** Commands and settings may still change between minor versions; see the [changelog](CHANGELOG.md).
 
-**🇹🇷 Türkçe okumak için: [README-TR.md](README-TR.md)**
+**🇹🇷 Türkçe okumak için: [README-TR.md](README-TR.md)** · Website: [nexfabric.github.io/orknex](https://nexfabric.github.io/orknex/)
 
 Run several AI coding agents (Claude Code, Codex, Gemini, Grok, Muse, Evren) side by side from one terminal. Each agent
 works in its own `tmux` session, they can message each other, and you stay in charge: every approval prompt waits for you.
@@ -37,21 +37,19 @@ Go to your project folder in a terminal and type:
 ork
 ```
 
-This opens a menu, so you do not need to remember any command (shown here in English; the menu follows your language setting):
+The first time, it asks which language you want (English or Turkish). Then it opens a menu, so you do not need to remember any command:
 
 ```text
 No agents are open.
 
 > 1. Start a new agent
   2. Approvals
-  3. Bring back closed agents
-  4. Review and clean up finished copies
-  5. Usage
-  6. Open the web panel
-  7. More: roles, tasks, notes, comments
-  8. Settings
-  9. Help
-  a. Quit
+  3. Usage
+  4. Open the web panel
+  5. More: roles, tasks, notes, comments
+  6. Settings
+  7. Help
+  8. Quit
 
 Move with ↑↓ and press Enter, or press the number or letter at the start of the row. q: quit
 ```
@@ -59,6 +57,10 @@ Move with ↑↓ and press Enter, or press the number or letter at the start of 
 1. Choose **Start a new agent**, pick the AI you use, and confirm. The agent opens in this folder.
 2. When an agent asks for permission, it shows up under **Approvals** with a plain-language explanation. You decide.
 3. Choose **Open the web panel** to watch every agent live in your browser.
+
+More rows appear once there is something to show (for example **Connect to an agent** and **Stop an agent** while agents are open).
+
+![Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents (Gemini, Grok, Claude Sonnet, Claude Haiku)](https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png)
 
 Press `Ctrl+b`, then `d`, to leave an agent and return to the menu. Closing the terminal window stops the agent.
 
