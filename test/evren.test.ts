@@ -613,7 +613,7 @@ describe('evren agents via startAgent (fake tmux, fake env file)', () => {
   it('fails with a clear VALIDATION_ERROR (no secret) when the env file, base URL or key is missing', () => {
     const cases = [
       { content: undefined, re: /key file is missing|anahtar dosyası yok/ },
-      { content: `EVREN_API_KEY=${FAKE_KEY}\n`, re: /EVREN_BASE_URL is missing/ },
+      { content: `EVREN_API_KEY=${FAKE_KEY}\n`, re: /EVREN_BASE_URL (anahtar dosyasında yok|is missing)/ },
       { content: `EVREN_BASE_URL=${BASE_URL}\n`, re: /EVREN_API_KEY is missing/ },
       { content: `EVREN_BASE_URL=http://plain.test\nEVREN_API_KEY=${FAKE_KEY}\n`, re: /https/ },
     ];

@@ -508,7 +508,7 @@ describe('usage-limit notices', () => {
     const toOrch = ctx.db.prepare("SELECT body FROM messages WHERE from_key = 'system' AND to_agent_id = ?").all(orch.agentId) as Array<{ body: string }>;
     expect(toOrch.filter((m) => m.body.includes('kid-a'))).toHaveLength(1); // told once, while still alive
     const opBodies = (ctx.db.prepare('SELECT body FROM operator_messages').all() as Array<{ body: string }>).map((m) => m.body);
-    expect(opBodies.some((body) => body.includes('kid-b durduruldu') && body.includes('operator task'))).toBe(true);
+    expect(opBodies.some((body) => body.includes('kid-b durdu') && body.includes('operator task'))).toBe(true);
   });
 
   const taskRow = (id: string) =>

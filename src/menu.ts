@@ -48,6 +48,7 @@ import {
   mainItems,
   parseKeys,
   printable,
+  wrapText,
   renderScreen,
   step,
   text,
@@ -77,8 +78,10 @@ const color = !plain && process.env.NO_COLOR === undefined && process.stdout.has
 let cliPath = '';
 let lang: MenuLanguage = 'en';
 
+/** Terminal width for word wrapping. */
+const columns = (): number => process.stdout.columns ?? 80;
 const say = (value: string): void => {
-  process.stdout.write(`${value}\n`);
+  process.stdout.write(`${wrapText(value, columns())}\n`);
 };
 const t = (key: TextKey, vars?: Record<string, string | number>): string => text(lang, key, vars);
 const clear = (): void => {
@@ -133,7 +136,7 @@ async function choose<T extends string>(
       process.stdout.write('\x1b[?25l');
     }
     process.stdout.write(
-      renderScreen({ lines, items, index, hint: t(opts.hint ?? 'hint'), numbers: opts.noDigits !== true }, color),
+      renderScreen({ lines, items, index, hint: t(opts.hint ?? 'hint'), numbers: opts.noDigits !== true, width: columns() }, color),
     );
     for (const key of await readKeys()) {
       if (opts.noDigits === true && typeof key === 'object') {
@@ -594,6 +597,10 @@ async function connect(agents: readonly AgentListItem[]): Promise<void> {
 
 async function approvals(agents: readonly AgentListItem[] = []): Promise<void> {
   clear();
+  if (!hasConfig()) {
+    await message(t('approvalsNone'));
+    return;
+  }
   const result = readCli<PendingApproval[]>(['approvals']);
   if ('error' in result) {
     await message(t('errorGeneric'), result.error);
@@ -901,7 +908,7 @@ async function startPanel(port: number): Promise<boolean> {
   child.stdout.on('data', (chunk: Buffer) => {
     if (panelAccessUrl === null) {
       out += chunk.toString('utf8');
-      const m = /Orknex UI: (http:\/\/127\.0\.0\.1:\d+\/\?k=[0-9a-f]{64})/.exec(out);
+      const m = /(http:\/\/127\.0\.0\.1:\d+\/\?k=[0-9a-f]{64})/.exec(out);
       if (m?.[1] !== undefined) {
         panelAccessUrl = m[1];
       }
@@ -979,14 +986,14 @@ async function panel(): Promise<void> {
 
 async function pickLanguage(preselect: MenuLanguage, firstRun = false): Promise<MenuLanguage | null> {
   const lines = ['Dil seçin / Choose your language'];
-  if (firstRun) lines.unshift(preselect === 'tr' ? 'Sadece orkestrasyon.' : 'Just orchestration.', '');
+  if (firstRun) lines.unshift('Sadece orkestrasyon. / Just orchestration.', '');
   return choose<MenuLanguage>(
     lines,
     [
       { id: 'tr', label: 'Türkçe' },
       { id: 'en', label: 'English' },
     ],
-    { preselect },
+    { preselect, hint: firstRun ? 'hintLangFirst' : 'hintLang' },
   );
 }
 

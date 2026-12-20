@@ -214,9 +214,9 @@ individual quota warning above its error ID and running subagents. The operator 
 notification report the limit and any automatic transfers. Telegram, when enabled, receives
 the agent name, CLI, fixed event and optional validated reset time or countdown.
 
-Orknex moves unanswered pending requests to idle workers with a different CLI, the same project
+Orknex moves unanswered pending requests to idle agents with a different CLI, the same project
 and parent, compatible read-only access, a wired inbox and no visible quota or approval prompt.
-The same working directory is preferred. Both workers can also be roots. A target must have no live children or pending messages. No new process is started. The original sender, task
+The same working directory is preferred. Both agents can also be roots. A target must have no live children or pending messages. No new process is started. The original sender, task
 dependencies and delivery key are preserved, so a second limit can move the job onward without
 cycling back. Only inbox work moves, not conversation history or local files. Acknowledged
 messages, replies and internal notifications are never forwarded. With no eligible target,

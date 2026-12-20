@@ -668,7 +668,7 @@ describe('orknex approve is refused from a worker session even with $TMUX remove
       `env -u TMUX -u TMUX_PANE ORKNEX_HOME='${home}' '${process.execPath}' '${cli}' approve worker --code 000000 > '${out}' 2>&1; sleep 30`,
     ]);
     await waitUntil(() => fs.existsSync(out) && fs.readFileSync(out, 'utf8').length > 0, 15000, 'approve output');
-    expect(fs.readFileSync(out, 'utf8')).toContain('cannot run inside a worker agent session');
+    expect(fs.readFileSync(out, 'utf8')).toMatch(/cannot run inside an agent session|ajan oturumunda çalışmaz/);
   });
 
   it('from the root orchestrator session: refused in auto mode, passes the shell check in manual mode', async () => {
@@ -687,7 +687,7 @@ describe('orknex approve is refused from a worker session even with $TMUX remove
     // Manual mode passes the shell check; it then fails later only because "worker" has no prompt.
     const manual = fs.readFileSync(path.join(dir, 'manual.txt'), 'utf8');
     expect(manual).not.toContain('manual mode on');
-    expect(manual).not.toContain('cannot run inside');
+    expect(manual).not.toMatch(/cannot run inside|ajan oturumunda çalışmaz/);
   });
 
   it('refuses mode and inbox --as from a worker pane even without $TMUX', async () => {
@@ -699,7 +699,7 @@ describe('orknex approve is refused from a worker session even with $TMUX remove
       `env -u TMUX -u TMUX_PANE ORKNEX_HOME='${home}' '${process.execPath}' '${cli}' mode ana otomatik > '${out}' 2>&1; env -u TMUX ORKNEX_HOME='${home}' '${process.execPath}' '${cli}' inbox --as rootauto >> '${out}' 2>&1; env -u TMUX ORKNEX_HOME='${home}' '${process.execPath}' '${cli}' inbox >> '${out}' 2>&1; ( env -u TMUX ORKNEX_HOME='${home}' '${process.execPath}' '${cli}' mode ana otomatik >> '${out}' 2>&1 & ); sleep 30`,
     ]);
     // Includes a background fork (reparented to launchd): its terminal is still the worker pane.
-    await waitUntil(() => fs.existsSync(out) && (fs.readFileSync(out, 'utf8').match(/worker agent session/g) ?? []).length >= 4, 15000, 'four refusals');
+    await waitUntil(() => fs.existsSync(out) && (fs.readFileSync(out, 'utf8').match(/an agent session|ajan oturumunda/g) ?? []).length >= 4, 15000, 'four refusals');
     expect(loadConfig(home).permissions.claudeMode?.root).not.toBe('auto');
   });
 
@@ -710,6 +710,6 @@ describe('orknex approve is refused from a worker session even with $TMUX remove
     const perl = `use POSIX; fork and exit; POSIX::setsid(); exec('/bin/sh','-c', q{ORKNEX_HOME='${home}' '${process.execPath}' '${cli}' approve worker --code 000000 > '${out}' 2>&1});`;
     execFileSync('tmux', ['-L', socket, 'new-session', '-d', '-s', 'guard-escape', `perl -e "${perl.replace(/"/g, '\\"')}"; sleep 30`]);
     await waitUntil(() => fs.existsSync(out) && fs.readFileSync(out, 'utf8').length > 0, 15000, 'escaped approve output');
-    expect(fs.readFileSync(out, 'utf8')).toMatch(/needs your own terminal|cannot run inside a worker/);
+    expect(fs.readFileSync(out, 'utf8')).toMatch(/needs your own terminal|cannot run inside an agent session|ajan oturumunda çalışmaz|kendi terminalin/);
   });
 });

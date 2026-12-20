@@ -297,8 +297,8 @@ function clip(text: string): string {
 
 function renderBody(items: readonly ResolvedComment[], contextLines: number): string {
   const head = [
-    'Değişikliklerin için inceleme notları / Review notes on your changes',
-    `${items.length} not / ${items.length} note(s). Her not: dosya:satır, kod, yorum / Each: path:line, code, comment.`,
+    'Değişikliklerin için inceleme yorumları / Review comments on your changes',
+    `${items.length} yorum / ${items.length} comment(s). Her yorum: dosya:satır, kod, yorum / Each: path:line, code, comment.`,
     '',
   ];
   const blocks = items.map((item, i) => {

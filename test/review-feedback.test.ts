@@ -289,7 +289,7 @@ describe('line-level review feedback', () => {
       ]),
       16384,
     );
-    expect(body.startsWith('Değişikliklerin için inceleme notları / Review notes on your changes')).toBe(true);
+    expect(body.startsWith('Değişikliklerin için inceleme yorumları / Review comments on your changes')).toBe(true);
     expect(body).toContain('1) a.txt:3');
     expect(body).toContain('2) b.txt:-2');
     expect(body).toContain('+l3-new');
@@ -343,7 +343,7 @@ describe('line-level review feedback', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.from_key).toBe('operator');
     expect(rows[0]?.body).toContain('SECRETNOTE one');
-    expect(rows[0]?.body).toContain('3 not / 3 note(s)');
+    expect(rows[0]?.body).toContain('3 yorum / 3 comment(s)');
     // Only the fixed wake nudge reaches the pane, never the message body.
     expect(tmux.nudges.join('\n')).not.toContain('SECRETNOTE');
     const audit = c.db.prepare("SELECT target_id, meta_json FROM audit_log WHERE action = 'review_feedback'").all() as Array<{ target_id: string; meta_json: string }>;

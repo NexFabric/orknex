@@ -244,7 +244,7 @@ ${pick('Komutlar', 'Commands')}:
   audit      [--limit <n>] [--json]   ${pick('İşlem kaydını göster (kim ne yaptı)', 'Show the action log (who did what)')}
   setup-agy  [--remove] [--json]   ${pick('Tek seferlik: orknex MCP sunucusunu agy\'ye kaydet (ya da kaldır)', 'One-time: register (or remove) the orknex MCP server in agy')}
   setup-grok [--remove] [--json]   ${pick('Tek seferlik: orknex MCP sunucusunu grok\'a kaydet (ya da kaldır)', 'One-time: register (or remove) the orknex MCP server in grok')}
-  retention  [<days 7-3650>|forever] [--json]   ${pick('Geçmiş kayıtlar ne kadar saklanır (varsayılan: hep; sadece operatör)', 'How long the history is kept (default: forever; operator-only)')}
+  retention  [<${pick("gün", "days")} 7-3650>|${pick("hep", "forever")}] [--json]   ${pick('Geçmiş kayıtlar ne kadar saklanır (varsayılan: hep; sadece operatör)', 'How long the history is kept (default: forever; operator-only)')}
   telegram   setup [--chat-id <id>] | test | off | status   ${pick('Telefona giden bildirimler (sadece operatör)', 'Outbound phone notifications (operator-only)')}
   ui         [--port <n>] [--no-open]   ${pick('Canlı web panelini aç', 'Open the live web panel')}
 
@@ -290,12 +290,13 @@ Görevler:
   ork task cancel <görev>    Görevi iptal et (ona bağlı görevler bekler)
 
 Yönetim:
-  ork ui                     Canlı web paneli aç (http://127.0.0.1:${panelPort()})
+  ork init                   Orknex ayarlarını oluştur (ilk seferde bu klasöre de izin verir)
+  ork ui                     Canlı web paneli aç (127.0.0.1:${panelPort()}; ork ui giriş bağlantısını yazar)
   ork status [--watch]       Ajan durumlarını listele / canlı izle
   ork attach <isim>          Çalışan ajana bağlan (çıkmak için: Ctrl+b d)
   ork approvals              Onay bekleyen ajanları, soruyu ve onay kodunu göster
   ork approve <isim> --code <kod> [--deny]   O soruyu onayla / reddet (sadece operatör)
-  ork send --to <isim> --body <mesaj> --idempotency-key <key>
+  ork send --to <isim> --body <mesaj> --idempotency-key <anahtar>
   ork stop <isim>            Ajanı durdur
   ork stop --all             Tüm çalışan ajanları durdur
   ork resume <isim>          Kapanan ajanı eski konuşmasıyla geri getir (claude, codex, gemini, grok)
@@ -342,7 +343,8 @@ Tasks:
   ork task cancel <task>     Cancel a task (the tasks after it keep waiting)
 
 Manage:
-  ork ui                     Open the live web panel (http://127.0.0.1:${panelPort()})
+  ork init                   Create the Orknex settings (the first time it also allows this folder)
+  ork ui                     Open the live web panel (127.0.0.1:${panelPort()}; ork ui prints the sign-in link)
   ork status [--watch]       List agent states / watch live
   ork attach <name>          Connect to a running agent (leave with: Ctrl+b d)
   ork approvals              Show waiting agents, their question and the approval code
@@ -774,10 +776,10 @@ function humanErrorTextWithCode(code: string, message: string): string {
       return `${pick('Bu ajan kapalı. Geri getirmek için: ork resume <isim> (ya da menüden "Kapanan ajanları geri getir")', 'This agent is closed. Bring it back with: ork resume <name>')} [${code}]`;
     case 'TMUX_ERROR':
       return /ENOENT/.test(message)
-        ? `${tmuxMissingMessage(pick('tr', 'en') as TmuxHintLang)} [${code}]`
+        ? tmuxMissingMessage(pick('tr', 'en') as TmuxHintLang)
         : `${message} [${code}]`;
     case 'POLICY_DENIED':
-      return /[ğüşıöçĞÜŞİÖÇ]/.test(message)
+      return /[ğüşıöçĞÜŞİÖÇ]/.test(message) || /is operator-only/.test(message)
         ? `${message} [${code}]`
         : `${pick('Bu işleme izin yok', 'Not allowed')}: ${message} [${code}]`;
     default:
@@ -1123,7 +1125,7 @@ export function formatStopHuman(res: StopAgentResult): string {
     res.stoppedDescendants.length > 0
       ? ` · ${pick('yardımcılar', 'helpers')}: ${res.stoppedDescendants.join(', ')}`
       : '';
-  return stripTerminalControlsLine(`${res.name} ${pick('durduruldu', 'stopped')} (${res.agentId})${suffix}${desc}`);
+  return stripTerminalControlsLine(`${res.name} ${pick('durdu', 'stopped')} (${res.agentId})${suffix}${desc}`);
 }
 
 export function formatStopAllHuman(res: StopAllAgentsResult): string {
@@ -1139,7 +1141,7 @@ export function formatStopAllHuman(res: StopAllAgentsResult): string {
     return `${cleaned}.`;
   }
   const deadSuffix = res.markedDead.length > 0 ? ` (${cleaned})` : '';
-  return `${pick(`${res.totalStopped} ajan durduruldu`, `Agents stopped: ${res.totalStopped}`)}: ${names.join(', ')}${deadSuffix}`;
+  return `${pick(`${res.totalStopped} ajan durdu`, `Agents stopped: ${res.totalStopped}`)}: ${names.join(', ')}${deadSuffix}`;
 }
 
 /**
@@ -1259,6 +1261,14 @@ function formatSetupGlobalMcpHuman(res: SetupGlobalMcpResult, label: string, age
   return lines.join('\n');
 }
 
+/** The one refusal text for every operator-only guard. */
+function operatorOnlyText(command: string): string {
+  return pick(
+    `${command} yalnızca operatör içindir, ajan oturumunda çalışmaz.`,
+    `${command} is operator-only and cannot run inside an agent session.`,
+  );
+}
+
 // A managed agent's shell carries its identity env; global integrations are operator-only.
 function assertOperatorShell(command: string): void {
   if (
@@ -1266,7 +1276,7 @@ function assertOperatorShell(command: string): void {
     process.env.ORKNEX_SESSION_TOKEN !== undefined ||
     process.env.ORKNEX_MCP_ENV_FILE !== undefined
   ) {
-    throw new OrknexError('POLICY_DENIED', `${command} is operator-only and cannot run inside a managed agent`);
+    throw new OrknexError('POLICY_DENIED', operatorOnlyText(command));
   }
 }
 
@@ -1282,7 +1292,7 @@ function assertNotInsideOrknexTmux(command: string, tmuxSocket: string): void {
   }
   const socketPath = tmuxEnv.split(',')[0] ?? '';
   if (path.basename(socketPath) === tmuxSocket) {
-    throw new OrknexError('POLICY_DENIED', `${command} is operator-only and cannot run inside an orknex agent session`);
+    throw new OrknexError('POLICY_DENIED', operatorOnlyText(command));
   }
 }
 
@@ -1301,7 +1311,7 @@ function assertNotWorkerShell(command: string, opts: { viaProcessAncestry?: bool
     return;
   }
   if (ancestorPaneSession(listOrknexPanes(command, tmuxSocket).sessionByPid) !== undefined) {
-    throw new OrknexError('POLICY_DENIED', `${command} is operator-only and cannot run inside an orknex agent session`);
+    throw new OrknexError('POLICY_DENIED', operatorOnlyText(command));
   }
 }
 
@@ -1406,7 +1416,7 @@ function assertHumanTerminal(
       .prepare("SELECT cli, depth FROM agents WHERE tmux_session = ? AND status NOT IN ('stopped', 'dead')")
       .get(session) as { cli: string; depth: number } | undefined;
     if (opts.refuseRoot || row === undefined || row.cli !== 'claude' || row.depth !== 0) {
-      throw new OrknexError('POLICY_DENIED', `${command} is operator-only and cannot run inside a worker agent session`);
+      throw new OrknexError('POLICY_DENIED', operatorOnlyText(command));
     }
     if (!rootNeedsManualMode) {
       return;
@@ -2477,9 +2487,12 @@ function pickNextAutoAgentName(db: OrknexContext['db'], prefix = 'orkagent'): st
  * The variable is dropped at once so agents and tmux servers started from here never inherit it.
  * Otherwise the saved menu language applies (the locale's language when none was chosen: Turkish for tr*, else English).
  */
-function applyHumanOutputSettings(): void {
+function applyHumanOutputSettings(quietStderr = false): void {
   const menuLanguage = process.env.ORKNEX_MENU_LANG;
   delete process.env.ORKNEX_MENU_LANG;
+  if (quietStderr) {
+    setStderrLogging(false);
+  }
   if (menuLanguage === 'tr' || menuLanguage === 'en') {
     setStderrLogging(false);
     setUiLanguage(menuLanguage);
@@ -2513,7 +2526,8 @@ async function run(): Promise<number> {
     process.stdout.write(`${version}\n`);
     return 0;
   }
-  applyHumanOutputSettings();
+  // `ork` human output stays free of JSON log lines (the log file keeps every line); `orknex` and --json are unchanged.
+  applyHumanOutputSettings(invokedAsOrk && !jsonMode);
   if (rawArgs.length === 0 && menuCanOpen()) {
     const { runMenu } = await import('./menu.js');
     return runMenu(fileURLToPath(import.meta.url));
@@ -3361,6 +3375,8 @@ async function run(): Promise<number> {
         }
         const noOpen = getBooleanFlag(flags, 'no-open');
         const sends = isOperatorShell(loadConfig().tmuxSocket);
+        // The log file keeps the panel_started line; the terminal shows only the human line below.
+        setStderrLogging(false);
         let handle: Awaited<ReturnType<typeof startPanelServer>>;
         try {
           handle = await startPanelServer({ port, ...(sends ? { telegramTransport: httpsTelegramTransport } : {}) });
@@ -3384,7 +3400,10 @@ async function run(): Promise<number> {
         // The menu reads this line through a pipe and then closes it; a closed pipe must never crash the panel.
         process.stdout.on('error', () => undefined);
         process.stdout.write(
-          `Orknex UI: ${handle.accessUrl} (read-only, 127.0.0.1 only, Ctrl+C to stop)\n`,
+          `${pick(
+            `Orknex Stage: ${handle.accessUrl} (yalnızca izleme, sadece bu bilgisayardan açılır; kapatmak için Ctrl+C)`,
+            `Orknex Stage: ${handle.accessUrl} (view-only, opens on this computer only; press Ctrl+C to stop)`,
+          )}\n`,
         );
         if (!noOpen) {
           openUrlInBrowser(handle.accessUrl);

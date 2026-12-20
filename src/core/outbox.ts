@@ -1,5 +1,6 @@
 import { loadConfig } from './config.js';
-import { pick } from './i18n.js';
+import { getUiLanguage, pickIn } from './i18n.js';
+import type { MenuLanguage } from './types.js';
 import { redactSecrets } from './redact.js';
 import type { OrknexContext } from './service.js';
 
@@ -49,13 +50,14 @@ function dedupeKey(event: NotificationEvent): string {
 }
 
 /** Whole minutes from one minute up; below that whole seconds (only when the threshold is set under 60). */
-export function formatBusyDuration(busySec: number): string {
+export function formatBusyDuration(busySec: number, language: MenuLanguage = getUiLanguage()): string {
   return busySec < 60
-    ? `${Math.max(0, Math.round(busySec))} ${pick('sn', 's')}`
-    : `${Math.floor(busySec / 60)} ${pick('dk', 'min')}`;
+    ? `${Math.max(0, Math.round(busySec))} ${pickIn(language, 'sn', 's')}`
+    : `${Math.floor(busySec / 60)} ${pickIn(language, 'dk', 'min')}`;
 }
 
-function describe(event: NotificationEvent): string {
+function describe(event: NotificationEvent, language: MenuLanguage): string {
+  const pick = (tr: string, en: string): string => pickIn(language, tr, en);
   switch (event.kind) {
     case 'approval':
       return event.waitedSec < 60
@@ -76,7 +78,7 @@ function describe(event: NotificationEvent): string {
     case 'agent_dead':
       return pick('koptu.', 'disconnected.');
     case 'agent_done':
-      return pick(`${formatBusyDuration(event.busySec)} çalıştı, işi bitti.`, `worked for ${formatBusyDuration(event.busySec)} and is done.`);
+      return pick(`${formatBusyDuration(event.busySec, language)} çalıştı, işi bitti.`, `worked for ${formatBusyDuration(event.busySec, language)} and is done.`);
   }
 }
 
@@ -91,7 +93,7 @@ export function enqueueNotification(ctx: OrknexContext, event: NotificationEvent
   if (agent === undefined) {
     return false;
   }
-  const body = redactSecrets(`Orknex: ${agent.name} (${agent.cli}) ${describe(event)}`).text;
+  const body = redactSecrets(`Orknex: ${agent.name} (${agent.cli}) ${describe(event, ctx.config.language ?? getUiLanguage())}`).text;
   const res = ctx.db
     .prepare(
       `INSERT OR IGNORE INTO notification_outbox (kind, agent_id, dedupe_key, body, created_at)

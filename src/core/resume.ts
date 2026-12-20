@@ -381,7 +381,7 @@ function resumeOne(
     audit('denied', { check: check.kind, mode: check.mode });
     throw new OrknexError(
       'POLICY_DENIED',
-      pick(`"${from.name}" izin verilmeyen modda açıldı ("${check.mode}"), durduruldu.`, `"${from.name}" opened in a mode that is not allowed ("${check.mode}") and was stopped.`),
+      pick(`"${from.name}" izin verilmeyen modda açıldı ("${check.mode}"), durdu.`, `"${from.name}" opened in a mode that is not allowed ("${check.mode}") and was stopped.`),
     );
   }
 

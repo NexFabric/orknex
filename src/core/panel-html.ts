@@ -1470,10 +1470,10 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
               <button type="button" class="btn btn-small" id="copy-attach-btn">${p('Bağlan komutunu kopyala', 'Copy attach command')}</button>
             </div>
             <div class="cmd-toolbar" id="cmd-toolbar">
-              <button type="button" class="btn btn-small" id="copy-send-btn">${p('Mesaj komutunu kopyala', 'Copy send command')}</button>
-              <button type="button" class="btn btn-small" id="copy-stop-btn">${p('Durdurma komutunu kopyala', 'Copy stop command')}</button>
-              <button type="button" class="btn btn-small" id="copy-watch-btn">${p('İzleme komutunu kopyala', 'Copy watch command')}</button>
-              <button type="button" class="btn btn-small" id="copy-cwd-btn">${p('Klasör yolunu kopyala', 'Copy folder path')}</button>
+              <button type="button" class="btn btn-small" id="copy-send-btn" disabled>${p('Mesaj komutunu kopyala', 'Copy send command')}</button>
+              <button type="button" class="btn btn-small" id="copy-stop-btn" disabled>${p('Durdurma komutunu kopyala', 'Copy stop command')}</button>
+              <button type="button" class="btn btn-small" id="copy-watch-btn" disabled>${p('İzleme komutunu kopyala', 'Copy watch command')}</button>
+              <button type="button" class="btn btn-small" id="copy-cwd-btn" disabled>${p('Klasör yolunu kopyala', 'Copy folder path')}</button>
             </div>
             <span class="shortcut-hint">${p('Kısayollar: 0-6 ajan seç · C bağlan komutunu kopyala', 'Shortcuts: 0-6 select agent · C copy attach command')}</span>
           </div>
@@ -2124,8 +2124,8 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         if (status === 'busy') return '${p('Çalışıyor', 'Working')}';
         if (status === 'waiting_approval') return '${p('Onay Bekliyor', 'Needs approval')}';
         if (status === 'starting') return '${p('Başlıyor', 'Starting')}';
-        if (status === 'stopped') return '${p('Durduruldu', 'Stopped')}';
-        if (status === 'dead') return '${p('Koptu', 'Lost')}';
+        if (status === 'stopped') return '${p('Durdu', 'Stopped')}';
+        if (status === 'dead') return '${p('Koptu', 'Disconnected')}';
         return status;
       }
 
@@ -2179,13 +2179,40 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
       }
 
       const AUDIT_ACTION_TR = {
-        agent_dead: '${p('Ajan koptu', 'Agent lost')}',
+        agent_limit: '${p('Ajan sınıra takıldı', 'Agent hit a usage limit')}',
+        agent_limit_cleared: '${p('Ajan sınırı kalktı', 'Agent usage limit cleared')}',
+        agent_resume: '${p('Ajan devam ettirildi', 'Agent resumed')}',
+        agent_wake: '${p('Ajan uyandırıldı', 'Agent woken')}',
+        approval_wait_alert: '${p('Onay bekleme uyarısı', 'Approval waiting alert')}',
+        issue_start: '${p('Issue işi başlatıldı', 'Issue job started')}',
+        mode_change: '${p('Mod değişti', 'Mode changed')}',
+        note_add: '${p('Not eklendi', 'Note added')}',
+        note_remove: '${p('Not silindi', 'Note removed')}',
+        operator_approve: '${p('Operatör onayı', 'Operator approval')}',
+        resume_verified: '${p('Devam doğrulandı', 'Resume verified')}',
+        retention_change: '${p('Saklama süresi değişti', 'Retention changed')}',
+        retention_prune: '${p('Eski kayıtlar temizlendi', 'Old records pruned')}',
+        review_feedback: '${p('İnceleme yorumu', 'Review comments')}',
+        role_add: '${p('Rol eklendi', 'Role added')}',
+        role_edit: '${p('Rol düzenlendi', 'Role edited')}',
+        role_remove: '${p('Rol silindi', 'Role removed')}',
+        survey_skip: '${p('Anket atlandı', 'Survey skipped')}',
+        task_add: '${p('Görev eklendi', 'Task added')}',
+        task_cancel: '${p('Görev iptal edildi', 'Task cancelled')}',
+        task_done: '${p('Görev bitti', 'Task done')}',
+        task_sent: '${p('Görev gönderildi', 'Task sent')}',
+        tasks_cancelled: '${p('Görevler iptal edildi', 'Tasks cancelled')}',
+        telegram_off: '${p('Telegram kapatıldı', 'Telegram turned off')}',
+        telegram_setup: '${p('Telegram kuruldu', 'Telegram set up')}',
+        worktree_cleanup: '${p('Kopya (worktree) temizlendi', 'Worktree copy cleaned up')}',
+        worktree_setup: '${p('Kopya (worktree) hazırlandı', 'Worktree copy set up')}',
+        agent_dead: '${p('Ajan koptu', 'Agent disconnected')}',
         agent_list: '${p('Ajan listesi', 'Agent list')}',
         agent_screen: '${p('Ekran okundu', 'Screen read')}',
         agent_send: '${p('Mesaj gönderildi', 'Message sent')}',
         agent_start: '${p('Ajan başlatıldı', 'Agent started')}',
-        agent_stop: '${p('Ajan durduruldu', 'Agent stopped')}',
-        agent_stop_all: '${p('Tüm ajanlar durduruldu', 'All agents stopped')}',
+        agent_stop: '${p('Ajan durdu', 'Agent stopped')}',
+        agent_stop_all: '${p('Tüm ajanlar durdu', 'All agents stopped')}',
         auth_failed: '${p('Kimlik doğrulama başarısız', 'Authentication failed')}',
         auto_allow_dir: '${p('Klasör izni', 'Folder permission')}',
         inbox_ack: '${p('Mesaj okundu işareti', 'Message marked read')}',
@@ -2229,8 +2256,8 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         if (status === 'running') return '${p('ÇALIŞIYOR', 'RUNNING')}';
         if (status === 'waiting_approval') return '${p('ONAY BEKLİYOR', 'WAITING FOR APPROVAL')}';
         if (status === 'completed') return '${p('TAMAMLANDI', 'COMPLETED')}';
-        if (status === 'stopped') return '${p('DURDURULDU', 'STOPPED')}';
-        if (status === 'dead') return '${p('KOPTU', 'LOST')}';
+        if (status === 'stopped') return '${p('DURDU', 'STOPPED')}';
+        if (status === 'dead') return '${p('KOPTU', 'DISCONNECTED')}';
         return status;
       }
 
@@ -2819,7 +2846,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
       function agentNowSentence(agent) {
         if (!isAlive(agent)) {
           return agent.status === 'stopped'
-            ? '${p('Durduruldu. Senden bir şey beklenmiyor.', 'Stopped. Nothing is expected from you.')}'
+            ? '${p('Durdu. Senden bir şey beklenmiyor.', 'Stopped. Nothing is expected from you.')}'
             : '${p('Oturumu kapandı, artık çalışmıyor.', 'Its session closed; it is no longer running.')}';
         }
         if (agent.limitNotice || isApprovalWaiter(agent) || agent.status === 'busy') return '';
@@ -2859,6 +2886,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         }
 
 
+        for (const b of [copySendBtn, copyStopBtn, copyWatchBtn, copyCwdBtn]) b.disabled = !selected;
         if (!selected) {
           inspectorTitle.textContent = '${p('Ajan detayı', 'Agent details')}';
           inspectorBadge.className = 'status-badge status-stopped';
@@ -2938,7 +2966,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         } else if (snapshot.selectedScreen) {
           const sc = snapshot.selectedScreen;
           metaText =
-            String(sc.lines) + ' / ' + String(state.screenLines) + '${p(' satır', ' lines')}' + (sc.redacted ? ' · ${p('gizli veriler maskelendi', 'secrets are masked')}' : '');
+            String(sc.lines) + ' / ' + String(state.screenLines) + '${p(' satır', ' lines')}';
           outText = sc.text || '${p('(ekran boş)', '(screen is empty)')}';
         } else if (snapshot.selectedScreenError) {
           metaText = '${p('okunamadı', 'unreadable')}';
@@ -3211,7 +3239,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         if (runs.length === 0) {
           const li = document.createElement('li');
           li.className = 'feed-item';
-          li.textContent = working ? noOpenTasks : state.onlySelectedFeed
+          li.textContent = state.onlySelectedFeed
             ? '${p('Bu ajan için henüz çalışma kaydı yok.', 'No run records for this agent yet.')}'
             : '${p('Henüz çalışma kaydı yok — ajanlar bir işe başladığında başlangıç, bitiş ve süre burada görünür.', 'No run records yet — when agents start a job, the start, end and duration appear here.')}';
           panelRuns.appendChild(li);
@@ -3274,7 +3302,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         if (messages.length === 0) {
           const li = document.createElement('li');
           li.className = 'feed-item';
-          li.textContent = working ? noOpenTasks : state.onlySelectedFeed
+          li.textContent = state.onlySelectedFeed
             ? '${p('Bu ajan için mesaj kaydı yok.', 'No messages for this agent.')}'
             : '${p('Henüz mesaj yok.', 'No messages yet.')}';
           panelMessages.appendChild(li);
@@ -3343,7 +3371,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         if (audits.length === 0) {
           const li = document.createElement('li');
           li.className = 'feed-item';
-          li.textContent = working ? noOpenTasks : state.onlySelectedFeed
+          li.textContent = state.onlySelectedFeed
             ? '${p('Bu ajan için denetim kaydı yok.', 'No audit records for this agent.')}'
             : '${p('Denetim kaydı yok.', 'No audit records.')}';
           panelAudit.appendChild(li);

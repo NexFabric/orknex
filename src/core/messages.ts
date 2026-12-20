@@ -44,13 +44,13 @@ export interface SendMessageResult {
 }
 
 const NO_MCP_NOTE =
-  'Stored only: this agent CLI is not wired to the orknex MCP inbox, so it was not woken and cannot read the message itself.';
+  'Stored only: this agent CLI is not connected to the orknex inbox, so it was not woken and cannot read the message itself.';
 
 const AGY_NOT_REGISTERED_NOTE =
-  'Stored only: agy is not wired to the orknex MCP inbox yet (the operator must run `orknex setup-agy` once), so it was not woken and cannot read the message itself.';
+  'Stored only: agy is not connected to the orknex inbox yet (the operator must run `orknex setup-agy` once), so it was not woken and cannot read the message itself.';
 
 const GROK_NOT_REGISTERED_NOTE =
-  'Stored only: grok is not wired to the orknex MCP inbox yet (the operator must run `orknex setup-grok` once), so it was not woken and cannot read the message itself.';
+  'Stored only: grok is not connected to the orknex inbox yet (the operator must run `orknex setup-grok` once), so it was not woken and cannot read the message itself.';
 
 /**
  * Only launch rules that pass the per-agent MCP config (in args or env) give the agent

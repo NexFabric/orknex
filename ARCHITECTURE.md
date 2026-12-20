@@ -90,7 +90,7 @@ Core principles:
 |  ISOLATED TMUX SERVER:  tmux -L orknex   (personal tmux server untouched)  |
 |                                                                            |
 |  +----------------------------------+  +--------------------------------+  |
-|  | Agent A (main, depth 0)          |  | Agent B (worker, depth 1)      |  |
+|  | Agent A (main, depth 0)          |  | Agent B (child, depth 1)       |  |
 |  | claude --permission-mode manual  |  | claude --permission-mode auto  |  |
 |  |   +-- orknex-mcp (stdio env)     |  |   +-- orknex-mcp (stdio env)   |  |
 |  +----------------------------------+  +--------------------------------+  |
@@ -409,7 +409,7 @@ Tables across migrations `001`–`022`:
   The `Tasks` tab is derived: each two-party conversation is walked once,
   oldest first. `agent_send replyTo` (migration `006`, `messages.reply_to` /
   `operator_messages.reply_to`) links an answer explicitly; otherwise a message
-  from the operator or an ancestor is always a task, and a worker's message
+  from the operator or an ancestor is always a task, and an agent's message
   answers the OLDEST open task it received (not answered, not explicitly
   answered later, not acked before it); several open tasks mark it `ESTIMATED`.
 - `005_scoped_agent_idempotency`: replaces the global active `idempotency_key`

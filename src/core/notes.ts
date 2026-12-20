@@ -119,7 +119,7 @@ function agentAuthor(ctx: OrknexContext, agentId: string, requestId: string): Au
     writeAuditLog(ctx.db, { requestId, callerId: agentId, action: 'note_add', outcome: 'denied', errorCode: 'POLICY_DENIED' });
     throw new OrknexError(
       'POLICY_DENIED',
-      'This agent cannot write project notes: only agents that ask the operator before running tools may. Send what you learned to your parent with agent_send instead.',
+      'This agent cannot write project notes: only agents that ask the operator before running tools may. Send what you learned with agent_send to your parent agent, or to "operator" if you have none.',
     );
   }
   return row;
@@ -143,9 +143,11 @@ export function addNote(
   // Invisible format characters could make the approval prompt read differently from what agents get.
   const body = redactSecrets(stripTerminalControls(input.body).replace(/\p{Cf}/gu, '')).text.trim();
   if (body.length === 0 || body.length > NOTE_MAX_CHARS) {
+    const en = `A note cannot be empty and holds at most ${NOTE_MAX_CHARS} characters.`;
     throw new OrknexError(
       'VALIDATION_ERROR',
-      pick(`Not boş olamaz ve en fazla ${NOTE_MAX_CHARS} karakter olabilir.`, `A note cannot be empty and holds at most ${NOTE_MAX_CHARS} characters.`),
+      // Agents read this text, so it is English only; the operator gets the UI language.
+      author ? en : pick(`Not boş olamaz ve en fazla ${NOTE_MAX_CHARS} karakter olabilir.`, en),
     );
   }
   const now = ctx.now();
@@ -177,7 +179,9 @@ export function addNote(
         if (dropped.changes === 0) {
           throw new OrknexError(
             'LIMIT_EXCEEDED',
-            pick(`Bu projede ${NOTES_PER_PROJECT} not var. Önce birini sil.`, `This project has ${NOTES_PER_PROJECT} notes. Delete one first.`),
+            author
+              ? `This project already has ${NOTES_PER_PROJECT} notes; ask the operator to delete one.`
+              : pick(`Bu projede ${NOTES_PER_PROJECT} not var. Önce birini sil.`, `This project has ${NOTES_PER_PROJECT} notes. Delete one first.`),
           );
         }
       }

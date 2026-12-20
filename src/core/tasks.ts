@@ -119,7 +119,7 @@ export function taskMessageBody(task: { id: string; title: string; body: string 
   if (task.body.length > 0) {
     parts.push('', task.body);
   }
-  parts.push('', 'When this task is finished, report to the operator (send to "operator"); the operator marks it done.');
+  parts.push('', 'When this task is finished, report to the operator with agent_send (to "operator", replyTo this message); the operator marks it done.');
   return parts.join('\n');
 }
 
@@ -457,7 +457,7 @@ function withdrawTaskMessage(db: Database.Database, messageId: string, nowIso: s
 }
 
 const cancelNoticeBody = (taskId: string): string =>
-  `Görev ${taskId} iptal edildi, bu işi bırak. / Task ${taskId} was cancelled; stop working on it.`;
+  `Task ${taskId} was cancelled. Stop working on it, leave your files as they are and tell the operator what state they are in.`;
 const cancelNoticeKey = (taskId: string): string => `task-cancel:${taskId}`;
 
 /**

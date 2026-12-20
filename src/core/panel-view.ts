@@ -100,7 +100,7 @@ export const OFFICE_LABELS: Record<'tr' | 'en', OfficeLabels> = {
       waiting_approval: 'waiting for approval',
       starting: 'starting',
       stopped: 'stopped',
-      dead: 'lost',
+      dead: 'disconnected',
     },
   },
 };

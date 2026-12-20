@@ -56,9 +56,9 @@ Safety guarantees, the per-CLI safety model and how approval prompts are handled
 | `evren` | Same as `codex` (`-a on-request -s workspace-write`) + pinned Evren provider/model | Same as `codex`. |
 | `muse` | `--approval-mode untrusted` (sandbox ON) | **Sandbox-bounded autonomy**: workspace writes and sandboxed shell commands run without a prompt; anything escaping the sandbox (e.g. writing to `$HOME`) stops on "Would you like to run the following command?". |
 
-Orknex never answers any of these prompts (it sends no keystrokes while an
-agent is `waiting_approval`), including grok's "Do you trust the contents of
-this directory?" screen.
+Orknex never answers these prompts on its own, including grok's "Do you trust the contents of
+this directory?" screen. The only key press while an agent is `waiting_approval` is
+`orknex approve`, and only after the checks in the next section.
 
 Further launch limits: `codex` and `evren` accept only `-c` overrides on a fixed allowlist, and `--add-dir`, `-p` and
 `--profile` are refused outside the read-only profile. Claude launches with `--setting-sources user`, so a repository's own
@@ -126,7 +126,7 @@ When an agent hits a permission or workspace trust prompt:
    The key (`1` / `Escape`) is pressed only if the prompt is still byte-identical
    (code bound to the agent, full digest re-checked) and ends in one numbered menu
    whose row 1 is a one-time `Yes` (exactly `Yes`, `Yes, proceed`, `Yes, allow once`, `Yes, allow access`, `Yes, allow tool call` or `Yes, just this once`; a first row granting a standing permission, such as don't ask again / always / switch to / auto mode / session-wide, is refused) with a `No` row; anything else stays for `attach`. Session-wide, "trust this folder" and "remember" answers must be given in the agent's own window (`ork attach <name>`). The
-   command is refused inside worker sessions (process ancestry, then the
+   command is refused inside agent sessions (process ancestry, then the
    terminal; fail-closed), every Claude agent's Bash tool is denied it at launch,
    and from the root orchestrator's own Claude Code (`! …`) it works only while
    that session is in **manual mode**. Audited as `operator_approve`.

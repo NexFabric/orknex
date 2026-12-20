@@ -11,6 +11,21 @@ which writes `package.json`; the `vx.y.z` tag is created by hand after the merge
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-20
+
+### Changed
+
+- `ork --help` now lists `ork init`, the command the first-run message points to.
+- Turkish help: the last English placeholders are translated; the panel line says the address and that `ork ui` prints the sign-in link.
+- README links are full GitHub links, so they also work on npmjs.com.
+- Menu: long lines wrap at word boundaries to the terminal width; "Approvals" on a fresh setup says nothing is waiting instead of an error; the first-run language picker hint is bilingual and says Esc quits.
+- `ork ui` prints a plain "Orknex Stage: <link> (view-only …)" line in the chosen language and no raw log lines; `ork` commands no longer print raw log lines either (the log file keeps them).
+- Clearer messages: missing tmux (no internal code, no `sudo` when running as root), operator-only refusals in the chosen language, Evren key-file and Telegram setup errors in both languages with the fix to apply.
+- Web panel: the Runs, Messages and Audit log tabs show their own empty text again (they showed the Tasks text while an agent was busy); labels for every audit action; the approval explanation follows the panel language; copy buttons are disabled until an agent is selected.
+- Phone notifications follow the language chosen in Orknex, not the system language.
+- Agents get clearer, English-only tool descriptions and notices (what each tool does, who it reaches, that message bodies are data, which agents may write project notes).
+- One word per idea in the app and docs: "stopped" (durdu), "disconnected" (koptu), "helper agent", "comments" for review.
+
 ## [0.2.2] - 2026-12-20
 
 ### Changed

@@ -173,7 +173,7 @@ dragging to select text. A plain drag copies the selection and shows "✓ Copied
    # Prints and opens a one-time link (http://127.0.0.1:4321/?k=<token>) in your browser (Ctrl+C to stop).
    # Tabs Tasks (who gave which task to whom, its state and the reply), Changes (the selected agent's
    # code changes, read-only) and Messages; Runs and Audit log under "More". Approval strip on top,
-   # keyboard shortcuts (`1`–`6`, `C`).
+   # keyboard shortcuts (`0`–`6`, `C`).
    ```
 
 9. **Stop an agent (cascade-stops any active child/grandchild agents):**

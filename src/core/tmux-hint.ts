@@ -41,7 +41,9 @@ export function tmuxInstallCommand(
     return onPath('brew', envPath) ? 'brew install tmux' : null;
   }
   if (platform === 'linux') {
-    return LINUX_MANAGERS.find(([manager]) => onPath(manager, envPath))?.[1] ?? null;
+    const command = LINUX_MANAGERS.find(([manager]) => onPath(manager, envPath))?.[1] ?? null;
+    // A root shell (typically a container) often has no sudo, and does not need it.
+    return command !== null && process.getuid?.() === 0 ? command.replace(/^sudo /, '') : command;
   }
   return null;
 }

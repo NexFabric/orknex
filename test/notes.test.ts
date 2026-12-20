@@ -108,6 +108,13 @@ describe('project notes', () => {
     expect(() => add(OPERATOR, 'x'.repeat(501))).toThrow(/500/);
   });
 
+  it('tells an agent in English when the project is full of the operator’s notes or its note is empty', () => {
+    const a = start({ name: 'a1' });
+    for (let i = 0; i < NOTES_PER_PROJECT; i += 1) add(OPERATOR, `mine ${i}`);
+    expect(() => add(as(a), 'one more')).toThrow(`This project already has ${NOTES_PER_PROJECT} notes; ask the operator to delete one.`);
+    expect(() => add(as(a), '   ')).toThrow(/A note cannot be empty/);
+  });
+
   it('only the operator deletes', () => {
     const a = start({ name: 'a1' });
     const { note } = add(OPERATOR, 'keep');
