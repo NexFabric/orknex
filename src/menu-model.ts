@@ -408,7 +408,6 @@ export const TEXTS: Readonly<Record<MenuLanguage, Readonly<Record<TextKey, strin
 
 export const DEFAULT_PANEL_PORT = 4321;
 
-/** The web panel's port: `ORKNEX_UI_PORT` when it is a valid port, else the default. */
 /**
  * The `worktrees clean` call for exactly the worktrees the operator confirmed. One `--path` per item, so a
  * worktree that became removable while the dialog was open is never removed with them.
@@ -417,6 +416,7 @@ export function worktreeCleanArgs(confirmed: ReadonlyArray<{ path: string }>): s
   return ['worktrees', 'clean', ...confirmed.flatMap((w) => ['--path', w.path])];
 }
 
+/** The web panel's port: `ORKNEX_UI_PORT` when it is a valid port, else the default. */
 export function panelPort(env: NodeJS.ProcessEnv = process.env): number {
   const port = Number(env.ORKNEX_UI_PORT);
   return Number.isInteger(port) && port > 0 && port < 65536 ? port : DEFAULT_PANEL_PORT;

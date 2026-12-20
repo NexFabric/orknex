@@ -6,7 +6,7 @@
 
 > **Erken sürüm (0.x).** Komutlar ve ayarlar küçük sürümler arasında değişebilir; bkz. [değişiklik günlüğü](CHANGELOG.md).
 
-**🇬🇧 English version: [README.md](README.md)**
+**🇬🇧 English version: [README.md](README.md)** · Web sitesi: [nexfabric.github.io/orknex](https://nexfabric.github.io/orknex/)
 
 Birden fazla yapay zekâ kodlama ajanını (Claude Code, Codex, Gemini, Grok, Muse, Evren) tek bir terminalden yan yana çalıştırın. Her ajan kendi `tmux` oturumunda çalışır, birbirlerine mesaj atabilirler ve kontrol sizde kalır: her onay isteği sizi bekler.
 
@@ -35,21 +35,19 @@ Terminalde proje klasörünüze gidin ve şunu yazın:
 ork
 ```
 
-Bu bir menü açar, yani hiçbir komutu ezberlemeniz gerekmez (menü dil ayarınızı izler; burada Türkçe gösteriliyor):
+İlk seferde hangi dili istediğinizi sorar (Türkçe ya da İngilizce). Sonra bir menü açar, yani hiçbir komutu ezberlemeniz gerekmez:
 
 ```text
 Açık ajan yok.
 
 > 1. Yeni ajan başlat
   2. Onaylar
-  3. Kapanan ajanları geri getir
-  4. Bitmiş kopyalara bak ve temizle
-  5. Kullanım
-  6. Web panelini aç
-  7. Diğer: roller, görevler, notlar, yorum
-  8. Ayarlar
-  9. Yardım
-  a. Çıkış
+  3. Kullanım
+  4. Web panelini aç
+  5. Diğer: roller, görevler, notlar, yorum
+  6. Ayarlar
+  7. Yardım
+  8. Çıkış
 
 ↑↓ ile seç, Enter ile onayla, ya da satır başındaki numaraya ya da harfe bas. q: çıkış
 ```
@@ -57,6 +55,10 @@ Açık ajan yok.
 1. **Yeni ajan başlat**'ı seçin, kullandığınız yapay zekâyı seçip onaylayın. Ajan bu klasörde açılır.
 2. Bir ajan izin istediğinde, sade bir dille açıklamasıyla birlikte **Onaylar** altında görünür. Kararı siz verirsiniz.
 3. Tüm ajanları tarayıcınızda canlı izlemek için **Web panelini aç**'ı seçin.
+
+Gösterecek bir şey olunca menüye yeni satırlar eklenir (örneğin ajanlar açıkken **Bir ajana bağlan** ve **Bir ajanı durdur**).
+
+![Orknex Stage, yerel web paneli: ortadaki orkestratör ajan dört ajana (Gemini, Grok, Claude Sonnet, Claude Haiku) görev dağıtıyor](https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png)
 
 Bir ajandan ayrılıp menüye dönmek için `Ctrl+b`, sonra `d` tuşlarına basın. Terminal penceresini kapatmak ajanı durdurur.
 
