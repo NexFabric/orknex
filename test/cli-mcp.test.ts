@@ -150,7 +150,7 @@ describe('CLI and stdio MCP integration', () => {
     const res = runCli(['--help']);
     expect(res.status).toBe(0);
     expect(res.stdout).toMatch(/Usage:|Kullanım:/);
-    expect(res.stdout).toContain('orknex <command>');
+    expect(res.stdout).toMatch(/orknex <command>|orknex <komut>/);
   });
 
   it('runs init, list, and audit with pure JSON Envelopes on stdout', () => {

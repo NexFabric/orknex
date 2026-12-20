@@ -1386,9 +1386,9 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
 
     </section>
 
-    <aside class="panel" aria-label="${p('Seçili Ajan ve Olay Akışı', 'Selected agent and event feed')}">
+    <aside class="panel" aria-label="${p('Seçili ajan ve olay akışı', 'Selected agent and event feed')}">
       <div class="panel-head">
-        <h2 class="panel-title" id="inspector-title">${p('Ajan Detayı', 'Agent details')}</h2>
+        <h2 class="panel-title" id="inspector-title">${p('Ajan detayı', 'Agent details')}</h2>
         <span class="status-badge status-stopped" id="inspector-badge">${p('Seçilmedi', 'Not selected')}</span>
       </div>
 
@@ -2860,7 +2860,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
 
 
         if (!selected) {
-          inspectorTitle.textContent = '${p('Ajan Detayı', 'Agent details')}';
+          inspectorTitle.textContent = '${p('Ajan detayı', 'Agent details')}';
           inspectorBadge.className = 'status-badge status-stopped';
           inspectorBadge.textContent = '${p('Aktif yok', 'None active')}';
           attachBox.classList.remove('visible');
@@ -2908,8 +2908,8 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         inspectorBadge.className = 'status-badge status-' + (selected.limitNotice ? 'waiting_approval' : selected.status);
         inspectorBadge.textContent = selected.limitNotice ? limitLabel(selected) : statusLabelTr(selected.status);
         metaId.textContent = selected.id;
-        metaDepth.textContent = selected.cli + '${p(' · derinlik ', ' · depth ')}' + String(selected.depth);
-        metaBranch.textContent = selected.worktreeBranch || '${p('ana repo', 'main repo')}';
+        metaDepth.textContent = selected.cli;
+        metaBranch.textContent = selected.worktreeBranch || '${p('ana klasör', 'main folder')}';
         metaBranch.title = selected.worktreePath || selected.cwd;
         metaUnread.textContent = String(selected.unreadCount);
         metaUpdated.textContent = formatRelative(selected.lastStateAt);

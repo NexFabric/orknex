@@ -332,7 +332,7 @@ describe('usage-limit notices', () => {
     expect(sys(gone.agentId)).toHaveLength(0); // stopped sender is not written to
     expect(sys(orch.agentId)[0]).toContain('cannot work until the limit clears'); // parent sent nothing
     const op = (ctx.db.prepare('SELECT body FROM operator_messages').all() as Array<{ body: string }>).map((m) => m.body).join('\n');
-    expect(op).toContain('3 bekleyen görevi iptal edildi (1 tanesi senindi)');
+    expect(op).toContain('3 bekleyen görev iptal edildi (1 tanesi senindi)');
 
     // Re-running reconcile does not repeat anything (idempotent).
     nowMs += 6_000;
@@ -474,7 +474,7 @@ describe('usage-limit notices', () => {
     expect(notices[0]?.body).not.toContain(fromAgent.messageId);
     const operatorNotices = ctx.db.prepare("SELECT body FROM operator_messages WHERE from_key = 'system'").all();
     if (reason === 'limit') {
-      expect(operatorNotices).toEqual([{ body: expect.stringContaining('1 bekleyen görevi iptal edildi.') }]);
+      expect(operatorNotices).toEqual([{ body: expect.stringContaining('1 bekleyen görev iptal edildi.') }]);
     } else {
       expect(operatorNotices).toEqual([]);
     }

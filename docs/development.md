@@ -6,6 +6,15 @@ Typecheck, build, tests, troubleshooting tips, and how releases and versions wor
 
 ---
 
+## Run from a checkout
+
+```bash
+npm ci && npm run build && npm link   # puts `orknex`, `ork` and `orknex-mcp` on your PATH from this checkout
+```
+
+If `orknex --help` says "command not found", close and reopen the terminal and check that npm's global bin folder is on
+your `PATH`.
+
 ## Development, Testing & Troubleshooting
 
 ```bash

@@ -69,7 +69,7 @@
   <section class="hero">
     <h1 data-l="en">Just orchestration.<br>No office politics.</h1><h1 data-l="tr">Sadece orkestrasyon.<br>Ofis politikası yok.</h1>
     <p class="lead" data-l="en">Run several coding agents side by side, each in its own isolated terminal. They message each other, you watch everything in one place, and every approval stays yours.</p>
-    <p class="lead" data-l="tr">Birden fazla kodlama ajanını yan yana, her biri kendi izole terminalinde çalıştırın. Ajanlar birbirine mesaj atar, her şeyi tek yerden izlersiniz, her onay sizde kalır.</p>
+    <p class="lead" data-l="tr">Birden fazla kodlama ajanını yan yana, her biri kendi ayrı terminalinde çalıştırın. Ajanlar birbirine mesaj atar, her şeyi tek yerden izlersiniz, her onay sizde kalır.</p>
     <div class="btns">
       <a class="primary" href="#start"><span data-l="en">Get started</span><span data-l="tr">Başlayın</span></a>
       <a class="ghost" href="https://github.com/NexFabric/orknex">GitHub</a>
@@ -87,13 +87,13 @@
       </div>
       <div class="card">
         <h3 data-l="en">They talk to each other</h3><h3 data-l="tr">Birbirleriyle konuşurlar</h3>
-        <p data-l="en">Agents hand work to one another through a local SQLite inbox and MCP tools. Orknex never types messages into a terminal; it only tells an idle agent that it has new mail.</p>
-        <p data-l="tr">Ajanlar yerel bir SQLite gelen kutusu ve MCP araçlarıyla birbirine iş devreder. Orknex mesajları terminale yazmaz; boştaki ajana yalnızca yeni mesajı olduğunu haber verir.</p>
+        <p data-l="en">Agents hand work to one another through a local inbox (SQLite and MCP tools). Orknex never pastes message text into a terminal; it only sends an idle agent a short nudge that it has new mail.</p>
+        <p data-l="tr">Ajanlar yerel bir gelen kutusu (SQLite ve MCP araçları) üzerinden birbirine iş devreder. Orknex mesaj metnini terminale yapıştırmaz; boştaki ajana yalnızca yeni mesajı olduğunu kısa bir uyarıyla bildirir.</p>
       </div>
       <div class="card">
         <h3 data-l="en">Approvals stay yours</h3><h3 data-l="tr">Onaylar sizde kalır</h3>
         <p data-l="en">Orknex refuses launch flags that skip a CLI's own approval prompts, and it never answers them for you. You answer from your terminal: by attaching to the agent, or with a one-time code for simple prompts.</p>
-        <p data-l="tr">Orknex, bir CLI'ın kendi onay sorularını atlayan başlatma seçeneklerini reddeder ve bu soruları asla sizin yerinize yanıtlamaz. Siz kendi terminalinizden yanıtlarsınız: ajana bağlanarak ya da basit sorular için tek kullanımlık kodla.</p>
+        <p data-l="tr">Orknex, bir ajan aracının kendi onay sorularını atlayan başlatma seçeneklerini reddeder ve bu soruları asla sizin yerinize yanıtlamaz. Siz kendi terminalinizden yanıtlarsınız: ajana bağlanarak ya da basit sorular için tek kullanımlık kodla.</p>
       </div>
     </div>
   </section>
@@ -101,15 +101,17 @@
   <section>
     <h2 data-l="en">How it works</h2><h2 data-l="tr">Nasıl çalışır</h2>
     <div class="flow">
-      <span data-l="en">You</span><span data-l="tr">Siz</span><i aria-hidden="true">→</i><span>ork</span><i aria-hidden="true">→</i><span data-l="en">agents in tmux</span><span data-l="tr">tmux içinde ajanlar</span><i aria-hidden="true">⇄</i><span data-l="en">SQLite inbox + MCP</span><span data-l="tr">SQLite gelen kutusu + MCP</span><i aria-hidden="true">→</i><span data-l="en">local panel (127.0.0.1)</span><span data-l="tr">yerel panel (127.0.0.1)</span>
+      <span data-l="en">You</span><span data-l="tr">Siz</span><i aria-hidden="true">→</i><span>ork</span><i aria-hidden="true">→</i><span data-l="en">agents in tmux</span><span data-l="tr">tmux içinde ajanlar</span><i aria-hidden="true">⇄</i><span data-l="en">SQLite inbox + MCP</span><span data-l="tr">SQLite gelen kutusu + MCP</span><i aria-hidden="true">→</i><span data-l="en">local web panel (127.0.0.1)</span><span data-l="tr">yerel web paneli (127.0.0.1)</span>
     </div>
-    <p style="color:var(--mute)" data-l="en">Orknex itself runs on your machine and adds no cloud service, account or telemetry.</p>
-    <p style="color:var(--mute)" data-l="tr">Orknex kendi makinenizde çalışır; bulut servisi, hesap ya da izleme eklemez.</p>
+    <p style="color:var(--mute)" data-l="en">Orknex itself runs on your machine and adds no cloud service, account or telemetry. The only thing it sends out on its own is optional Telegram notifications, which you turn on yourself.</p>
+    <p style="color:var(--mute)" data-l="tr">Orknex kendi makinenizde çalışır; bulut servisi, hesap ya da veri toplama (telemetri) eklemez. Kendiliğinden dışarı gönderdiği tek şey, sizin açtığınız isteğe bağlı Telegram bildirimleridir.</p>
     <img class="shot" src="panel-stage.png" width="1100" height="1404" loading="lazy" alt="Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents">
   </section>
 
   <section id="start">
     <h2 data-l="en">Get started</h2><h2 data-l="tr">Başlayın</h2>
+    <p style="color:var(--mute)" data-l="en">Needs macOS or Linux (on Windows use WSL), Node.js 20.15+, tmux 3.3+, git, and at least one agent CLI you are signed in to.</p>
+    <p style="color:var(--mute)" data-l="tr">macOS veya Linux (Windows'ta WSL), Node.js 20.15+, tmux 3.3+, git ve giriş yapmış olduğunuz en az bir ajan aracı gerekir.</p>
 <pre data-l="en">npm i -g @nexfabric/orknex
 cd your-project
 ork                # opens the menu: start an agent, answer approvals, open the panel</pre>
@@ -118,8 +120,6 @@ cd projeniz
 ork                # menüyü açar: ajan başlatın, onayları yanıtlayın, paneli açın</pre>
     <p style="color:var(--mute)" data-l="en">Prefer commands? <code>ork claude w1</code> starts an agent, <code>ork ui</code> opens the local panel, <code>ork approvals</code> lists pending approvals.</p>
     <p style="color:var(--mute)" data-l="tr">Komut mu istersiniz? <code>ork claude w1</code> ajan başlatır, <code>ork ui</code> yerel paneli açar, <code>ork approvals</code> bekleyen onayları listeler.</p>
-    <p style="color:var(--mute)" data-l="en">Needs macOS or Linux (on Windows use WSL), Node.js 20.15+, tmux 3.3+, git, and at least one agent CLI you are signed in to.</p>
-    <p style="color:var(--mute)" data-l="tr">macOS veya Linux (Windows'ta WSL), Node.js 20.15+, tmux 3.3+, git ve giriş yapılmış en az bir ajan CLI'ı gerekir.</p>
     <div class="clis">
       <span>Claude Code</span><span>Codex</span><span>Gemini</span><span>Grok</span><span>Muse</span><span>Evren</span>
     </div>
@@ -130,15 +130,17 @@ ork                # menüyü açar: ajan başlatın, onayları yanıtlayın, pa
     <span>MIT · NexFabric</span> · <span data-l="en">Independent project, not affiliated with or endorsed by the tool vendors named here.</span><span data-l="tr">Bağımsız bir projedir; adı geçen araçların üreticileriyle bir bağı yoktur ve onlar tarafından onaylanmamıştır.</span> ·
     <a href="https://github.com/NexFabric/orknex">GitHub</a> ·
     <a href="https://github.com/NexFabric/orknex/blob/main/SECURITY.md"><span data-l="en">Security</span><span data-l="tr">Güvenlik</span></a> ·
-    <a href="https://github.com/NexFabric/orknex/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="tr">Değişiklikler</span></a>
+    <a href="https://github.com/NexFabric/orknex/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="tr">Değişiklik günlüğü</span></a>
   </footer>
 </div>
 <script>
   (function () {
     var root = document.documentElement;
     var titles = { en: 'Orknex — local-first orchestration for coding agents', tr: 'Orknex — kodlama ajanları için yerel orkestrasyon' };
+    var shotAlts = { en: 'Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents', tr: 'Orknex Stage, yerel web paneli: ortadaki orkestratör ajan dört ajana görev dağıtıyor' };
     function set(l) {
       root.setAttribute('data-lang', l); root.lang = l; document.title = titles[l];
+      document.querySelector('.shot').alt = shotAlts[l];
       try { localStorage.setItem('orknex-lang', l); } catch (e) {}
       document.getElementById('b-en').setAttribute('aria-pressed', String(l === 'en'));
       document.getElementById('b-tr').setAttribute('aria-pressed', String(l === 'tr'));

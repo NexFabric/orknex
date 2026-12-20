@@ -9,18 +9,20 @@ named below. A Turkish cheat sheet for the operator is at the end.
 
 | Role | Who | Power |
 |---|---|---|
-| **Operator** | You, in your own terminal (`orknex …`, `ork …`) | Everything, incl. `setup-agy`, `evren-key` |
+| **Operator** | You, in your own terminal (`orknex …`, `ork …`) | Everything, incl. `setup-agy` |
 | **Orchestrator** | The root agent you start (`ork claude orch --model opus`, depth 0) | Starts/messages/stops its own descendants |
 | **Managed agent** | Any agent started through Orknex (`claude`, `codex`, `gemini`/agy, `grok`, `muse`, `evren`) | Reads only its own inbox, messages others, may start children within limits |
 | **Panel** | `orknex ui` on `http://127.0.0.1:4321`, opened through its one-time access link | Read-only (GET/HEAD), never types into a terminal, a page request never writes agent state |
 
 ## 2. Always true (cannot be switched off by a rule file or an agent)
 
-1. **Approvals stay ON.** Every CLI launches in its asking mode (exception, operator's choice: Claude in
-   `auto` via `orknex mode`, §5e); unsafe flags are rejected at config and launch time (see section 3).
-2. **No raw terminal injection.** Message bodies go to SQLite only. The manager pastes one fixed wake
-   sentence, only when the target is verified `idle`. Nothing is typed into a `waiting_approval` screen,
-   except the operator-answered prompt (section 4b) and the agy feedback survey: when that exact
+1. **Approvals stay ON.** Every CLI launches in its asking mode; unsafe flags are rejected at config and launch time
+   (see section 3). Claude agents you start default to `manual`; Claude agents started by an agent default to `auto`
+   (Claude Code's own safety check is then the boundary; `ork mode` changes either, §13). grok and muse follow the
+   per-CLI table below.
+2. **No raw terminal injection.** Message text is never typed into a terminal; only a short, fixed wake-up nudge is,
+   and only when the agent is idle (verified `idle`). Bodies go to SQLite only. Nothing is typed into a
+   `waiting_approval` screen, except the operator-answered prompt (section 5) and the agy feedback survey: when that exact
    survey footer is the whole bottom of an agy pane, the manager presses `0` (Skip) once, audited
    `survey_skip`, right before the wake sentence. Nothing else is ever pressed.
 3. **Isolated tmux, safe exec.** All tmux calls use the private socket `-L orknex` and exact `=<session>`
@@ -40,7 +42,7 @@ named below. A Turkish cheat sheet for the operator is at the end.
 | `claude` | `--permission-mode manual` or `auto`, per role via `orknex mode` (operator only) | `manual`: edits, shell, MCP tools not on the list; `auto`: what Claude Code's safety check stops | `autoAllowMcpTools` only |
 | `codex` | `-a on-request -s workspace-write` (read-only profile: `-a never -s workspace-write -C <outDir>`, no network) | anything outside the sandbox (read-only profile: nothing, escalations fail) | `autoAllowMcpTools` only |
 | `gemini` (agy) | optional `--model <gemini-* id>` (one Orknex-built flag; ids from `agy models`, e.g. `gemini-4-hydrogen-high`); session `--settings` `toolPermission: strict`, `agentMode ""`, `allowNonWorkspaceAccess false` | every tool call **and** each tool-schema file read (~4 prompts per wake) | none (strict ignores allow lists) |
-| `grok` | `--permission-mode default` (vendor auto-review) + hard `--deny` for `agent_start`/`agent_stop`; no read-only profile (§5d) | what the vendor review flags | `autoAllowMcpTools` only |
+| `grok` | `--permission-mode default` (vendor auto-review) + hard `--deny` for `agent_start`/`agent_stop`; no read-only profile (§12) | what the vendor review flags | `autoAllowMcpTools` only |
 | `muse` | `--approval-mode untrusted` (sandbox-bounded; no per-tool approval exists) | sandbox escapes | tools it can reach; server refuses `agent_start/stop` for it |
 | `evren` | Codex harness + pinned Evren provider | same as `codex` | `autoAllowMcpTools` only |
 
@@ -65,7 +67,7 @@ unattended). Code: `src/core/rules.ts`.
 `Bash`, `Edit`, `Write`, wildcards, `agent_start` and `agent_stop` never can. Defaults and limits live in
 `~/.orknex/config.json` (e.g. `maxAgents`, `maxDepth` 2, `maxMessageBytes` 16384).
 
-## 4b. Answering a prompt without attaching (`orknex approvals` / `orknex approve`)
+## 5. Answering a prompt without attaching (`orknex approvals` / `orknex approve`)
 
 - `orknex approvals` lists agents waiting for an approval, the (redacted) prompt and a short code.
 - `orknex approve <agent> --code <code> [--deny]` presses `1` (or `Escape`) only if the prompt is still
@@ -82,7 +84,7 @@ unattended). Code: `src/core/rules.ts`.
   is launched with its Bash tool denied this command, so only you, typing it (e.g. `! orknex approve …`
   in the orchestrator's Claude Code), can answer. The orchestrator shows you the prompt and the line.
 
-## 4c. Plain-language explanation of a prompt
+## 6. Plain-language explanation of a prompt
 
 - The menu, `orknex approvals` and the panel show one plain sentence and a risk level (low / caution / high)
   with a pending prompt; in the menu it sits right above the buttons (`src/core/explain.ts`: local rules, no
@@ -91,7 +93,7 @@ unattended). Code: `src/core/rules.ts`.
   is always shown. "Low" is given only for one short read-only command in a fully visible Claude Bash prompt;
   anything doubtful is "caution".
 
-## 4d. Agent roles (`orknex roles`)
+## 7. Agent roles (`orknex roles`)
 
 - A role is the instructions an agent starts with: ready-made `tester`, `reviewer`, `coder`, `advisor` (plan critic, no code), or a text file
   `~/.orknex/roles/<name>.md` (max 4 KB). It arrives as the agent's first inbox message, never as an argument
@@ -100,22 +102,22 @@ unattended). Code: `src/core/rules.ts`.
 - A role grants no permission and removes none. "Reviewer/advisor change nothing" is an instruction, not a lock
   (use `--read-only` for a lock).
 
-## 4e. Usage numbers (`orknex usage`)
+## 8. Usage numbers (`orknex usage`)
 
 - Claude, Codex and Grok are measured (Gemini: not measurable; Muse, Evren: not measured). Reads only the local transcript of a recorded session id (validated UUID, regular file, no symlink) and
   keeps only message id, time and token counts. No network, nothing written, nothing shown from the text.
 
-## 5. Messaging flow (what happens when you send a task)
+## 9. Messaging flow (what happens when you send a task)
 
 1. `orknex send --to <agent> --body "task" --idempotency-key <key>` (or an agent calls `agent_send`) → body stored in SQLite (redacted).
 2. If the target is `idle`, the manager pastes the fixed wake sentence; if busy/asking, the wake is deferred
    (`deferred_busy` / `blocked_approval`) and retried later.
 3. The agent calls `inbox_read`, works, replies with `agent_send` (to `operator` or another agent) and
-   `inbox_ack`. Read replies addressed to you in the panel's `Mesajlar` tab or with `orknex inbox` in your own
+   `inbox_ack`. Read replies addressed to you in the panel's `Messages` tab or with `orknex inbox` in your own
    terminal (refused in agent panes). Stopping an agent cancels the tasks it never finished; senders are told.
-4. Anything that needs approval shows as `waiting_approval` on the panel and in the tab title `(N) Onay bekliyor`.
+4. Anything that needs approval shows as `waiting_approval` on the panel and in the tab title `(N) Approval needed`.
 
-### 5b. Orchestration practice
+## 10. Orchestration practice
 
 - **Iterate until the result is the best one, not until one message is answered.** After a worker reports, the
   orchestrator verifies its claims against the code. Anything open, unclear, unverified or contradicted goes back
@@ -126,9 +128,9 @@ unattended). Code: `src/core/rules.ts`.
 - **Avoid approval prompts by construction, never by key presses:** give a read-only worker everything it needs
   inside its cwd (copy reports/specs into the checked-out tree), tell it to write ONLY into its `outDir`
   (`~/.orknex/out/<agentId>`), and start reviewers in a checkout inside an allowlisted directory. Prompts that still
-  appear go through the operator channel in §4b; the orchestrator never answers them with raw tmux keys (§2).
+  appear go through the operator channel in §5; the orchestrator never answers them with raw tmux keys (§2).
 
-### 5c. Codex read-only profile
+## 11. Codex read-only profile
 
 `agent_start readOnly` now also covers `codex` (never `evren`). Orknex builds `-a never -s workspace-write -C <outDir>`
 plus `sandbox_workspace_write.network_access=false`, `writable_roots=[]`, `exclude_slash_tmp=true`,
@@ -140,30 +142,30 @@ path. `never` is accepted ONLY with this Orknex-built sandbox (`assertSafeCodexA
 overrides and user args still cannot pass `never`, `-C`, or any `sandbox_workspace_write` override; the bypass and
 `danger-full-access` flags stay forbidden. `webDomains` is refused for codex (no network). `--add-dir` is refused too (it would add a writable root beside `-C`).
 
-### 5d. Stuck-approval alert and grok
+## 12. Stuck-approval alert and grok
 
 - **Parent alert:** a child agent that stays `waiting_approval` for `limits.approvalAlertSec` (default 20 s) makes
   Orknex insert ONE system message (from `orknex`) into its parent agent's inbox: name, cli, duration, first prompt
   line of the redacted screen (quoted, untrusted). Delivery uses the normal deferred wake (fixed sentence, only when
   the parent is `idle`). Again only after the child left and re-entered `waiting_approval`. Operator parent (no parent
   agent) or a stopped/dead parent: nothing new. The alert only writes a message row; it never types into the prompt (§2).
-- **grok has no read-only profile.** Live check of the installed grok: `--permission-mode dontAsk` refuses shell commands
+- **grok has no read-only profile.** Checked on the installed grok: `--permission-mode dontAsk` refuses shell commands
   instead of prompting, but the file-edit tool still writes anywhere (also outside cwd and an `Edit(...)` allow rule), and
   `--sandbox` profiles cannot name a custom report dir without a global `sandbox.toml`. No bypass is added;
   `agent_start readOnly` is rejected for grok. grok reviewers can stall on prompts: give them read/grep-only tasks.
 
-### 5e. Operator-only settings and background features
+## 13. Operator-only settings and background features
 
 All four commands below run only in the operator's own terminal and are never MCP tools.
 
 | Command | What it does | Default |
 |---|---|---|
-| `orknex mode <ana\|yardimci> <sor\|otomatik>` | Claude permission mode for operator-started / agent-started agents; applies to agents started afterwards | `ana: sor`, `yardimci: otomatik` |
+| `ork mode [<root\|child> <manual\|auto>]` | Claude permission mode for operator-started (`root`) / agent-started (`child`) agents; applies to agents started afterwards (the Turkish words `ana`/`yardimci`/`sor`/`otomatik` also work) | `root manual`, `child auto` |
 | `orknex telegram setup\|test\|off\|status` | Outbound phone notifications (agent name, CLI, event, time; never screen or message text); sent while `orknex ui` runs or after an operator command | off |
 | `orknex attach <name>` | Attaches your terminal to an agent's session; needs your own terminal, refused in agent panes and denied to every Claude agent's Bash | run by hand |
-| `orknex resume <name>\|--all` | Reopens ended `claude`/`codex`/`gemini`/`grok` agents with their conversation, under the same launch guards (grok untested live; agents started before this release cannot be resumed) | run by hand |
+| `orknex resume <name>\|--all` | Reopens ended `claude`/`codex`/`gemini`/`grok` agents with their conversation, under the same launch guards (grok is not tested live; agents started before resume support existed cannot be resumed) | run by hand |
 
-### 5g. Operator-only command list
+## 14. Operator-only command list
 
 Refused inside agent panes and with an agent identity in the environment; every Claude agent's Bash tool is denied
 them at launch (`OPERATOR_ONLY_BASH_DENY`). Agents use the MCP tools instead.
@@ -171,12 +173,12 @@ them at launch (`OPERATOR_ONLY_BASH_DENY`). Agents use the MCP tools instead.
 - Settings and lifecycle: `send`, `start`, `go` (also bare `ork <cli> <name>`), `stop`, `reconcile`, `resume`, `attach`,
   `screen`, `audit`, `mode`, `telegram`, `retention`, `setup-agy`, `setup-grok`.
 - Workflow: `issue`, `review`, `worktrees clean`, `note add|remove`, `task add|done|cancel`.
-- Prompts: `approve` (see §4b).
+- Prompts: `approve` (see §5).
 
 `retention` sets how long history is kept: default forever; `ork retention <7-3650>` deletes older audit rows and answered
-messages (at most once a day), `ork retention hep` keeps all again. Menu: Settings → History.
+messages (at most once a day), `ork retention forever` keeps all again. Menu: Settings → History.
 
-### 5f. Operator-only workflow commands
+## 15. Operator-only workflow commands
 
 Run only in the operator's own terminal (refused in agent panes), never MCP tools. Audit rows hold counts and ids,
 never issue, comment or task text.
@@ -188,7 +190,7 @@ never issue, comment or task text.
 | `orknex task add\|done\|cancel` | Tasks with dependencies; a task's text goes to its agent through the inbox when all its dependencies are done (`task list` works anywhere) | `task_add`, `task_done`, `task_cancel`, `task_sent` |
 | `orknex worktrees clean` | Removes only stopped/dead agents' clean worktrees whose commits exist on another branch; never `--force`, branch only with `git branch -d`; `--path <p>` (repeatable) limits it to those listed paths, as the menu does after its confirmation (`worktrees` list works anywhere) | `worktree_cleanup` |
 
-Background additions: the "iş bitti" notification (`agent_done`, macOS + Telegram, name/CLI/duration only), the
+Background additions: the "work done" notification (`agent_done`, macOS + Telegram, name/CLI/duration only), the
 delivery state of each message (read, delivered, waiting busy, held approval, target gone, stuck), and
 `worktreeSetup` (operator config only, never read from the repository; audited `worktree_setup`).
 
@@ -199,10 +201,10 @@ server starts; the CLI sign-in keys and `SSH_AUTH_SOCK` stay (so every agent can
 `codex`/`evren` take only allowlisted `-c` overrides; `--add-dir`, `-p` and `--profile` are refused outside the
 read-only profile.
 
-A Claude agent in `otomatik` runs shell commands without asking you; Claude Code's own safety check is then the
+A Claude agent in `auto` mode runs shell commands without asking you; Claude Code's own safety check is then the
 boundary. These guards stop ordinary use from an agent's shell, not a determined process on your account.
 
-## 6. Change control for these rules
+## 16. Change control for these rules
 
 - Edit `rules/*.json` or `~/.orknex/rules/<cli>.json`; the launch guards in `src/core/rules.ts` still apply
   to overrides (an override cannot weaken a guard). Copies made before a release may lack newer keys

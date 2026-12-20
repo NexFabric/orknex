@@ -1,8 +1,8 @@
 # Orknex Architecture
 
 Companion documents:
-- Usage & commands: [README.md](./README.md)
-- Phase 1 technical spec: [SPEC-phase1.md](./SPEC-phase1.md)
+- Usage: [docs/usage.md](./docs/usage.md); commands: [docs/commands.md](./docs/commands.md)
+- Original Phase 1 design (historical): [SPEC-phase1.md](./SPEC-phase1.md)
 
 ---
 

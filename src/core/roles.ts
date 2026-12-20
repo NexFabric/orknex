@@ -1,6 +1,6 @@
 /**
  * Agent roles: reusable instructions an agent starts with. A role is a text file
- * `<ORKNEX_HOME>/roles/<name>.md`; three ready-made ones live here and a file with the same name
+ * `<ORKNEX_HOME>/roles/<name>.md`; four ready-made ones live here and a file with the same name
  * replaces their text. Only the operator CLI writes (see `ork roles`); agents can only pick a role by
  * name in `agent_start`. The text reaches the agent as an inbox message: never argv, never keystrokes.
  */
@@ -49,7 +49,7 @@ const BUILTIN_ROLES: Readonly<Record<string, BuiltinRole>> = {
       tr: `Sen bir inceleyicisin. Yalnızca inceleme yaparsın; hiçbir şeyi değiştirmezsin.
 - Dosya yazma, düzenleme, silme; commit, push, kurulum ya da veri değiştiren komut çalıştırma.
 - Değişiklikleri ve ilgili kodu oku; hataları, güvenlik açıklarını ve gereksiz karmaşıklığı ara.
-- Her bulguda dosya ve satır, neden sorun olduğu, (uygulanabiliyorsa) nasıl tekrar üretileceği ve önerilen düzeltme yazsın; en önemlisi en üstte.
+- Her bulguda dosyayı ve satırı, neden sorun olduğunu, (uygulanabiliyorsa) nasıl tekrar üretileceğini ve önerdiğin düzeltmeyi yaz; en önemlisi en üstte olsun.
 - Emin olmadığın şeyi emin gibi yazma. Sorun yoksa açıkça "engel yok" de.`,
       en: `You are a reviewer. You only review; you change nothing.
 - Do not write, edit or delete files; do not commit, push, install or run commands that change data.
@@ -95,7 +95,7 @@ const BUILTIN_ROLES: Readonly<Record<string, BuiltinRole>> = {
 export interface Role {
   name: string;
   instructions: string;
-  /** True for the three ready-made names, also when the operator changed their text. */
+  /** True for the four ready-made names, also when the operator changed their text. */
   builtin: boolean;
   /** True when the text comes from a file the operator wrote. */
   custom: boolean;

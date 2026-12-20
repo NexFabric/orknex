@@ -106,10 +106,10 @@ function missingFileMessage(): string {
   return pick(
     'Evren için anahtar dosyası yok. Evren, Codex programıyla çalışır; önce Codex\'in kurulu olduğundan emin ol. ' +
       'Sonra ~/.config/evren/env dosyasını (ya da ORKNEX_EVREN_ENV_FILE ile gösterdiğin dosyayı) oluştur ve içine ' +
-      'EVREN_BASE_URL ile EVREN_API_KEY satırlarını yaz (dosya izni 600 olmalı).',
+      'EVREN_BASE_URL ile EVREN_API_KEY satırlarını yaz (dosya izni 600 olmalı: chmod 600 ~/.config/evren/env).',
     'The Evren key file is missing. Evren runs through the Codex program, so make sure Codex is installed first. ' +
       'Then create ~/.config/evren/env (or the file named by ORKNEX_EVREN_ENV_FILE) with EVREN_BASE_URL and ' +
-      'EVREN_API_KEY lines (file mode 600).',
+      'EVREN_API_KEY lines (file mode 600: chmod 600 ~/.config/evren/env).',
   );
 }
 

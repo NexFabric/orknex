@@ -162,14 +162,14 @@ function dailyHelp(): string {
   ork ui                                  Canlı web paneli
   ork claude orchestrator --model opus    Orkestratör başlat
   ork claude testim --role testci         Hazır rolle ajan başlat (roller: ork roles)
-  ork codex w1 --no-attach                İşçi başlat (pencereye bağlanmadan)
+  ork codex w1 --no-attach                Yardımcı ajan başlat (pencereye bağlanmadan)
   ork status                              Kim ne yapıyor
   ork usage                               Hangi ajan ne kadar kullandı
   ork approvals                           Onay bekleyenler ve kodları
   ork approve <isim> --code <kod>         O soruyu onayla
   ork inbox                               Gelen mesajlar
   ork search <kelime>                     Geçmiş mesajlarda ara
-  ork review <isim>                       Ajanın değişikliklerine satır satır not yaz
+  ork review <isim>                       Ajanın değişikliklerine satır satır yorum yaz
   ork stop --all                          Hepsini durdur
   ork resume --all                        Yeniden başlatmadan sonra geri getir
   ork send --to orchestrator --body "…" --idempotency-key gorev-1
@@ -187,7 +187,7 @@ Pencereyi kapatmak ajanı durdurur; açık kalsın istiyorsan Ctrl+b sonra d, ya
   ork approve <name> --code <code>        Approve that question
   ork inbox                               Incoming messages
   ork search <text>                       Search past messages
-  ork review <name>                       Write line-by-line notes on an agent's changes
+  ork review <name>                       Write line-by-line comments on an agent's changes
   ork stop --all                          Stop all agents
   ork resume --all                        Bring them back after a restart
   ork send --to orchestrator --body "…" --idempotency-key task-1
@@ -212,7 +212,7 @@ ${dailyHelp()}
 ${pick('Tüm komutlar', 'All commands')}:
 
 ${pick('Kullanım', 'Usage')}:
-  orknex <command> [options]
+  ${pick('orknex <komut> [seçenekler]', 'orknex <command> [options]')}
 
 ${pick('Komutlar', 'Commands')}:
   init       [--cwd <dir>] [--json]   ${pick('Orknex klasörünü ve ayarlarını oluştur', 'Create the Orknex home and config')}
@@ -224,7 +224,7 @@ ${pick('Komutlar', 'Commands')}:
   send       --to <id|name> --body <text> --idempotency-key <key> [--json]   ${pick('Bir ajana mesaj gönder', 'Send a message to an agent')}
   inbox      [--as <id|name>] [--limit <n>] [--json]   ${pick('Gelen mesajları oku (sadece operatör)', 'Read incoming messages (operator only)')}
   search     <text> [--limit <n>] [--json]   ${pick('Metni içeren eski mesajları bul (sadece operatör)', 'Find past messages containing the text (operator only)')}
-  review     <id|name> [--comment <path>:<line> "<text>" ... | --interactive] [--json]   ${pick('Ajanın değişikliklerini satır numaralarıyla göster; --comment ile satıra not yaz, --interactive ile terminalde tek tek yaz (sadece operatör)', 'Show an agent\'s changes with line numbers; --comment sends line notes to it, --interactive lets you type them one by one (operator only)')}
+  review     <id|name> [--comment <path>:<line> "<text>" ... | --interactive] [--json]   ${pick('Ajanın değişikliklerini satır numaralarıyla göster; --comment ile satıra yorum yaz, --interactive ile terminalde tek tek yaz (sadece operatör)', 'Show an agent\'s changes with line numbers; --comment sends line comments to it, --interactive lets you type them one by one (operator only)')}
   ack        --message-id <id> [--as <id|name>] [--json]   ${pick('Mesajı okundu işaretle', 'Mark a message as read')}
   screen     <id|name> [--lines <n>] [--passive] [--json]   ${pick('Ajanın ekranını göster (şifreler gizli)', 'Show an agent\'s current screen (secrets hidden)')}
   approvals  [--json]   ${pick('Onay bekleyen ajanları, soruyu ve kodunu göster', 'Show agents waiting for an approval, the prompt and its code')}
@@ -248,7 +248,7 @@ ${pick('Komutlar', 'Commands')}:
   telegram   setup [--chat-id <id>] | test | off | status   ${pick('Telefona giden bildirimler (sadece operatör)', 'Outbound phone notifications (operator-only)')}
   ui         [--port <n>] [--no-open]   ${pick('Canlı web panelini aç', 'Open the live web panel')}
 
-  ${pick('(evren-key dahilidir: Codex, Evren API anahtarını almak için çalıştırır; bir terminale yazdırmayı reddeder.)', '(evren-key is internal: Codex runs it to fetch the Evren API key; it refuses to print to a terminal.)')}
+  ${pick('(evren-key dahili bir komuttur: Codex, Evren API anahtarını almak için çalıştırır; terminale yazdırmayı reddeder.)', '(evren-key is internal: Codex runs it to fetch the Evren API key; it refuses to print to a terminal.)')}
 
 ${pick('Seçenekler', 'Options')}:
   -h, --help ${pick('Bu yardımı göster', 'Show this help message')}
@@ -264,15 +264,15 @@ ${dailyHelp()}
 Tüm komutlar:
 
 Hızlı Başlat:
-  ork claude [isim] [--wt]   Claude Code başlat + odaya bağlan (otomatik orkagentN + klasör izni)
-  ork codex  [isim] [--wt]   Codex CLI başlat + odaya bağlan
-  ork gemini [isim] [--wt]   Gemini (agy) başlat + odaya bağlan
-  ork grok   [isim] [--wt]   Grok Build başlat + odaya bağlan
-  ork muse   [isim] [--wt]   Muse Code başlat + odaya bağlan
+  ork claude [isim] [--wt]   Claude Code başlat ve ona bağlan (isim ve klasör izni otomatik)
+  ork codex  [isim] [--wt]   Codex CLI başlat ve ona bağlan (isim ve klasör izni otomatik)
+  ork gemini [isim] [--wt]   Gemini (agy) başlat ve ona bağlan (isim ve klasör izni otomatik)
+  ork grok   [isim] [--wt]   Grok Build başlat ve ona bağlan (isim ve klasör izni otomatik)
+  ork muse   [isim] [--wt]   Muse Code başlat ve ona bağlan (isim ve klasör izni otomatik)
   ork claude [isim] [--model opus|sonnet|<id>]   Claude Code; orkestratör için --model opus önerilir
   ork gemini [isim] [--model gemini-4-hydrogen-high]   agy; model: agy models listesindeki gemini-* kimliği
   ork evren  [isim] [--model <id>] [--wt]   Codex arayüzü + Evren LLM modeli (varsayılan deepseek-v4.1-flash)
-  ork claude [isim] --role testci            Rolle başlat (testci, incelemeci, kodlayici ya da kendi rolün)
+  ork claude [isim] --role testci            Rolle başlat (testci, inceleyici, kodlayici, danisman ya da kendi rolün)
   ork issue 42 [--cli codex] [--wt]   GitHub issue #42 ile ajan başlat (dal: issue-42; GitHub'a yazmaz)
 
 Roller:
@@ -1726,6 +1726,19 @@ function auditRole(action: 'role_add' | 'role_edit' | 'role_remove', name: strin
   );
 }
 
+const ROLE_TR_ALIASES: Readonly<Record<string, string>> = {
+  tester: 'testci',
+  reviewer: 'inceleyici',
+  coder: 'kodlayici',
+  advisor: 'danisman',
+};
+
+/** Turkish list only: the built-in role names are English, so show the Turkish alias that also works. */
+function roleAliasHint(name: string): string {
+  const alias = ROLE_TR_ALIASES[name];
+  return alias !== undefined ? pick(` (${alias})`, '') : '';
+}
+
 function roleNote(role: Role): string {
   const kind = role.builtin
     ? role.custom
@@ -1761,7 +1774,7 @@ async function runRoles(positionals: readonly string[], jsonMode: boolean, reque
   if (action === 'list') {
     rejectExtraPositionals(positionals, 1);
     const roles = listRoles(home, language);
-    const rows = roles.map((r) => `${r.name} · ${roleNote(r)}`);
+    const rows = roles.map((r) => `${r.name}${roleAliasHint(r.name)} · ${roleNote(r)}`);
     writeSuccess(
       jsonMode,
       requestId,
@@ -3210,7 +3223,7 @@ async function run(): Promise<number> {
             'VALIDATION_ERROR',
             pick(
               'Kullanım: ork mode <ana|yardimci> <sor|otomatik>',
-              'Usage: ork mode <ana|yardimci> <sor|otomatik> (ana = operator-started, yardimci = agent-started; sor = ask, otomatik = auto)',
+              'Usage: ork mode <root|child> <manual|auto> (root = started by you, child = started by an agent; manual = ask, auto = Claude Code auto mode)',
             ),
           );
         }

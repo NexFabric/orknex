@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 import { OrknexError } from './errors.js';
+import { pick } from './i18n.js';
 import { EVREN_MODEL_ID_RE } from './evren.js';
 import { AGENT_ENV_NAME_RE, setAgentEnvPassthrough } from './tmux.js';
 import { RETENTION_MAX_DAYS, RETENTION_MIN_DAYS } from './retention.js';
@@ -201,6 +202,15 @@ export function loadConfig(home?: string): OrknexConfig {
   try {
     raw = fs.readFileSync(configPath, 'utf8');
   } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
+      throw new OrknexError(
+        'VALIDATION_ERROR',
+        pick(
+          'Orknex henüz kurulmadı. Proje klasörünüzde bir kez `ork` yazın; ayarları o oluşturur.',
+          'Orknex is not set up yet. Run `ork` once in your project folder; it creates the settings.',
+        ),
+      );
+    }
     throw new OrknexError(
       'VALIDATION_ERROR',
       `Failed to read Orknex config at ${configPath}: ${err instanceof Error ? err.message : 'unknown error'}`,

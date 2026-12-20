@@ -263,7 +263,7 @@ function announceCancelled(
   if (pending.transferred) parts.push(pick(`Otomatik aktarılan işler: ${destinations(pending.moved)}.`, `Automatically reassigned: ${destinations(pending.moved)}.`));
   if (pending.count) {
     parts.push(pick(
-      `${pending.count} bekleyen görevi iptal edildi` +
+      `${pending.count} bekleyen görev iptal edildi` +
         (fromOperator > 0 ? ` (${fromOperator} tanesi senindi)` : '') + '. Aktarılamayan işleri kontrol et.',
       `${pending.count} pending task(s) were cancelled` +
         (fromOperator > 0 ? ` (${fromOperator} of them yours)` : '') + '. Check the work that was not reassigned.',
@@ -403,7 +403,7 @@ export function cancelUndeliveredTasks(
     insertSystemMessage(
       ctx,
       senderId,
-      `[orknex] ${agent.name} ${reason === 'agent dead' ? 'died' : 'was stopped'} with ${tasks.count} unfinished task(s) you sent it (never acknowledged); they were CANCELLED: ${formatPreview(tasks, true)}. Give them to another agent.`,
+      `[orknex] ${agent.name} ${reason === 'agent dead' ? 'was lost' : 'was stopped'} with ${tasks.count} unfinished task(s) you sent it (never acknowledged); they were CANCELLED: ${formatPreview(tasks, true)}. Give them to another agent.`,
       `undelivered-${agent.id}-${nowIso}`,
       nowIso,
     );
@@ -416,7 +416,7 @@ export function cancelUndeliveredTasks(
       pick(
         `${agent.name} ${reason === 'agent dead' ? 'koptu' : 'durduruldu'}; senin verdiğin ${cancelled.operator.count} görev bitmeden iptal edildi: ` +
           formatPreview(cancelled.operator, false) + '. Başka bir ajana ver.',
-        `${agent.name} ${reason === 'agent dead' ? 'died' : 'was stopped'}; ${cancelled.operator.count} task(s) you gave were cancelled before finishing: ` +
+        `${agent.name} ${reason === 'agent dead' ? 'was lost' : 'was stopped'}; ${cancelled.operator.count} task(s) you gave were cancelled before finishing: ` +
           formatPreview(cancelled.operator, false) + '. Give them to another agent.',
       ),
       `undelivered-${agent.id}-${nowIso}`,

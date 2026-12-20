@@ -1,4 +1,4 @@
-# Every change needs a review from the maintainer; security-critical code and the release pipeline are called out.
+# Every change needs review from the maintainer (required by the main branch rule).
 *                      @emrahub
 /src/core/             @emrahub
 /rules/                @emrahub
