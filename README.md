@@ -2,11 +2,11 @@
 
 **Just orchestration. No office politics.**
 
-[![npm](https://img.shields.io/npm/v/@nexfabric/orknex)](https://www.npmjs.com/package/@nexfabric/orknex) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/@nexfabric/orknex)](https://www.npmjs.com/package/@nexfabric/orknex) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/NexFabric/orknex/blob/main/LICENSE)
 
-> **Early release (0.x).** Commands and settings may still change between minor versions; see the [changelog](CHANGELOG.md).
+> **Early release (0.x).** Commands and settings may still change between minor versions; see the [changelog](https://github.com/NexFabric/orknex/blob/main/CHANGELOG.md).
 
-**🇹🇷 Türkçe okumak için: [README-TR.md](README-TR.md)** · Website: [nexfabric.github.io/orknex](https://nexfabric.github.io/orknex/)
+**🇹🇷 Türkçe okumak için: [README-TR.md](https://github.com/NexFabric/orknex/blob/main/README-TR.md)** · Website: [nexfabric.github.io/orknex](https://nexfabric.github.io/orknex/)
 
 Run several AI coding agents (Claude Code, Codex, Gemini, Grok, Muse, Evren) side by side from one terminal. Each agent
 works in its own `tmux` session, they can message each other, and you stay in charge: every approval prompt waits for you.
@@ -29,7 +29,7 @@ npm i -g @nexfabric/orknex     # puts `orknex`, `ork` and `orknex-mcp` on your P
 
 You need macOS or Linux (on Windows use WSL), Node.js `>= 20.15.0`, `tmux` **3.3 or newer**
 (`brew install tmux` / `sudo apt install tmux`; `npm` does not install it for you), git, and at least one agent CLI
-you are signed in to. Details: [docs/usage.md](docs/usage.md). To work on the code instead, see [docs/development.md](docs/development.md).
+you are signed in to. Details: [docs/usage.md](https://github.com/NexFabric/orknex/blob/main/docs/usage.md). To work on the code instead, see [docs/development.md](https://github.com/NexFabric/orknex/blob/main/docs/development.md).
 
 ## Quick start
 
@@ -81,33 +81,33 @@ In this documentation, the *operator* is you: the person at the terminal who sta
 
 | File | What is in it |
 | --- | --- |
-| [docs/usage.md](docs/usage.md) | Menu, `ork` shortcut, agent lifetime, prerequisites, step-by-step first run |
-| [docs/commands.md](docs/commands.md) | CLI command and MCP tool reference |
-| [docs/configuration.md](docs/configuration.md) | Config file, per-agent setup, usage limits, custom CLI rules |
-| [docs/security.md](docs/security.md) | Safety guarantees, per-CLI safety model, approval prompts |
-| [docs/development.md](docs/development.md) | Build, tests, troubleshooting, releases and versions |
-| [README-TR.md](README-TR.md) | Turkish version of this page |
-| [docs/rehber.tr.md](docs/rehber.tr.md) | Detailed Turkish guide: step-by-step install, first 10 minutes, roles, approval mode, Telegram, history |
-| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
-| [RULES.md](RULES.md) | One-page rules guide: roles, per-CLI safety, tool permissions (ends with a Turkish summary) |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | System diagrams, state machine, security model |
-| [SPEC-phase1.md](SPEC-phase1.md) | Original Phase 1 design (historical; current rules are in RULES.md and ARCHITECTURE.md) |
+| [docs/usage.md](https://github.com/NexFabric/orknex/blob/main/docs/usage.md) | Menu, `ork` shortcut, agent lifetime, prerequisites, step-by-step first run |
+| [docs/commands.md](https://github.com/NexFabric/orknex/blob/main/docs/commands.md) | CLI command and MCP tool reference |
+| [docs/configuration.md](https://github.com/NexFabric/orknex/blob/main/docs/configuration.md) | Config file, per-agent setup, usage limits, custom CLI rules |
+| [docs/security.md](https://github.com/NexFabric/orknex/blob/main/docs/security.md) | Safety guarantees, per-CLI safety model, approval prompts |
+| [docs/development.md](https://github.com/NexFabric/orknex/blob/main/docs/development.md) | Build, tests, troubleshooting, releases and versions |
+| [README-TR.md](https://github.com/NexFabric/orknex/blob/main/README-TR.md) | Turkish version of this page |
+| [docs/rehber.tr.md](https://github.com/NexFabric/orknex/blob/main/docs/rehber.tr.md) | Detailed Turkish guide: step-by-step install, first 10 minutes, roles, approval mode, Telegram, history |
+| [CHANGELOG.md](https://github.com/NexFabric/orknex/blob/main/CHANGELOG.md) | What changed in each version |
+| [RULES.md](https://github.com/NexFabric/orknex/blob/main/RULES.md) | One-page rules guide: roles, per-CLI safety, tool permissions (ends with a Turkish summary) |
+| [ARCHITECTURE.md](https://github.com/NexFabric/orknex/blob/main/ARCHITECTURE.md) | System diagrams, state machine, security model |
+| [SPEC-phase1.md](https://github.com/NexFabric/orknex/blob/main/SPEC-phase1.md) | Original Phase 1 design (historical; current rules are in RULES.md and ARCHITECTURE.md) |
 
 ## Security
 
 Orknex never launches an agent CLI with a flag that skips its own approval system. Claude agents you start ask about
 everything; Claude agents started by an agent run in Claude Code's `auto` mode unless you change it with `ork mode`.
 Message text is never typed into a terminal, every agent gets the least access it needs, and secrets are masked in
-logs and screen captures. The web panel is read-only and opens only through a one-time local link. Details: [docs/security.md](docs/security.md).
-To report a vulnerability, see [SECURITY.md](SECURITY.md).
+logs and screen captures. The web panel is read-only and opens only through a one-time local link. Details: [docs/security.md](https://github.com/NexFabric/orknex/blob/main/docs/security.md).
+To report a vulnerability, see [SECURITY.md](https://github.com/NexFabric/orknex/blob/main/SECURITY.md).
 
 ## Contributing
 
-Fork the repository and open a pull request; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Fork the repository and open a pull request; see [CONTRIBUTING.md](https://github.com/NexFabric/orknex/blob/main/CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/NexFabric/orknex/blob/main/LICENSE)
 
 ---
 

@@ -11,7 +11,7 @@ body:
     attributes:
       label: Orknex version
       description: Output of `ork --version`
-      placeholder: "0.2.2"
+      placeholder: "0.2.3"
     validations:
       required: true
   - type: input

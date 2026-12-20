@@ -11,6 +11,14 @@ which writes `package.json`; the `vx.y.z` tag is created by hand after the merge
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-20
+
+### Changed
+
+- `ork --help` now lists `ork init`, the command the first-run message points to.
+- Turkish help: the last English placeholders are translated; the panel line says the address and that `ork ui` prints the sign-in link.
+- README links are full GitHub links, so they also work on npmjs.com.
+
 ## [0.2.2] - 2026-12-20
 
 ### Changed

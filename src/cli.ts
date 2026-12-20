@@ -244,7 +244,7 @@ ${pick('Komutlar', 'Commands')}:
   audit      [--limit <n>] [--json]   ${pick('İşlem kaydını göster (kim ne yaptı)', 'Show the action log (who did what)')}
   setup-agy  [--remove] [--json]   ${pick('Tek seferlik: orknex MCP sunucusunu agy\'ye kaydet (ya da kaldır)', 'One-time: register (or remove) the orknex MCP server in agy')}
   setup-grok [--remove] [--json]   ${pick('Tek seferlik: orknex MCP sunucusunu grok\'a kaydet (ya da kaldır)', 'One-time: register (or remove) the orknex MCP server in grok')}
-  retention  [<days 7-3650>|forever] [--json]   ${pick('Geçmiş kayıtlar ne kadar saklanır (varsayılan: hep; sadece operatör)', 'How long the history is kept (default: forever; operator-only)')}
+  retention  [<${pick("gün", "days")} 7-3650>|${pick("hep", "forever")}] [--json]   ${pick('Geçmiş kayıtlar ne kadar saklanır (varsayılan: hep; sadece operatör)', 'How long the history is kept (default: forever; operator-only)')}
   telegram   setup [--chat-id <id>] | test | off | status   ${pick('Telefona giden bildirimler (sadece operatör)', 'Outbound phone notifications (operator-only)')}
   ui         [--port <n>] [--no-open]   ${pick('Canlı web panelini aç', 'Open the live web panel')}
 
@@ -290,12 +290,13 @@ Görevler:
   ork task cancel <görev>    Görevi iptal et (ona bağlı görevler bekler)
 
 Yönetim:
-  ork ui                     Canlı web paneli aç (http://127.0.0.1:${panelPort()})
+  ork init                   Orknex ayarlarını oluştur ve bu proje klasörüne izin ver
+  ork ui                     Canlı web paneli aç (127.0.0.1:${panelPort()}; ork ui giriş bağlantısını yazar)
   ork status [--watch]       Ajan durumlarını listele / canlı izle
   ork attach <isim>          Çalışan ajana bağlan (çıkmak için: Ctrl+b d)
   ork approvals              Onay bekleyen ajanları, soruyu ve onay kodunu göster
   ork approve <isim> --code <kod> [--deny]   O soruyu onayla / reddet (sadece operatör)
-  ork send --to <isim> --body <mesaj> --idempotency-key <key>
+  ork send --to <isim> --body <mesaj> --idempotency-key <anahtar>
   ork stop <isim>            Ajanı durdur
   ork stop --all             Tüm çalışan ajanları durdur
   ork resume <isim>          Kapanan ajanı eski konuşmasıyla geri getir (claude, codex, gemini, grok)
@@ -342,7 +343,8 @@ Tasks:
   ork task cancel <task>     Cancel a task (the tasks after it keep waiting)
 
 Manage:
-  ork ui                     Open the live web panel (http://127.0.0.1:${panelPort()})
+  ork init                   Create the Orknex settings and allow this project folder
+  ork ui                     Open the live web panel (127.0.0.1:${panelPort()}; ork ui prints the sign-in link)
   ork status [--watch]       List agent states / watch live
   ork attach <name>          Connect to a running agent (leave with: Ctrl+b d)
   ork approvals              Show waiting agents, their question and the approval code
