@@ -6,85 +6,11 @@ Per-agent setup (Evren, agy, grok), the config file, usage limits and custom CLI
 
 ---
 
-### Evren agents (optional: Codex harness on an OpenAI-compatible gateway)
-
-This provider is optional and off unless its env file exists (see Credentials). No account or key is built in;
-the default model list is in `src/core/evren.ts`. Evren is an OpenAI-compatible gateway; any such provider works
-the same way.
-
-`ork evren [name] [--model <id>]` (or `orknex start --cli evren --model <id>`,
-MCP `agent_start` with `cli: "evren", model`) launches the `codex` TUI with its
-normal approvals and sandbox (`-a on-request -s workspace-write`), but the model
-is served by the **Evren LLM Gateway** (OpenAI-compatible, Responses API)
-instead of OpenAI. Everything is passed as session-only `-c` overrides; nothing
-is written to `~/.codex`.
-
-- **Credentials:** `~/.config/evren/env` (or `ORKNEX_EVREN_ENV_FILE`) with
-  `EVREN_BASE_URL=https://...` and `EVREN_API_KEY=...` (`export` and quotes are
-  fine; the file is parsed, never sourced). It must be a regular file owned by
-  you, readable by owner only (`chmod 600`). The base URL must be
-  `https://` with a plain host (no credentials, query or fragment).
-- **Secret model:** the key is never in argv, the tmux/agent environment, rules,
-  `audit_log`, logs or screens. The provider override is
-  `auth={command="<node>",args=["<dist/cli.js>","evren-key"]}`: Codex runs the
-  internal `orknex evren-key` command and uses its stdout as the bearer token.
-  `evren-key` prints only the key, refuses a terminal stdout, refuses inside a
-  shell carrying an orknex agent identity, and writes errors as one non-secret
-  line to stderr (exit 1). It writes no audit entry.
-- **Models** (tool-capable on Evren): `deepseek-v4.1-flash` (**default**), `glm-5.3`,
-  `qwen3.8-flash-next`, `gemma-4-31b`, `qwen3-vl-30b`. Codex has no metadata
-  for these ids, so Orknex also passes `model_context_window` and
-  `model_auto_compact_token_limit` (80% of the window) from a static table;
-  another well-formed id (`^[a-z0-9][a-z0-9._-]{0,39}$`) is accepted with a
-  131072-token window.
-- **Default model:** set `"integrations": { "evrenModel": "glm-5.3" }` in
-  `~/.orknex/config.json` (absent = `deepseek-v4.1-flash`); `--model` overrides
-  it per launch. `--model` is rejected for every other CLI.
-- **Data leaves the machine:** Evren is a third-party gateway (evren-llmapi).
-  Prompts, file contents and tool output the agent
-  reads are sent to it. Never use `evren` agents on secrets, credentials or
-  customer data.
-- If the env file, base URL or key is missing, `agent_start` fails with a
-  `VALIDATION_ERROR` before anything is launched.
-
-### One-time setup for agy
-
-agy cannot take an MCP server per launch (`--settings` rejects `mcpServers`), so
-the operator registers ONE static server once:
-
-```bash
-orknex setup-agy          # agy mcp add orknex -- <node> <repo>/dist/mcp.js
-orknex setup-agy --remove # undo (agy mcp remove orknex)
-```
-
-The global entry holds no identity. Each managed agy agent is launched with
-`ORKNEX_HOME` and `ORKNEX_MCP_ENV_FILE=<home>/run/<agentId>.mcp.json` in its
-environment; agy passes its environment to the MCP server, which loads the
-identity from that `0600` file. Any agy session that Orknex did not start runs
-the server without identity, and every tool call returns `AUTH_REQUIRED`.
-Re-run `orknex setup-agy` after moving the repo or changing Node (it updates
-the entry). Agents started before the setup need a restart.
-
-### One-time setup for grok
-
-grok has no per-session MCP flag either, so the same design applies:
-
-```bash
-orknex setup-grok          # grok mcp add orknex --scope user ... -- <node> <repo>/dist/mcp.js
-orknex setup-grok --remove # undo (grok mcp remove orknex --scope user)
-```
-
-The entry's env values are literal `${ORKNEX_MCP_ENV_FILE}` / `${ORKNEX_HOME}`
-references that grok expands at launch from its own environment (grok also
-passes its environment to the MCP child); each managed grok agent is launched
-with both variables set by the rule `env`. Other grok sessions get
-`AUTH_REQUIRED`. Each `permissions.autoAllowMcpTools` entry becomes
-`--allow MCPTool(orknex__<tool>)` on the launch; nothing else is allowed.
-
-
-## Configuration (`~/.orknex/config.json`)
+## Configuration file (`~/.orknex/config.json`)
 
 Set `ORKNEX_HOME` to override `~/.orknex`.
+
+This sample shows many keys; `ork init` writes only the basic ones. `language` and `retention` are normally set from the menu.
 
 ```json
 {
@@ -181,6 +107,7 @@ Notes:
   keys. The tmux server reads the environment once: stop all agents so it restarts for a change to apply.
 - **`retention.days`:** absent = history is kept forever (default); `7`–`3650` deletes audit rows and read messages
   older than that, at most once a day. Set it with `ork retention` or the menu (Settings → History), not by hand.
+- **Concurrent changes:** a config change made while another command is saving waits up to 5 s for `config.json.lock`, then fails with "being changed by another command".
 - **`limits.stuckMessageSec`:** a message still unread after this many seconds (default 600) is shown as
   stuck in `inbox`, `status` and the panel.
 - **`worktreeSetup`:** setup of a fresh `--worktree`, keyed by the repo root. It lives **only in this operator
@@ -195,6 +122,87 @@ Notes:
   gets the same port back. A failure stops the start and **keeps** the worktree for inspection; audited as
   `worktree_setup` with the worktree path and branch. Setup runs synchronously, so a long step also holds the
   command (or MCP call) that started the agent.
+
+---
+
+## One-time setup (agy, grok)
+
+### agy
+
+agy cannot take an MCP server per launch (`--settings` rejects `mcpServers`), so
+the operator registers ONE static server once:
+
+```bash
+orknex setup-agy          # agy mcp add orknex -- <node> <repo>/dist/mcp.js
+orknex setup-agy --remove # undo (agy mcp remove orknex)
+```
+
+The global entry holds no identity. Each managed agy agent is launched with
+`ORKNEX_HOME` and `ORKNEX_MCP_ENV_FILE=<home>/run/<agentId>.mcp.json` in its
+environment; agy passes its environment to the MCP server, which loads the
+identity from that `0600` file. Any agy session that Orknex did not start runs
+the server without identity, and every tool call returns `AUTH_REQUIRED`.
+Re-run `orknex setup-agy` after moving the repo or changing Node (it updates
+the entry). Agents started before the setup need a restart.
+
+### grok
+
+grok has no per-session MCP flag either, so the same design applies:
+
+```bash
+orknex setup-grok          # grok mcp add orknex --scope user ... -- <node> <repo>/dist/mcp.js
+orknex setup-grok --remove # undo (grok mcp remove orknex --scope user)
+```
+
+The entry's env values are literal `${ORKNEX_MCP_ENV_FILE}` / `${ORKNEX_HOME}`
+references that grok expands at launch from its own environment (grok also
+passes its environment to the MCP child); each managed grok agent is launched
+with both variables set by the rule `env`. Other grok sessions get
+`AUTH_REQUIRED`. Each `permissions.autoAllowMcpTools` entry becomes
+`--allow MCPTool(orknex__<tool>)` on the launch; nothing else is allowed.
+
+---
+
+## Evren agents (optional: Codex harness on an OpenAI-compatible gateway)
+
+This provider is optional and off unless its env file exists (see **Credentials** below). No account or key is built in;
+the default model list is in `src/core/evren.ts`. Evren is an OpenAI-compatible gateway; any such provider works
+the same way.
+
+`ork evren [name] [--model <id>]` (or `orknex start --cli evren --model <id>`,
+MCP `agent_start` with `cli: "evren", model`) launches the `codex` TUI with its
+normal approvals and sandbox (`-a on-request -s workspace-write`), but the model
+is served by the **Evren LLM Gateway** (OpenAI-compatible, Responses API)
+instead of OpenAI. Everything is passed as session-only `-c` overrides; nothing
+is written to `~/.codex`.
+
+- **Credentials:** `~/.config/evren/env` (or `ORKNEX_EVREN_ENV_FILE`) with
+  `EVREN_BASE_URL=https://...` and `EVREN_API_KEY=...` (`export` and quotes are
+  fine; the file is parsed, never sourced). It must be a regular file owned by
+  you, readable by owner only (`chmod 600`). The base URL must be
+  `https://` with a plain host (no credentials, query or fragment).
+- **Secret model:** the key is never in argv, the tmux/agent environment, rules,
+  `audit_log`, logs or screens. The provider override is
+  `auth={command="<node>",args=["<dist/cli.js>","evren-key"]}`: Codex runs the
+  internal `orknex evren-key` command and uses its stdout as the bearer token.
+  `evren-key` prints only the key, refuses a terminal stdout, refuses inside a
+  shell carrying an orknex agent identity, and writes errors as one non-secret
+  line to stderr (exit 1). It writes no audit entry.
+- **Models** (tool-capable on Evren): `deepseek-v4.1-flash` (**default**), `glm-5.3`,
+  `qwen3.8-flash-next`, `gemma-4-31b`, `qwen3-vl-30b`. Codex has no metadata
+  for these ids, so Orknex also passes `model_context_window` and
+  `model_auto_compact_token_limit` (80% of the window) from a static table;
+  another well-formed id (`^[a-z0-9][a-z0-9._-]{0,39}$`) is accepted with a
+  131072-token window.
+- **Default model:** set `"integrations": { "evrenModel": "glm-5.3" }` in
+  `~/.orknex/config.json` (absent = `deepseek-v4.1-flash`); `--model` overrides
+  it per launch. `--model` is rejected for every other CLI.
+- **Data leaves the machine:** Evren is a third-party gateway (evren-llmapi).
+  Prompts, file contents and tool output the agent
+  reads are sent to it. Never use `evren` agents on secrets, credentials or
+  customer data.
+- If the env file, base URL or key is missing, `agent_start` fails with a
+  `VALIDATION_ERROR` before anything is launched.
 
 ---
 
@@ -217,10 +225,11 @@ and senders are told about undelivered requests. New messages to a limited agent
 until its banner disappears.
 
 Stopping an agent (or its session dying) also cancels the tasks it never finished: senders are told, you get a
-note for the tasks you gave it, and the panel shows `İPTAL · AJAN KAPANDI`.
+note for the tasks you gave it, and the panel shows `CANCELLED · AGENT CLOSED`.
 
+---
 
-## Customizing CLI Rules
+## Custom CLI rules
 
 Default rules live in [rules/claude.json](../rules/claude.json),
 [rules/gemini.json](../rules/gemini.json),

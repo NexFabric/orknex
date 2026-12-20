@@ -74,7 +74,7 @@ function describe(event: NotificationEvent): string {
     case 'operator_message':
       return pick('sana mesaj yazdı.', 'sent you a message.');
     case 'agent_dead':
-      return pick('koptu.', 'died.');
+      return pick('koptu.', 'disconnected.');
     case 'agent_done':
       return pick(`${formatBusyDuration(event.busySec)} çalıştı, işi bitti.`, `worked for ${formatBusyDuration(event.busySec)} and is done.`);
   }

@@ -12,6 +12,7 @@ import {
   resolveOrknexHome,
 } from '../src/core/config.js';
 import { OrknexError } from '../src/core/errors.js';
+import { getUiLanguage, setUiLanguage } from '../src/core/i18n.js';
 
 describe('config and allowlist', () => {
   let tempRoot: string;
@@ -73,6 +74,19 @@ describe('config and allowlist', () => {
 
     const second = initOrknexHome(home, allowedDir);
     expect(second.created).toBe(false);
+  });
+
+  it('explains a missing config.json in plain words, in the UI language', () => {
+    const missingHome = path.join(tempRoot, 'never-set-up');
+    const before = getUiLanguage();
+    try {
+      setUiLanguage('en');
+      expect(() => loadConfig(missingHome)).toThrowError('Orknex is not set up yet. Run `ork init` in your project folder (or start your first agent from the `ork` menu).');
+      setUiLanguage('tr');
+      expect(() => loadConfig(missingHome)).toThrowError('Orknex henüz kurulmadı. Proje klasöründe `ork init` yaz (ya da `ork` menüsünden ilk ajanını başlat).');
+    } finally {
+      setUiLanguage(before);
+    }
   });
 
   it('fails closed when config.json is missing, malformed, or invalid', () => {

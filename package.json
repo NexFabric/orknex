@@ -1,14 +1,14 @@
 {
   "name": "@nexfabric/orknex",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
-  "description": "Small, safe multi-agent orchestrator over tmux, SQLite, and MCP",
+  "description": "Local-first, security-hardened multi-agent orchestrator over tmux, SQLite and MCP",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/NexFabric/orknex.git"
   },
-  "homepage": "https://github.com/NexFabric/orknex#readme",
+  "homepage": "https://nexfabric.github.io/orknex/",
   "bugs": {
     "url": "https://github.com/NexFabric/orknex/issues"
   },

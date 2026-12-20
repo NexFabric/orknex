@@ -11,6 +11,18 @@ which writes `package.json`; the `vx.y.z` tag is created by hand after the merge
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-20
+
+### Changed
+
+- Running `ork status`, `ork approvals` or `ork usage` before the first setup now says "Orknex is not set up yet" and how to fix it (`ork init`), instead of a raw file error. Error messages no longer end with an internal code, and option errors are shown in the chosen language.
+- More output follows the chosen language: `ork init`, `ork reconcile`, `ork audit`, `ork review --interactive`. One word per idea everywhere: "helper agent" (yardımcı ajan), "disconnected" (koptu), "copy (worktree)" (kopya), "comments" (yorum).
+- Help and menu wording: `ork mode` usage shows `root|child manual|auto` in English; review is called "comments" everywhere; clearer Turkish help, hints ("Enter ile seç") and role aliases shown in `ork roles`; several Turkish grammar fixes; panel labels in sentence case.
+- The menu row for finished copies is now "Look at and clean up finished copies".
+- Documentation: one ordered usage guide, English UI labels in English docs, precise approval wording (agent-started Claude agents use `auto` mode by default), the Turkish guide in formal "siz", README screenshot at the top.
+- Website: requirements before the install command, Telegram mentioned as the only optional outbound message, better phone layout, Turkish wording fixes; the share card lists all six agent tools.
+- Turkish guide: the missing menu rows, how to return to an agent, every `ork <tool>` shortcut, which tool asks about what, a data warning for Evren, the Telegram "work done" message. Architecture notes brought up to date with the code.
+
 ## [0.2.1] - 2026-12-20
 
 ### Changed

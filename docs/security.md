@@ -8,7 +8,9 @@ Safety guarantees, the per-CLI safety model and how approval prompts are handled
 
 ## Safety Guarantees
 
-- **Approvals ON by default:** Launches `claude` with explicit
+- **Approvals ON by default:** Claude agents you start default to `manual` (they ask about every tool call outside
+  `autoAllowMcpTools`); Claude agents started by an agent default to `auto` (only Claude Code's own safety check
+  stops them). `ork mode` changes either. Launches `claude` with explicit
   `--permission-mode manual` or `auto` as chosen with `ork mode` (rejecting
   `--dangerously-skip-permissions`, `bypassPermissions`, `dontAsk`, `acceptEdits`), launches `codex` with
   `-a on-request -s workspace-write` (rejecting bypass/never/full-access flags),
@@ -18,12 +20,10 @@ Safety guarantees, the per-CLI safety model and how approval prompts are handled
   mode) and `muse` with `--approval-mode untrusted` (rejecting `--yolo`,
   `--disable-approval`, `--disable-sandbox`, `--trust-workspace`, `never`).
   `evren` runs the same `codex` binary under the same codex guard plus a
-  provider pin (see [Evren agents](configuration.md)).
+  provider pin (see [Evren agents](configuration.md#evren-agents-optional-codex-harness-on-an-openai-compatible-gateway)).
   See "Safety model per CLI" below: grok and muse do not ask before every
   action the way claude's manual mode does.
-- **Zero raw terminal injection:** Message bodies are stored in SQLite, never
-  typed into a terminal. Only the manager sends a fixed static wake nudge, and
-  only when the target is verified `idle`.
+- **Zero raw terminal injection:** Message text is never typed into a terminal; only a short, fixed wake-up nudge is, and only when the agent is idle (verified `idle`). Bodies are stored in SQLite.
 - **Approval & runtime protection:** When an agent is paused on a prompt
   (`waiting_approval`), Orknex never touches its terminal and notifies you via
   macOS notification so you can inspect and approve manually. Runtime-exceeded
@@ -71,7 +71,7 @@ cli, how long, the first prompt line from the redacted screen, labelled untruste
 the parent when it is idle. It is sent again only after the child left `waiting_approval` and re-entered it. An
 operator parent keeps today's behaviour (panel + notification). The alert never answers the prompt.
 
-**Read-only analysis profile .** `orknex start --read-only [--web-domains a.com,b.com]`
+**Read-only analysis profile.** `orknex start --read-only [--web-domains a.com,b.com]`
 (MCP `agent_start` `readOnly` / `webDomains`), `claude`, `gemini` and `codex` only (`grok` is refused, see below).
 The approval mode stays (`manual` / `request-review`); Orknex only pre-allows a generated, validated list:
 
@@ -84,7 +84,7 @@ The approval mode stays (`manual` / `request-review`); Orknex only pre-allows a 
 `outDir` is `~/.orknex/out/<agentId>` (outside the repo, `0700`, returned by `start`); domains are plain hostnames
 (max 10, no wildcards). Anything else (reads outside the cwd, other domains) still prompts the human.
 
-**Why no read-only profile for `grok`** (checked live on the installed grok, 2026-11-26): `--permission-mode dontAsk`
+**Why no read-only profile for `grok`** (checked live on the installed grok): `--permission-mode dontAsk`
 refuses shell commands instead of prompting, but grok's file-edit tool still writes anywhere (outside the cwd and
 outside an `Edit(...)` allow rule), and its `--sandbox` profiles cannot name a custom report directory without a global
 `sandbox.toml`. There is no safe way to limit writes without prompts, and the bypass flags stay forbidden, so
@@ -106,7 +106,7 @@ environment to MCP children, so only `ORKNEX_HOME` is forwarded, as a
 `-c mcp_servers.orknex.tools.<tool>.approval_mode="approve"`; every other tool
 still asks the operator.
 
-The MCP tools an agent can call are listed in [docs/commands.md](commands.md#mcp-tools).
+The MCP tools an agent can call are listed in [MCP tools](commands.md#mcp-tools).
 
 ---
 
@@ -138,8 +138,8 @@ When an agent hits a permission or workspace trust prompt:
    orknex attach <name>
    ```
    The menu (right above its buttons), `ork approvals` and the panel show a plain sentence and a risk
-   level (Düşük / Dikkat / Yüksek) with the prompt. **Türkçe:** bu yalnızca bir tavsiye; hiçbir şeyi onaylamaz,
-   asıl soru hep altında durur. Emin olunamayan her şey "Dikkat" olur. It is computed by local
+   level (Low / Caution / High) with the prompt. It is advice only: it approves nothing and the real question always
+   stays below it. Anything uncertain is "Caution". It is computed by local
    rules (`src/core/explain.ts`, no model, no network), never changes what can be approved, and
    says "low" only for one short read-only command in a fully visible Claude Bash prompt.
 4. Detach with `Ctrl+b` then `d`. Next time `orknex list` or `orknex reconcile`

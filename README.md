@@ -11,12 +11,14 @@
 Run several AI coding agents (Claude Code, Codex, Gemini, Grok, Muse, Evren) side by side from one terminal. Each agent
 works in its own `tmux` session, they can message each other, and you stay in charge: every approval prompt waits for you.
 
+<p align="center"><img src="https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png" width="620" alt="Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents (Gemini, Grok, Claude Sonnet, Claude Haiku)"></p>
+
 ## Why Orknex
 
 - **One place for all your agents.** Start, watch and stop them from a single menu: type `ork`.
 - **Your approvals stay on.** Orknex refuses launch flags that skip a CLI's own approval prompts. You answer them yourself.
 - **Local first.** Orknex itself runs only on your machine (`tmux`, SQLite, MCP). The web panel listens on `127.0.0.1` and is read-only.
-- **Agents can talk to each other.** Messages go through a local inbox, never typed into a terminal.
+- **Messages go through a local inbox.** Their text is never typed into a terminal; only a short, fixed wake-up nudge is.
 - **Quota ran out?** Pending work can move to another CLI.
 
 ## Install
@@ -60,8 +62,6 @@ Move with ↑↓ and press Enter, or press the number or letter at the start of 
 
 More rows appear once there is something to show (for example **Connect to an agent** and **Stop an agent** while agents are open).
 
-![Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents (Gemini, Grok, Claude Sonnet, Claude Haiku)](https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png)
-
 Press `Ctrl+b`, then `d`, to leave an agent and return to the menu. Closing the terminal window stops the agent.
 
 Prefer commands? The menu runs the same ones:
@@ -89,15 +89,16 @@ In this documentation, the *operator* is you: the person at the terminal who sta
 | [README-TR.md](README-TR.md) | Turkish version of this page |
 | [docs/rehber.tr.md](docs/rehber.tr.md) | Detailed Turkish guide: step-by-step install, first 10 minutes, roles, approval mode, Telegram, history |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
-| [RULES.md](RULES.md) | One-page rules guide: roles, per-CLI safety, tool permissions |
+| [RULES.md](RULES.md) | One-page rules guide: roles, per-CLI safety, tool permissions (ends with a Turkish summary) |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System diagrams, state machine, security model |
-| [SPEC-phase1.md](SPEC-phase1.md) | Phase 1 technical specification |
+| [SPEC-phase1.md](SPEC-phase1.md) | Original Phase 1 design (historical; current rules are in RULES.md and ARCHITECTURE.md) |
 
 ## Security
 
-Approvals are never switched off: Orknex refuses launch flags that bypass a CLI's own approvals, never types message
-bodies into a terminal, gives each agent least-privilege access, and redacts secrets in logs and screen captures. The
-web panel is read-only and reachable only through a one-time local link. Details: [docs/security.md](docs/security.md).
+Orknex never launches an agent CLI with a flag that skips its own approval system. Claude agents you start ask about
+everything; Claude agents started by an agent run in Claude Code's `auto` mode unless you change it with `ork mode`.
+Message text is never typed into a terminal, every agent gets the least access it needs, and secrets are masked in
+logs and screen captures. The web panel is read-only and opens only through a one-time local link. Details: [docs/security.md](docs/security.md).
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Contributing

@@ -208,8 +208,8 @@ export async function loadReviewView(db: Database.Database, config: OrknexConfig
     throw new OrknexError(
       'VALIDATION_ERROR',
       pick(
-        'Bu ajanın kendi çalışma klasörü (worktree) yok; satır yorumu sadece worktree ile açılmış ajanlar için. Ajanı --worktree ile başlat.',
-        'This agent has no worktree of its own; line comments only work for agents started with a worktree (use --worktree).',
+        'Bu ajanın kendi kopyası (worktree) yok; satır yorumu sadece --worktree ile açılmış ajanlar için. Ajanı --worktree ile başlat.',
+        'This agent has no copy of the project of its own (worktree); line comments only work for agents started with --worktree.',
       ),
     );
   }
@@ -327,8 +327,8 @@ export function buildReviewMessage(items: readonly ResolvedComment[], maxBytes: 
   throw new OrknexError(
     'LIMIT_EXCEEDED',
     pick(
-      `Notlar çok uzun (en fazla ${maxBytes} bayt). Yorumları kısalt ya da birkaç mesaja böl.`,
-      `The notes are too long (limit ${maxBytes} bytes). Shorten the comments or split them over several messages.`,
+      `Yorumlar çok uzun (en fazla ${maxBytes} bayt). Kısalt ya da birkaç mesaja böl.`,
+      `The comments are too long (limit ${maxBytes} bytes). Shorten them or split them over several messages.`,
     ),
   );
 }

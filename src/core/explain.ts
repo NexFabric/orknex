@@ -122,7 +122,7 @@ function words(category: Category): { summary: string; reason: string } {
       };
     case 'history':
       return {
-        summary: pick('Kayıtlı geçmişi ya da kaydedilmemiş değişiklikleri değiştirmek istiyor', 'Wants to rewrite history or discard changes'),
+        summary: pick('Git geçmişini yeniden yazmak ya da kaydedilmemiş değişiklikleri atmak istiyor', 'Wants to rewrite history or discard changes'),
         reason: pick('yapılan iş kaybolabilir', 'work can be lost'),
       };
     case 'database':
@@ -496,7 +496,7 @@ function explainClaudeBox(lines: readonly string[], cwd: string): ApprovalExplan
     const suspicious = INVISIBLE_RE.test(url) || LOOKALIKE_RE.test(url) ? 'hidden' : /\[REDACTED|secret|passw|token=|key=/i.test(url) ? 'secrets' : null;
     return suspicious !== null
       ? result('high', summary, words(suspicious).reason, url)
-      : result('caution', summary, pick('internete bağlanacak, adresi tanıyor musun bak', 'it connects to the internet, check you know the address'), url);
+      : result('caution', summary, pick('internete bağlanacak, adresi tanıyıp tanımadığına bak', 'it connects to the internet, check you know the address'), url);
   }
 
   if (TOOL_TITLE_RE.test(title)) {

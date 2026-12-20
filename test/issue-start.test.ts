@@ -303,10 +303,10 @@ process.stdout.write(fs.readFileSync(${JSON.stringify(ghIssueFile)}, 'utf8'));
     ['gemini', 'orknex setup-agy'],
     ['agy', 'orknex setup-agy'],
     ['grok', 'orknex setup-grok'],
-  ])('refuses --cli %s before gh or any start while it is not wired to the inbox', (cli, setup) => {
+  ])('refuses --cli %s before gh or any start while it cannot receive orknex messages', (cli, setup) => {
     const res = run(['42', '--cli', cli, '--no-attach']);
     expect(res.status).toBe(1);
-    expect(res.out).toContain('not wired to the orknex inbox');
+    expect(res.out).toContain('cannot receive orknex messages');
     expect(res.out).toContain(setup);
     expect(ghCalls()).toHaveLength(0);
     expect(liveAgents()).toHaveLength(0);
