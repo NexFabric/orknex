@@ -11,6 +11,14 @@ which writes `package.json`; the `vx.y.z` tag is created by hand after the merge
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-20
+
+### Changed
+
+- README: the menu example now matches a fresh install, the first-run language question is mentioned, and a screenshot of Orknex Stage (the web panel) and a link to the website were added.
+- Website: share card image, Turkish title, install snippet and footer, `?lang=en|tr` links, clearer approval wording, accessibility fixes.
+- The command reference names the worktrees menu item as the menu shows it.
+
 ## [0.2.0] - 2026-12-20
 
 ### Changed
