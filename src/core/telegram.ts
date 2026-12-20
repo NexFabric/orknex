@@ -44,7 +44,15 @@ export const telegramTestText = (): string =>
 
 export const httpsTelegramTransport: TelegramTransport = (token, method, params) =>
   new Promise((resolve, reject) => {
-    const fail = (reason: string): void => reject(new OrknexError('VALIDATION_ERROR', `Telegram request failed: ${reason}`));
+    const fail = (reason: string): void => reject(
+        new OrknexError(
+          'VALIDATION_ERROR',
+          pick(
+            `Telegram'a ulaşılamadı: ${reason}. İnternet bağlantını kontrol et.`,
+            `Could not reach Telegram: ${reason}. Check your internet.`,
+          ),
+        ),
+      );
     const payload = Buffer.from(JSON.stringify(params), 'utf8');
     const req = https.request(
       {
@@ -93,7 +101,18 @@ class TelegramApiError extends OrknexError {
     readonly retryAfterSec: number | undefined,
   ) {
     // Only the numeric code: the description is remote text.
-    super('VALIDATION_ERROR', `Telegram refused the request (error ${code ?? 'unknown'})`);
+    super(
+      'VALIDATION_ERROR',
+      code === 401
+        ? pick(
+            "Telegram bu bot anahtarını reddetti (401). BotFather'dan anahtarı yeniden kopyala.",
+            'Telegram rejected this bot token (401). Copy it again from BotFather.',
+          )
+        : pick(
+            `Telegram isteği reddetti (hata ${code ?? 'bilinmiyor'}). Bot anahtarını ve sohbet kimliğini kontrol et.`,
+            `Telegram refused the request (error ${code ?? 'unknown'}). Check the bot token and the chat id.`,
+          ),
+    );
   }
 }
 
@@ -105,7 +124,10 @@ async function callTelegram(
 ): Promise<unknown> {
   const parsed = ResponseSchema.safeParse(await transport(token, method, params));
   if (!parsed.success) {
-    throw new OrknexError('VALIDATION_ERROR', 'Telegram sent an unexpected response');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick('Telegram beklenmeyen bir cevap verdi. Biraz sonra yeniden dene.', 'Telegram sent an unexpected response. Try again in a moment.'),
+    );
   }
   if (!parsed.data.ok) {
     throw new TelegramApiError(parsed.data.error_code, parsed.data.parameters?.retry_after);
@@ -145,7 +167,13 @@ export function readTelegramCredentials(home: string): TelegramCredentials {
   }
   const uid = typeof process.getuid === 'function' ? process.getuid() : undefined;
   if (!stat.isFile() || (uid !== undefined && stat.uid !== uid) || (stat.mode & 0o077) !== 0) {
-    throw new OrknexError('VALIDATION_ERROR', 'telegram.env must be a regular file owned by you with mode 600');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(
+        `Telegram ayar dosyası düz bir dosya, sana ait ve izni 600 olmalı: ${file}. Düzeltmek için: chmod 600 ${file}`,
+        `The Telegram settings file must be a regular file owned by you with mode 600: ${file}. Fix it with: chmod 600 ${file}`,
+      ),
+    );
   }
   const vars = parseEvrenEnv(fs.readFileSync(file, 'utf8'));
   const token = vars.get('TELEGRAM_BOT_TOKEN') ?? '';
@@ -331,7 +359,10 @@ export async function pairTelegramChat(
       await callTelegram(transport, token, 'getUpdates', { timeout: 0, ...(offset !== undefined ? { offset } : {}) }),
     );
     if (!updates.success) {
-      throw new OrknexError('VALIDATION_ERROR', 'Telegram sent an unexpected response');
+      throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick('Telegram beklenmeyen bir cevap verdi. Biraz sonra yeniden dene.', 'Telegram sent an unexpected response. Try again in a moment.'),
+    );
     }
     for (const update of updates.data) {
       offset = update.update_id + 1;

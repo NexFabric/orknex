@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
   assertTmuxVersion,
   isTmuxTooOld,
@@ -27,6 +27,15 @@ describe('tmux install hint', () => {
   it('finds a binary on a given PATH', () => {
     expect(onPath('dnf', binDirWith('dnf'))).toBe(true);
     expect(onPath('dnf', binDirWith())).toBe(false);
+  });
+
+  it('drops sudo from the Linux hint when running as root', () => {
+    const spy = vi.spyOn(process, 'getuid').mockReturnValue(0);
+    try {
+      expect(tmuxInstallCommand('linux', binDirWith('apt-get'))).toBe('apt install tmux');
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('names the command of the package manager the machine has', () => {

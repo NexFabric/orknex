@@ -222,3 +222,24 @@ describe('panel language per request', () => {
     expect(fs.existsSync(configPath) || files.length > 0).toBe(true);
   });
 });
+
+describe('panel text fixes (round 4)', () => {
+  it('shows the open-tasks empty text only on the Tasks tab', () => {
+    const html = renderPanelHtml('N0NCE', 'en');
+    expect(html.split('working ? noOpenTasks').length - 1).toBe(1);
+  });
+
+  it('uses the glossary words and labels the newer audit actions', () => {
+    const tr = renderPanelHtml('N0NCE', 'tr');
+    expect(tr).toContain("'DURDU'");
+    expect(tr).not.toContain('DURDURULDU');
+    expect(tr).toContain('operator_approve:');
+    const en = renderPanelHtml('N0NCE', 'en');
+    expect(en).toContain("'DISCONNECTED'");
+    expect(en).not.toContain("'LOST'");
+  });
+
+  it('disables the per-agent copy buttons until an agent is selected', () => {
+    expect(renderPanelHtml('N0NCE', 'en')).toMatch(/id="copy-send-btn" disabled/);
+  });
+});

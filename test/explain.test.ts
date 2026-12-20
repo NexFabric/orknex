@@ -292,3 +292,17 @@ describe('explaining approval prompts', () => {
     setUiLanguage('tr');
   });
 });
+
+describe('explanation language per request', () => {
+  it('follows the language passed in, not the process language', () => {
+    setUiLanguage('tr');
+    const en = explainApproval({ cli: 'claude', prompt: bash('rm -rf build'), cwd, language: 'en' });
+    expect(en.risk).toBe('Risk: High (deleted things may not come back)');
+    setUiLanguage('en');
+    const tr = explainApproval({ cli: 'claude', prompt: bash('rm -rf build'), cwd, language: 'tr' });
+    expect(tr.risk).toContain('Risk: Yüksek');
+    // Without a language the process language still applies, and nothing leaks between calls.
+    expect(explainApproval({ cli: 'claude', prompt: bash('rm -rf build'), cwd }).risk).toContain('Risk: High');
+    setUiLanguage('tr');
+  });
+});

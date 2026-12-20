@@ -123,7 +123,7 @@ describe('Turkish human CLI text', () => {
       status: 'stopped',
       alreadyStopped: false,
       stoppedDescendants: ['w2'],
-    })).toBe('w1 durduruldu (ag_1) · yardımcılar: w2');
+    })).toBe('w1 durdu (ag_1) · yardımcılar: w2');
     expect(formatStopAllHuman({ stopped: [], markedDead: [], totalStopped: 0 })).toBe('Durdurulacak ajan yok.');
 
     expect(formatInboxHuman({

@@ -79,7 +79,7 @@ export function deliveryLabel(state: DeliveryState): string {
     case 'held_approval':
       return pick('onay bekliyor, iletilmedi', 'waiting for approval, not delivered');
     case 'target_gone':
-      return pick('ajan kapalı', 'agent closed');
+      return pick('ajan durdu ya da koptu', 'agent stopped or disconnected');
     case 'stuck':
       return pick('takıldı, uzun süredir okunmadı', 'stuck, unread for a long time');
   }

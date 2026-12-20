@@ -5,6 +5,8 @@ const TR = {
   headerNone: 'Açık ajan yok.',
   headerOpen: '{open} ajan açık.',
   headerWaiting: '{open} ajan açık, {waiting} tanesi senden onay bekliyor.',
+  hintLangFirst: '↑↓ · Enter: seç / select · Esc: çıkış / quit',
+  hintLang: '↑↓ · Enter: seç / select · Esc: geri / back',
   hint: '↑↓ ile gez, Enter ile seç, ya da satır başındaki numaraya ya da harfe bas. Esc: geri',
   hintNoNumbers: '↑↓ ile gez, Enter ile seç. Bu ekranda numara tuşları kapalı (yanlışlıkla onaylamamak için). Esc: geri',
   telegramOffConfirm: 'Telegram kapatılsın mı? Kayıtlı anahtar silinir ve telefona bildirim gitmez.',
@@ -207,6 +209,8 @@ const EN: Readonly<Record<TextKey, string>> = {
   headerNone: 'No agents are open.',
   headerOpen: 'Agents open: {open}.',
   headerWaiting: 'Agents open: {open}. Waiting for your approval: {waiting}.',
+  hintLangFirst: '↑↓ · Enter: seç / select · Esc: çıkış / quit',
+  hintLang: '↑↓ · Enter: seç / select · Esc: geri / back',
   hint: 'Move with ↑↓ and press Enter, or press the number or letter at the start of the row. Esc: back',
   hintNoNumbers: 'Move with ↑↓ and press Enter. Number keys are off on this screen (so nothing is approved by accident). Esc: back',
   telegramOffConfirm: 'Turn Telegram off? The saved token is deleted and no phone notifications are sent.',
@@ -536,6 +540,39 @@ export function printable(value: string): string {
   return value.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ');
 }
 
+/** Visible length of a string: colour codes take no room. */
+const visibleLength = (value: string): number => value.replace(/\x1b\[[0-9;]*m/g, '').length;
+
+/**
+ * Word-wraps text to `width` columns at spaces, line by line. A line keeps its leading indent on the
+ * continuation lines; a word longer than the width stays whole. Colour codes do not count as width.
+ */
+export function wrapText(value: string, width: number): string {
+  const max = Math.max(20, Math.floor(width));
+  return value
+    .split('\n')
+    .map((line) => {
+      if (visibleLength(line) <= max) return line;
+      const indent = /^ */.exec(line)?.[0] ?? '';
+      const words = line.slice(indent.length).split(' ');
+      const out: string[] = [];
+      let current = indent;
+      let hasWord = false;
+      for (const word of words) {
+        if (hasWord && visibleLength(current) + 1 + visibleLength(word) > max) {
+          out.push(current);
+          current = indent + word;
+        } else {
+          current += hasWord ? ` ${word}` : word;
+        }
+        hasWord = true;
+      }
+      out.push(current);
+      return out.join('\n');
+    })
+    .join('\n');
+}
+
 export interface Screen {
   lines: readonly string[];
   items: readonly MenuItem[];
@@ -543,6 +580,8 @@ export interface Screen {
   hint: string;
   /** false hides the number shortcuts (the caller also ignores digit keys). */
   numbers?: boolean;
+  /** Terminal width; long lines are word-wrapped to it. Omitted: no wrapping. */
+  width?: number;
 }
 
 export function renderScreen(screen: Screen, color: boolean): string {
@@ -551,7 +590,17 @@ export function renderScreen(screen: Screen, color: boolean): string {
     const number = screen.numbers !== false && i < SHORTCUTS.length ? `${SHORTCUTS[i]}.` : '  ';
     return i === screen.index ? paint('7;1', `> ${number} ${item.label} `) : `  ${number} ${item.label}`;
   });
-  return [paint('1;36', 'Orknex'), '', ...screen.lines, '', ...rows, '', paint('2', screen.hint), ''].join('\n');
+  const wrap = (value: string): string => (screen.width === undefined ? value : wrapText(value, screen.width));
+  return [
+    paint('1;36', 'Orknex'),
+    '',
+    ...screen.lines.map(wrap),
+    '',
+    ...rows.map(wrap),
+    '',
+    ...wrap(screen.hint).split('\n').map((l) => paint('2', l)),
+    '',
+  ].join('\n');
 }
 
 /** Same rule as the web panel's operator desk: a live root agent named like one, or with helpers. */

@@ -504,7 +504,7 @@ describe('reliability hardening (wake delivery, stop races, tmux probes, idempot
         generateRequestId(),
       );
       expect(sent.wakeStatus).toBe('not_attempted');
-      expect(sent.note).toMatch(/not wired to the orknex MCP inbox/);
+      expect(sent.note).toMatch(/not connected to the orknex inbox/);
       reconcileAndWake(ctx, generateRequestId());
       expect(wakeStatusOf(ctx, sent.messageId)).toBe('not_attempted');
     }

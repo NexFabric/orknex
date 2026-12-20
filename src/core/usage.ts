@@ -614,7 +614,7 @@ export function formatUsageHuman(report: UsageReport): string {
       `  · eski konuşmanın tekrar okunması (7 günde ${formatTokens(report.total.week.reread)})`,
       `  · re-reading the earlier conversation (${formatTokens(report.total.week.reread)} in 7 days)`,
     ),
-    pick('  · ajanın kendi içinde açtığı alt yardımcılar', '  · helpers an agent runs inside itself'),
+    pick('  · ajanın kendi içinde çalıştırdığı yardımcılar', '  · helpers an agent runs inside itself'),
     pick('  · /clear sonrası yeni konuşmalar', '  · new conversations after /clear'),
   );
   if (report.incomplete) {

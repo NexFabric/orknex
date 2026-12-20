@@ -28,6 +28,8 @@ import {
   telegramStatus,
   type TelegramTransport,
 } from '../src/core/telegram.js';
+import { enqueueNotification } from '../src/core/outbox.js';
+import { getUiLanguage, setUiLanguage } from '../src/core/i18n.js';
 
 const CLI_PATH = path.resolve('dist/cli.js');
 const TOKEN = `123456789:${'A'.repeat(35)}`;
@@ -126,6 +128,25 @@ describe('telegram notifications', () => {
     expect(bodies()).toEqual([]);
   });
 
+  it('words the phone notification by config.language, not by the process language', async () => {
+    await enable();
+    const w = start('w2');
+    const previous = getUiLanguage();
+    try {
+      setUiLanguage('tr');
+      (ctx.config as { language?: 'tr' | 'en' }).language = 'en';
+      enqueueNotification(ctx, { kind: 'agent_dead', agentId: w.id });
+      setUiLanguage('en');
+      (ctx.config as { language?: 'tr' | 'en' }).language = 'tr';
+      enqueueNotification(ctx, { kind: 'limit_cleared', agentId: w.id, at: 'x' });
+    } finally {
+      setUiLanguage(previous);
+    }
+    const all = bodies();
+    expect(all[0]).toContain('disconnected.');
+    expect(all[1]).toContain('kota açıldı.');
+  });
+
   it('stores the token only in a 0600 file, never in config or the audit log', async () => {
     await enable();
     expect(fs.statSync(telegramEnvPath(home)).mode & 0o777).toBe(0o600);
@@ -133,7 +154,7 @@ describe('telegram notifications', () => {
     expect(fs.readFileSync(path.join(home, 'config.json'), 'utf8')).not.toContain(TOKEN);
     expect(JSON.stringify(ctx.db.prepare('SELECT * FROM audit_log').all())).not.toContain(TOKEN);
     fs.chmodSync(telegramEnvPath(home), 0o644);
-    expect(() => readTelegramCredentials(home)).toThrow(/mode 600/);
+    expect(() => readTelegramCredentials(home)).toThrow(/mode 600|izni 600/);
   });
 
   it('does not save credentials when the test message fails', async () => {

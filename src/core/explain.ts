@@ -10,7 +10,14 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { pick } from './i18n.js';
+import { getUiLanguage, pickIn } from './i18n.js';
+import type { MenuLanguage } from './types.js';
+
+/** Language of the explanation being built; set by explainApproval for the duration of one (synchronous) call. */
+let explainLanguage: MenuLanguage | null = null;
+function pick(tr: string, en: string): string {
+  return pickIn(explainLanguage ?? getUiLanguage(), tr, en);
+}
 
 export type RiskLevel = 'low' | 'caution' | 'high';
 
@@ -28,6 +35,8 @@ export interface ExplainInput {
   prompt: string;
   /** The agent's working directory (the "project"). */
   cwd: string;
+  /** Language of the text; default is the process UI language. */
+  language?: MenuLanguage;
 }
 
 const SNIPPET_MAX = 90;
@@ -122,7 +131,7 @@ function words(category: Category): { summary: string; reason: string } {
       };
     case 'history':
       return {
-        summary: pick('Git geçmişini yeniden yazmak ya da kaydedilmemiş değişiklikleri atmak istiyor', 'Wants to rewrite history or discard changes'),
+        summary: pick('Git geçmişini yeniden yazmak ya da kaydedilmemiş değişiklikleri atmak istiyor', 'Wants to rewrite git history or discard changes'),
         reason: pick('yapılan iş kaybolabilir', 'work can be lost'),
       };
     case 'database':
@@ -153,7 +162,7 @@ function words(category: Category): { summary: string; reason: string } {
     case 'control':
       return {
         summary: pick('Bilgisayarın ayarlarını ya da çalışan programları değiştirmek istiyor', 'Wants to change system settings or running programs'),
-        reason: pick('yalnızca bu projeyi etkilemeyebilir', 'it may affect more than this project'),
+        reason: pick('yalnızca bu projeyle sınırlı kalmayabilir', 'it may affect more than this project'),
       };
   }
 }
@@ -550,6 +559,16 @@ function explainCodex(lines: readonly string[], cwd: string): ApprovalExplanatio
 }
 
 export function explainApproval(input: ExplainInput): ApprovalExplanation {
+  const previous = explainLanguage;
+  explainLanguage = input.language ?? null;
+  try {
+    return explainApprovalIn(input);
+  } finally {
+    explainLanguage = previous;
+  }
+}
+
+function explainApprovalIn(input: ExplainInput): ApprovalExplanation {
   const lines = input.prompt.split('\n').map((l) => l.trimEnd());
   // Another CLI's screen could print something that looks like a Claude box: those rules are Claude's only.
   const claude = input.cli === 'claude' ? explainClaudeBox(lines, input.cwd) : null;

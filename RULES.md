@@ -77,7 +77,7 @@ unattended). Code: `src/core/rules.ts`.
   `Yes, allow access`, `Yes, allow tool call` or `Yes, just this once`. A first row that grants a standing permission
   (`don't ask again`, `always`, `switch to …`, auto mode, session-wide) is refused and stays for `orknex attach`;
   session-wide, "trust this folder" and "remember" answers are given in the agent's own window (`ork attach <name>`).
-- Operator only: refused inside a worker agent's session (process ancestry, then the terminal; removing
+- Operator only: refused inside an agent's session (process ancestry, then the terminal; removing
   `$TMUX` or double-forking does not help). From the orchestrator's own session (`!` in its Claude Code)
   it works only in **manual mode**: there every orchestrator command needs your OK, so it cannot approve
   for itself; every Claude agent (the orchestrator included)
@@ -119,20 +119,20 @@ unattended). Code: `src/core/rules.ts`.
 
 ## 10. Orchestration practice
 
-- **Iterate until the result is the best one, not until one message is answered.** After a worker reports, the
+- **Iterate until the result is the best one, not until one message is answered.** After a helper agent reports, the
   orchestrator verifies its claims against the code. Anything open, unclear, unverified or contradicted goes back
   to the SAME agent in the SAME conversation with `agent_send` (follow-up questions, "re-check X", "you missed Y").
   Some tasks end after one message, others take several rounds; the orchestrator decides per task.
 - **Rotate or add reviewers when it helps:** a second round can give each area to a different CLI (fresh eyes), and a
-  disagreement between two workers is settled by checking the code, then asking the one that was wrong to re-check.
-- **Avoid approval prompts by construction, never by key presses:** give a read-only worker everything it needs
+  disagreement between two helper agents is settled by checking the code, then asking the one that was wrong to re-check.
+- **Avoid approval prompts by construction, never by key presses:** give a read-only helper agent everything it needs
   inside its cwd (copy reports/specs into the checked-out tree), tell it to write ONLY into its `outDir`
   (`~/.orknex/out/<agentId>`), and start reviewers in a checkout inside an allowlisted directory. Prompts that still
   appear go through the operator channel in §5; the orchestrator never answers them with raw tmux keys (§2).
 
 ## 11. Codex read-only profile
 
-`agent_start readOnly` now also covers `codex` (never `evren`). Orknex builds `-a never -s workspace-write -C <outDir>`
+`agent_start readOnly` also covers `codex` (never `evren`). Orknex builds `-a never -s workspace-write -C <outDir>`
 plus `sandbox_workspace_write.network_access=false`, `writable_roots=[]`, `exclude_slash_tmp=true`,
 `exclude_tmpdir_env_var=true`. Why this is SAFER than `on-request`: `never` cannot escalate, so a command that needs
 more than the sandbox (e.g. a test opening a local HTTP listener) fails inside it instead of stopping on a prompt only
@@ -222,7 +222,7 @@ boundary. These guards stop ordinary use from an agent's shell, not a determined
   gelir; diğer düğmeler üstteki **Menü**'de.
 - Ajan penceresinde fare tekerleği konuşmayı kaydırır; metin seçmek için **Option** basılı sürükle.
 - Orkestratör (Opus): `ork claude orchestrator --model opus` — alt satır `manual mode on` kalsın.
-- İşçiler, pencere kaplamadan: `ork codex w1 --no-attach`, `ork grok w2 --no-attach` … (grok için bir kez
+- Yardımcı ajanlar, pencere kaplamadan: `ork codex w1 --no-attach`, `ork grok w2 --no-attach` … (grok için bir kez
   `orknex setup-grok`, gemini için bir kez `orknex setup-agy`).
 - Pencereyi kapatmak ajanı durdurur; açık kalsın istersen `Ctrl+b` sonra `d`. Hepsini durdur: `ork stop --all`.
 - Bilgisayar yeniden başladıysa: `ork resume --all` ya da `ork resume <ad>` (claude, codex, gemini ve grok; grok canlıda
@@ -231,8 +231,8 @@ boundary. These guards stop ordinary use from an agent's shell, not a determined
 - Geçmiş kayıtlar: varsayılan hep saklanır. Eskileri silmek için menüde **Ayarlar → Geçmiş kayıtlar** ya da `ork retention 90` (7–3650 gün); `ork retention hep` geri alır.
 - Bu komutları yalnızca sen çalıştırırsın, ajan penceresinde çalışmazlar: `send`, `start`, `go`, `screen`, `stop`, `reconcile`, `audit`, `setup-agy`, `setup-grok`, `retention`, `mode`, `telegram`, `resume`, `attach`, `issue`, `review`, `worktrees clean`, `note add/remove`, `task add/done/cancel`, `approve`.
 - Ajanlar yalnızca kendi projelerindeki ajanlara, üstlerine, altlarına ve sana mesaj atabilir; ajan web alanı (`webDomains`) veremez.
-- Görevler'de `TAHMİNİ` = işçi cevabı göreve bağlamamış; senin bir şey yapman gerekmez.
-- Orkestratör işçiye tek mesajla yetinmez: cevabı kodda kontrol eder, eksik ya da şüpheli bir şey varsa aynı
+- Görevler'de `TAHMİNİ` = yardımcı ajan cevabı göreve bağlamamış; senin bir şey yapman gerekmez.
+- Orkestratör ajana tek mesajla yetinmez: cevabı kodda kontrol eder, eksik ya da şüpheli bir şey varsa aynı
   ajana aynı konuşmada tekrar sorar. Bazı işler tek turda biter, bazıları birkaç tur sürer; amaç en iyi sonuç.
 - Onay sorularını azaltmanın yolu tuşa basmak değil: okuma ajanına gereken dosyalar kendi klasörüne konur,
   raporunu kendi çıktı klasörüne yazar. Yine de soru çıkarsa onay senin komutunla gider (aşağıda "Sorun olursa").

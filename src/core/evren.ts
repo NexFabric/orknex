@@ -39,7 +39,11 @@ export function evrenModelSpec(model: string): EvrenModelSpec {
   if (!EVREN_MODEL_ID_RE.test(model) || model.split('.').includes('')) {
     throw new OrknexError(
       'VALIDATION_ERROR',
-      'Invalid Evren model id: use lowercase letters, digits, ".", "_" and "-" (max 40)',
+      pick(
+        'Evren model adı geçersiz: küçük harf, rakam, ".", "_" ve "-" kullan (en çok 40 karakter). Geçerli adlar için varsayılan: ' +
+          DEFAULT_EVREN_MODEL,
+        'Invalid Evren model id: use lowercase letters, digits, ".", "_" and "-" (max 40). The default is ' + DEFAULT_EVREN_MODEL,
+      ),
     );
   }
   const knownWindow = EVREN_MODEL_CONTEXT_WINDOWS[model];
@@ -121,21 +125,42 @@ function readEnvFile(envFile: string): Map<string, string> {
     throw new OrknexError('VALIDATION_ERROR', missingFileMessage());
   }
   if (!stat.isFile()) {
-    throw new OrknexError('VALIDATION_ERROR', 'Evren env file must be a regular file (not a symlink or directory)');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(
+        `Evren anahtar dosyası düz bir dosya olmalı (kısayol ya da klasör olamaz): ${envFile}`,
+        `The Evren key file must be a regular file (not a symlink or directory): ${envFile}`,
+      ),
+    );
   }
   const uid = typeof process.getuid === 'function' ? process.getuid() : undefined;
   if (uid !== undefined && stat.uid !== uid) {
-    throw new OrknexError('VALIDATION_ERROR', 'Evren env file must be owned by the current user');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(
+        `Evren anahtar dosyası senin kullanıcına ait olmalı: ${envFile}`,
+        `The Evren key file must be owned by the current user: ${envFile}`,
+      ),
+    );
   }
   // The file holds the API key: any group/world bit (read included) exposes it to other accounts.
   if ((stat.mode & 0o077) !== 0) {
-    throw new OrknexError('VALIDATION_ERROR', 'Evren env file must be readable by its owner only (chmod 600)');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(
+        `Evren anahtar dosyasının izni çok açık: ${envFile}. Düzeltmek için: chmod 600 ${envFile}`,
+        `The Evren key file is readable by other users: ${envFile}. Fix it with: chmod 600 ${envFile}`,
+      ),
+    );
   }
   let content: string;
   try {
     content = fs.readFileSync(envFile, 'utf8');
   } catch {
-    throw new OrknexError('VALIDATION_ERROR', 'Evren env file could not be read');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(`Evren anahtar dosyası okunamadı: ${envFile}`, `The Evren key file could not be read: ${envFile}`),
+    );
   }
   return parseEvrenEnv(content);
 }
@@ -149,20 +174,35 @@ export function validateEvrenBaseUrl(raw: string): string {
   if (!BASE_URL_RE.test(value)) {
     throw new OrknexError(
       'VALIDATION_ERROR',
-      'EVREN_BASE_URL must be an https:// URL with a plain host and path (no credentials, query or fragment)',
+      pick(
+        'EVREN_BASE_URL https:// ile başlayan sade bir adres olmalı (kullanıcı adı, ? sorgusu ya da # parçası olmadan). Anahtar dosyasını düzelt.',
+        'EVREN_BASE_URL must be an https:// URL with a plain host and path (no credentials, query or fragment). Fix it in the Evren key file.',
+      ),
     );
   }
   let url: URL;
   try {
     url = new URL(value);
   } catch {
-    throw new OrknexError('VALIDATION_ERROR', 'EVREN_BASE_URL is not a valid URL');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick('EVREN_BASE_URL geçerli bir adres değil. Anahtar dosyasını düzelt.', 'EVREN_BASE_URL is not a valid URL. Fix it in the Evren key file.'),
+    );
   }
   if (url.protocol !== 'https:' || url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') {
-    throw new OrknexError('VALIDATION_ERROR', 'EVREN_BASE_URL must be https:// without credentials, query or fragment');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(
+        'EVREN_BASE_URL https:// olmalı; kullanıcı adı, sorgu ve parça içeremez. Anahtar dosyasını düzelt.',
+        'EVREN_BASE_URL must be https:// without credentials, query or fragment. Fix it in the Evren key file.',
+      ),
+    );
   }
   if (value.split('/').slice(3).includes('..')) {
-    throw new OrknexError('VALIDATION_ERROR', 'EVREN_BASE_URL path must not contain ".."');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick('EVREN_BASE_URL yolunda ".." olamaz. Anahtar dosyasını düzelt.', 'EVREN_BASE_URL path must not contain "..". Fix it in the Evren key file.'),
+    );
   }
   // Codex appends `/responses`; a trailing slash would produce `//responses`.
   return value.replace(/\/+$/, '');
@@ -185,7 +225,13 @@ export function readEvrenConfig(opts: ReadEvrenOptions = {}): EvrenConfig {
   const vars = readEnvFile(envFile);
   const rawBaseUrl = vars.get('EVREN_BASE_URL');
   if (rawBaseUrl === undefined || rawBaseUrl.length === 0) {
-    throw new OrknexError('VALIDATION_ERROR', 'EVREN_BASE_URL is missing from the Evren env file');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(
+        `EVREN_BASE_URL anahtar dosyasında yok: ${envFile}. Dosyaya EVREN_BASE_URL=https://... satırını ekle.`,
+        `EVREN_BASE_URL is missing from the Evren key file: ${envFile}. Add an EVREN_BASE_URL=https://... line.`,
+      ),
+    );
   }
   const key = vars.get('EVREN_API_KEY');
   return {
@@ -200,10 +246,22 @@ export function readEvrenApiKey(opts: ReadEvrenOptions = {}): string {
   const envFile = opts.envFile ?? resolveEvrenEnvFile(opts.env);
   const key = readEnvFile(envFile).get('EVREN_API_KEY');
   if (key === undefined || key.length === 0) {
-    throw new OrknexError('VALIDATION_ERROR', 'EVREN_API_KEY is missing from the Evren env file');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(
+        `EVREN_API_KEY anahtar dosyasında yok: ${envFile}. Dosyaya EVREN_API_KEY satırını ekle.`,
+        `EVREN_API_KEY is missing from the Evren key file: ${envFile}. Add an EVREN_API_KEY line.`,
+      ),
+    );
   }
   if (/[\s\0]/.test(key)) {
-    throw new OrknexError('VALIDATION_ERROR', 'EVREN_API_KEY contains whitespace or control characters');
+    throw new OrknexError(
+      'VALIDATION_ERROR',
+      pick(
+        `EVREN_API_KEY boşluk ya da denetim karakteri içeriyor: ${envFile}. Anahtarı yeniden yapıştır.`,
+        `EVREN_API_KEY contains whitespace or control characters: ${envFile}. Paste the key again.`,
+      ),
+    );
   }
   return key;
 }

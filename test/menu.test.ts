@@ -13,7 +13,7 @@ import {
   setLanguage,
   setTelegramEnabled,
 } from '../src/core/index.js';
-import { detectLanguage, hasOrchestrator, headerLine, mainItems, parseKeys, printable, renderScreen, step, TEXTS, worktreeCleanArgs } from '../src/menu-model.js';
+import { detectLanguage, hasOrchestrator, headerLine, mainItems, parseKeys, printable, renderScreen, step, wrapText, TEXTS, worktreeCleanArgs } from '../src/menu-model.js';
 import { removeTestTmuxSocket } from './tmux-socket.js';
 
 const CLI_PATH = path.resolve('dist/cli.js');
@@ -236,6 +236,28 @@ describe('bare `ork` in a real terminal', () => {
       const screen = await waitFor('END-0');
       expect(screen).toContain('--json');
       expect(screen).not.toContain('Start a new agent');
+    }
+  });
+
+  it('word-wraps long lines at spaces, keeps indent and colour codes, never cuts a word', () => {
+    const long = 'Claude\'u seçersen ajan açılır ve sen onunla konuşursun, hepsi bu kadar basit';
+    const out = wrapText(long, 30).split('\n');
+    expect(out.length).toBeGreaterThan(1);
+    for (const line of out) expect(line.length).toBeLessThanOrEqual(30);
+    expect(out.join(' ')).toBe(long);
+    expect(wrapText('  │ ' + long, 30).split('\n').slice(1).every((l) => l.startsWith('  '))).toBe(true);
+    expect(wrapText('short', 30)).toBe('short');
+    const painted = '\x1b[2m' + long + '\x1b[0m';
+    expect(wrapText(painted, 30).replace(/\x1b\[[0-9;]*m/g, '').split('\n').every((l) => l.length <= 30)).toBe(true);
+    expect(wrapText('x'.repeat(50), 30)).toBe('x'.repeat(50));
+    const screen = { lines: [long], items: [{ id: 'a', label: 'A' }], index: 0, hint: 'h', width: 30 };
+    for (const line of renderScreen(screen, false).split('\n')) expect(line.length).toBeLessThanOrEqual(30);
+  });
+
+  it('the language picker hints are bilingual and say quit on first run', () => {
+    for (const lang of ['tr', 'en'] as const) {
+      expect(TEXTS[lang].hintLangFirst).toBe('↑↓ · Enter: seç / select · Esc: çıkış / quit');
+      expect(TEXTS[lang].hintLang).toContain('geri / back');
     }
   });
 });

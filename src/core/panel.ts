@@ -766,6 +766,8 @@ export function buildPanelSnapshot(
     activityWindowMs?: number;
     /** Read-only request path: no reconcile (no wake keys, no stop/limit writes) — the tracker does it. */
     skipReconcile?: boolean;
+    /** Language of the approval explanations; default is the process UI language. */
+    language?: MenuLanguage;
     /** Statuses the tracker derived from pane activity (streaming output while the chrome says idle). */
     statusOverlay?: ReadonlyMap<string, { status: AgentListItem['status']; lastStateAt: string }>;
   } = {},
@@ -1003,7 +1005,7 @@ export function buildPanelSnapshot(
     )
     .all() as AgentRunQueryRow[];
 
-  const pendingApprovals: PanelPendingApproval[] = listPendingApprovals(ctx).map((pending) => ({
+  const pendingApprovals: PanelPendingApproval[] = listPendingApprovals(ctx, opts.language).map((pending) => ({
     agentId: pending.agentId,
     name: pending.name,
     prompt: pending.prompt,
@@ -1279,7 +1281,7 @@ export async function startPanelServer(
     lines: number | undefined,
     language: MenuLanguage,
   ): PanelSnapshot => {
-    const key = `${selectedAgent ?? ''}|${includeStopped ? 1 : 0}|${lines ?? ''}`;
+    const key = `${selectedAgent ?? ''}|${includeStopped ? 1 : 0}|${lines ?? ''}|${language}`;
     const hit = snapshotCache.get(key);
     const now = Date.now();
     if (hit && now - hit.at < pollMs / 2) {
@@ -1287,7 +1289,7 @@ export async function startPanelServer(
     }
     const ctx = openCtx();
     try {
-      const snapshot = buildPanelSnapshot(ctx, { selectedAgent, includeStopped, lines, skipReconcile: true, statusOverlay });
+      const snapshot = buildPanelSnapshot(ctx, { selectedAgent, includeStopped, lines, skipReconcile: true, statusOverlay, language });
       snapshotCache.set(key, { at: now, snapshot });
       for (const [k, v] of snapshotCache) {
         if (now - v.at > pollMs * 4) {

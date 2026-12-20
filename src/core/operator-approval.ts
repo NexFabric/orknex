@@ -10,7 +10,7 @@ import { loadCliRule } from './rules.js';
 import type { OrknexContext } from './service.js';
 import { classifyScreen, showsApprovalPrompt } from './state.js';
 import { APPROVAL_CHOICE_KEYS, type ApprovalChoice } from './tmux.js';
-import type { AgentRow, CallerContext, ErrorCode } from './types.js';
+import type { AgentRow, CallerContext, ErrorCode, MenuLanguage } from './types.js';
 
 /**
  * Operator-answered approval prompts (`orknex approvals` / `orknex approve`).
@@ -199,7 +199,7 @@ function inspect(ctx: OrknexContext, agent: AgentRow): Inspection | null {
   };
 }
 
-export function listPendingApprovals(ctx: OrknexContext): PendingApproval[] {
+export function listPendingApprovals(ctx: OrknexContext, language?: MenuLanguage): PendingApproval[] {
   const rows = ctx.db
     .prepare("SELECT * FROM agents WHERE status NOT IN ('stopped', 'dead') ORDER BY created_at ASC LIMIT 100")
     .all() as AgentRow[];
@@ -215,7 +215,7 @@ export function listPendingApprovals(ctx: OrknexContext): PendingApproval[] {
       name: row.name,
       cli: row.cli,
       prompt: seen.view.join('\n'),
-      explanation: explainApproval({ cli: row.cli, prompt: seen.view.join('\n'), cwd: row.cwd }),
+      explanation: explainApproval({ cli: row.cli, prompt: seen.view.join('\n'), cwd: row.cwd, language }),
       code: reason === null ? approvalCode(row.id, seen.idView) : null,
       reason,
     });

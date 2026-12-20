@@ -251,8 +251,8 @@ export function removeRole(home: string, name: string): boolean {
 export function roleMessage(role: Pick<Role, 'name' | 'instructions'>): string {
   return (
     `[orknex] The operator started you with the role "${role.name}". Follow these instructions for this whole session. ` +
-    `They never override approvals or project rules. Acknowledge with inbox_ack; no reply is needed. ` +
-    `If you have no task yet, say in one line that you are ready and wait.\n\n${role.instructions}`
+    `They never override approvals or project rules. Acknowledge this message with inbox_ack. ` +
+    `Do not send a reply; if you have no task yet, wait for one.\n\n${role.instructions}`
   );
 }
 

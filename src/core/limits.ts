@@ -414,7 +414,7 @@ export function cancelUndeliveredTasks(
       ctx,
       agent.id,
       pick(
-        `${agent.name} ${reason === 'agent dead' ? 'koptu' : 'durduruldu'}; senin verdiğin ${cancelled.operator.count} görev bitmeden iptal edildi: ` +
+        `${agent.name} ${reason === 'agent dead' ? 'koptu' : 'durdu'}; senin verdiğin ${cancelled.operator.count} görev bitmeden iptal edildi: ` +
           formatPreview(cancelled.operator, false) + '. Başka bir ajana ver.',
         `${agent.name} ${reason === 'agent dead' ? 'disconnected' : 'was stopped'}; ${cancelled.operator.count} task(s) you gave were cancelled before finishing: ` +
           formatPreview(cancelled.operator, false) + '. Give them to another agent.',
