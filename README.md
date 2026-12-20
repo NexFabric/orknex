@@ -11,6 +11,8 @@
 Run several AI coding agents (Claude Code, Codex, Gemini, Grok, Muse, Evren) side by side from one terminal. Each agent
 works in its own `tmux` session, they can message each other, and you stay in charge: every approval prompt waits for you.
 
+<p align="center"><img src="https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png" width="620" alt="Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents (Gemini, Grok, Claude Sonnet, Claude Haiku)"></p>
+
 ## Why Orknex
 
 - **One place for all your agents.** Start, watch and stop them from a single menu: type `ork`.
@@ -59,8 +61,6 @@ Move with ↑↓ and press Enter, or press the number or letter at the start of 
 3. Choose **Open the web panel** to watch every agent live in your browser.
 
 More rows appear once there is something to show (for example **Connect to an agent** and **Stop an agent** while agents are open).
-
-![Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents (Gemini, Grok, Claude Sonnet, Claude Haiku)](https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png)
 
 Press `Ctrl+b`, then `d`, to leave an agent and return to the menu. Closing the terminal window stops the agent.
 

@@ -10,10 +10,12 @@
 
 Birden fazla yapay zekâ kodlama ajanını (Claude Code, Codex, Gemini, Grok, Muse, Evren) tek bir terminalden yan yana çalıştırın. Her ajan kendi `tmux` oturumunda çalışır, birbirlerine mesaj atabilirler ve kontrol sizde kalır: her onay isteği sizi bekler.
 
+<p align="center"><img src="https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png" width="620" alt="Orknex Stage, yerel web paneli: ortadaki orkestratör ajan dört ajana (Gemini, Grok, Claude Sonnet, Claude Haiku) görev dağıtıyor"></p>
+
 ## Neden Orknex
 
 - **Tüm ajanlar tek yerde.** Hepsini tek bir menüden başlatın, izleyin ve durdurun: `ork` yazın.
-- **Onaylarınız açık kalır.** Orknex, bir CLI'ın kendi onay sorularını atlayan başlatma bayraklarını reddeder. Onlara siz yanıt verirsiniz.
+- **Onaylarınız açık kalır.** Orknex, bir CLI'ın kendi onay sorularını atlayan başlatma seçeneklerini reddeder. Sorulara siz yanıt verirsiniz.
 - **Önce yerel.** Orknex'in kendisi yalnızca sizin makinenizde çalışır (`tmux`, SQLite, MCP). Web paneli `127.0.0.1` üzerinde dinler ve salt okunurdur.
 - **Ajanlar birbirleriyle konuşabilir.** Mesajlar yerel bir gelen kutusundan geçer, hiçbir zaman bir terminale yazılmaz.
 - **Kota mı doldu?** Bekleyen iş başka bir CLI'a aktarılabilir.
@@ -58,18 +60,16 @@ Açık ajan yok.
 
 Gösterecek bir şey olunca menüye yeni satırlar eklenir (örneğin ajanlar açıkken **Bir ajana bağlan** ve **Bir ajanı durdur**).
 
-![Orknex Stage, yerel web paneli: ortadaki orkestratör ajan dört ajana (Gemini, Grok, Claude Sonnet, Claude Haiku) görev dağıtıyor](https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png)
-
 Bir ajandan ayrılıp menüye dönmek için `Ctrl+b`, sonra `d` tuşlarına basın. Terminal penceresini kapatmak ajanı durdurur.
 
-Komut mu tercih edersiniz? Menü aynılarını çalıştırır:
+Komutla çalışmayı mı tercih edersiniz? Menü de aynı komutları çalıştırır:
 
 ```bash
 ork claude w1                   # w1 adında bir Claude Code ajanı başlatır ve ona bağlanır
 ork status                      # çalışan ajanları listeler
 ork ui                          # web panelini başlatır ve tek kullanımlık erişim bağlantısını gösterir
 ork approvals                   # bekleyen onay isteklerini ve kodlarını gösterir
-ork approve w1 --code <code>    # birini kendi terminalinizden yanıtlar (reddetmek için --deny ekleyin)
+ork approve w1 --code <kod>     # birini kendi terminalinizden yanıtlar (reddetmek için --deny ekleyin)
 ork --version                   # kurulu sürümü yazdırır
 ```
 
@@ -93,7 +93,7 @@ Bu belgelerde *operatör* sizsiniz: terminalin başındaki, ajanları başlatan 
 
 ## Güvenlik
 
-Onaylar hiçbir zaman kapatılmaz: Orknex, bir CLI'ın kendi onaylarını atlayan başlatma bayraklarını reddeder, mesaj gövdelerini asla bir terminale yazmaz, her ajana en az yetkiyi verir ve günlüklerdeki ve ekran görüntülerindeki gizli bilgileri maskeler. Web paneli salt okunurdur ve yalnızca tek kullanımlık yerel bir bağlantıyla erişilir. Ayrıntılar: [docs/security.md](docs/security.md). Bir güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
+Onaylar hiçbir zaman kapatılmaz: Orknex, bir CLI'ın kendi onaylarını atlayan başlatma seçeneklerini reddeder, mesaj gövdelerini asla bir terminale yazmaz, her ajana en az yetkiyi verir ve günlüklerdeki ve ekran çıktılarındaki gizli bilgileri maskeler. Web paneli salt okunurdur ve yalnızca tek kullanımlık yerel bir bağlantıyla erişilir. Ayrıntılar: [docs/security.md](docs/security.md). Bir güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
 
 ## Katkı
 

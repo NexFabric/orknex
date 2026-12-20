@@ -47,7 +47,7 @@
   .flow i { color:var(--mute); font-style:normal; }
   .clis span { display:inline-block; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 14px; margin:0 8px 8px 0; font-size:15px; }
   footer { border-top:1px solid var(--line); margin-top:64px; padding:28px 0 48px; color:var(--mute); font-size:15px; }
-  .shot { width:100%; height:auto; border:1px solid var(--line); border-radius:12px; display:block; }
+  .shot { width:100%; max-width:620px; margin:28px auto 0; height:auto; border:1px solid var(--line); border-radius:12px; display:block; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   code { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.9em; }
@@ -71,7 +71,7 @@
     <p class="lead" data-l="en">Run several coding agents side by side, each in its own isolated terminal. They message each other, you watch everything in one place, and every approval stays yours.</p>
     <p class="lead" data-l="tr">Birden fazla kodlama ajanını yan yana, her biri kendi izole terminalinde çalıştırın. Ajanlar birbirine mesaj atar, her şeyi tek yerden izlersiniz, her onay sizde kalır.</p>
     <div class="btns">
-      <a class="primary" href="#start"><span data-l="en">Get started</span><span data-l="tr">Başla</span></a>
+      <a class="primary" href="#start"><span data-l="en">Get started</span><span data-l="tr">Başlayın</span></a>
       <a class="ghost" href="https://github.com/NexFabric/orknex">GitHub</a>
       <a class="ghost" href="https://www.npmjs.com/package/@nexfabric/orknex">npm</a>
     </div>
@@ -87,13 +87,13 @@
       </div>
       <div class="card">
         <h3 data-l="en">They talk to each other</h3><h3 data-l="tr">Birbirleriyle konuşurlar</h3>
-        <p data-l="en">Agents hand work to one another through a local SQLite inbox and MCP tools. Orknex only sends a fixed wake-up nudge, and only when an agent is idle.</p>
-        <p data-l="tr">Ajanlar yerel bir SQLite gelen kutusu ve MCP araçlarıyla birbirine iş devreder. Orknex yalnızca ajan boştayken sabit bir uyandırma mesajı gönderir.</p>
+        <p data-l="en">Agents hand work to one another through a local SQLite inbox and MCP tools. Orknex never types messages into a terminal; it only tells an idle agent that it has new mail.</p>
+        <p data-l="tr">Ajanlar yerel bir SQLite gelen kutusu ve MCP araçlarıyla birbirine iş devreder. Orknex mesajları terminale yazmaz; boştaki ajana yalnızca yeni mesajı olduğunu haber verir.</p>
       </div>
       <div class="card">
         <h3 data-l="en">Approvals stay yours</h3><h3 data-l="tr">Onaylar sizde kalır</h3>
         <p data-l="en">Orknex refuses launch flags that skip a CLI's own approval prompts, and it never answers them for you. You answer from your terminal: by attaching to the agent, or with a one-time code for simple prompts.</p>
-        <p data-l="tr">Orknex, bir CLI'ın kendi onay sorularını atlatan başlatma seçeneklerini reddeder ve bu soruları asla sizin yerinize yanıtlamaz. Siz kendi terminalinizden yanıtlarsınız: ajana bağlanarak ya da basit sorular için tek kullanımlık kodla.</p>
+        <p data-l="tr">Orknex, bir CLI'ın kendi onay sorularını atlayan başlatma seçeneklerini reddeder ve bu soruları asla sizin yerinize yanıtlamaz. Siz kendi terminalinizden yanıtlarsınız: ajana bağlanarak ya da basit sorular için tek kullanımlık kodla.</p>
       </div>
     </div>
   </section>
@@ -105,7 +105,7 @@
     </div>
     <p style="color:var(--mute)" data-l="en">Orknex itself runs on your machine and adds no cloud service, account or telemetry.</p>
     <p style="color:var(--mute)" data-l="tr">Orknex kendi makinenizde çalışır; bulut servisi, hesap ya da izleme eklemez.</p>
-    <img class="shot" src="og.png" width="1200" height="630" loading="lazy" alt="Orknex live stage: an orchestrator agent at the centre with four coding agents around it">
+    <img class="shot" src="panel-stage.png" width="1100" height="1404" loading="lazy" alt="Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents">
   </section>
 
   <section id="start">
@@ -127,7 +127,7 @@ ork                # menüyü açar: ajan başlatın, onayları yanıtlayın, pa
   </main>
 
   <footer>
-    <span>MIT · NexFabric</span> · <span data-l="en">Independent project, not affiliated with or endorsed by the tool vendors named here.</span><span data-l="tr">Bağımsız bir projedir; adı geçen araç üreticileriyle bağlantılı değildir ve onlarca onaylanmamıştır.</span> ·
+    <span>MIT · NexFabric</span> · <span data-l="en">Independent project, not affiliated with or endorsed by the tool vendors named here.</span><span data-l="tr">Bağımsız bir projedir; adı geçen araçların üreticileriyle bir bağı yoktur ve onlar tarafından onaylanmamıştır.</span> ·
     <a href="https://github.com/NexFabric/orknex">GitHub</a> ·
     <a href="https://github.com/NexFabric/orknex/blob/main/SECURITY.md"><span data-l="en">Security</span><span data-l="tr">Güvenlik</span></a> ·
     <a href="https://github.com/NexFabric/orknex/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="tr">Değişiklikler</span></a>
