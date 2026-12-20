@@ -8,7 +8,7 @@ Bu sayfa Türkçe ayrıntılı rehberdir: kurulum, ilk 10 dakika ve günlük kul
 
 ## Kurulum (adım adım)
 
-1. **Gerekenler:** macOS ya da Linux (Windows'ta WSL içinde), Node.js 20.15 veya üstü, `tmux` 3.3 veya üstü ve kullanacağınız en az bir ajan aracı (Claude Code, Codex, Gemini `agy`, Grok, Muse ya da Evren; kendi hesabınızla giriş yapmış olmalısınız).
+1. **Gerekenler:** macOS ya da Linux (Windows'ta WSL içinde), Node.js 20.15 veya üstü, `tmux` 3.3 veya üstü, `git` ve kullanacağınız en az bir ajan aracı (Claude Code, Codex, Gemini `agy`, Grok, Muse ya da Evren; kendi hesabınızla giriş yapmış olmalısınız).
 2. **tmux'u kurun.** `npm` bunu sizin yerinize yapmaz.
    - Mac: `brew install tmux` (Homebrew yoksa önce https://brew.sh)
    - Ubuntu / Debian: `sudo apt install tmux` · Fedora: `sudo dnf install tmux` · Arch: `sudo pacman -S tmux`
@@ -29,13 +29,15 @@ Takılırsanız:
 Komut ezberlemeniz gerekmez. Terminalde proje klasörünüze geçin ve sadece `ork` yazın.
 
 - İlk açılışta dili sorar (Türkçe / English); sonra **Ayarlar**'dan değiştirebilirsiniz.
-- Ok tuşları + Enter ile seçersiniz (ya da numarasına basarsınız). `Esc` ya da `q`: bir adım geri, ana ekranda çıkış.
-- Menüden: yeni ajan başlatma (rol seçerek), ajana bağlanma, onay verme / reddetme, kapananları geri getirme,
-  **Diğer** (altında **Rollerim**, **Görevler** (GitHub hazırsa "GitHub issue'sunu bir ajana görev olarak ver" de burada) ve **Proje notları**),
+- Ok tuşları + Enter ile seçersiniz (ya da satır başındaki numaraya ya da harfe basarsınız). `Esc` ya da `q`: bir adım geri, ana ekranda çıkış.
+- Menüden: yeni ajan başlatma (rol seçerek), ajana bağlanma (**Bir ajana bağlan**), onay verme / reddetme, kapananları geri getirme (**Kapanan ajanları geri getir**),
+  **Bitmiş kopyalara bak ve temizle** (yalnızca silinebilecek kopya varsa görünür),
+  **Diğer** (altında **Rollerim**, **Görevler** (GitHub hazırsa "GitHub issue'sunu bir ajana görev olarak ver" de burada), **Proje notları** ve **Değişikliklere yorum yaz** (yalnızca açık ajan varsa görünür)),
   **Kullanım**, web panelini açıp kapatma (menü panelin tek seferlik bağlantısını sizin için açar), ajan durdurma, ayarlar (Telegram kurulumu adım adım yazılıdır; geçmiş kayıtların ne kadar saklanacağı da burada) ve yardım.
 - Onay bekleyen varsa en üstte çıkar. Sorunun sade açıklaması ve risk seviyesi düğmelerin hemen üstünde yazar.
   Hazır seçili olan **Geri**'dir; yanlışlıkla onaylamazsınız. Bu ekranda numara tuşları da kapalı.
-- Ajanın ekranındayken menüye dönmek için `Ctrl+b`, sonra `d`. Pencereyi kapatmak ajanı durdurur.
+- Ajanın ekranındayken menüye dönmek için `Ctrl+b`, sonra `d`. Pencereyi kapatmak ajanı durdurur; yalnızca `Ctrl+b`, sonra `d` ajanı açık tutar.
+- Açık bir ajana geri dönmek için menüde **Bir ajana bağlan** seçeneğini kullanın ya da `ork attach <ad>` yazın.
 
 ## İlk 10 dakika (Türkçe)
 
@@ -43,8 +45,8 @@ Hedef: bir ana ajan işleri yürütür, siz onayları tek yerden verirsiniz.
 
 1. **Proje klasörünüze geçin ve `ork` yazın.** İlk açılışta dili seçin.
 2. **Yeni ajan başlat** → **Claude** (ya da istediğiniz yapay zekâ). Orkestratör yoksa seçtiğiniz hemen
-   orkestratör (sizin ana ajanınız) olarak açılır. O açıkken aynı seçenek rol de sorup normal ajan başlatır.
-   - "Bu klasöre güveniyor musun" sorusu çıkarsa **Enter'a basmayın** (varsayılan seçenek çıkıştır):
+   orkestratör (sizin ana ajanınız) olarak açılır; Claude'u seçerseniz Opus modeliyle. O açıkken aynı seçenek rol de sorup normal ajan başlatır.
+   - Claude'un "Do you trust this folder?" gibi İngilizce bir güven sorusu ("Yes, I trust…") çıkarsa **Enter'a basmayın** (varsayılan seçenek çıkıştır):
      önce aşağı ok, sonra Enter.
    - Alt satırda `manual mode on` yazar. Öyle kalsın; shift+tab'a basmayın.
    - Varsayılan: **sizin açtığınız** Claude ajanı sorar, **ajanın açtığı** Claude yardımcıları sormadan çalışır.
@@ -69,14 +71,16 @@ Sonra bakabilecekleriniz: **Kullanım** (kim ne kadar harcadı), **Diğer → Ro
 ork claude orchestrator --model opus     # ana ajan, adı ve modeliyle
 ork codex w1 --no-attach                 # pencere kaplamayan yardımcı ajan (başka terminalden)
 ork claude w2 --wt --no-attach           # aynı klasörde ikinci düzenleyici ajan
-ork send --to orchestrator --body "…" --idempotency-key gorev-1
+ork send --to orchestrator --body "…" --idempotency-key gorev-1   # gorev-1: bu mesaja verdiğiniz benzersiz ad; aynı adla tekrar göndermek mesajı çoğaltmaz
 ork approvals                            # soru ve kod; sonra: ork approve <ad> --code <kod>  (--deny: reddet)
 ork stop --all
 ```
 
+Kısayollar: `ork claude`, `ork codex`, `ork gemini`, `ork grok`, `ork muse`, `ork evren`. Ad vermezseniz ajan `orkagent<N>` adını alır (`orkagent1`, `orkagent2`, …).
+
 Grok için bir kez `ork setup-grok`, Gemini için bir kez `ork setup-agy` gerekir. Orkestratörün ekranından
 onaylamak için gösterdiği `! ork approve <ad> --code <kod>` satırını yazın (yalnızca `manual mode on` iken çalışır).
-Onayı **yalnızca siz** verirsiniz. Ajan ekranında fare tekerleği kaydırır; metin seçmek için **Option** tuşuna basılı tutarak sürükleyin.
+Onayı **yalnızca siz** verirsiniz. Ajan ekranında fare tekerleği kaydırır; metin seçmek için **Option** tuşuna basılı tutarak sürükleyin. Metin kopyalanınca alt satırda "✓ Kopyalandı" yazar.
 
 Kurulumdan sonra `ork --version` çalışmıyorsa terminali kapatıp açın; yine çalışmıyorsa `npm`'in global klasörü PATH'te değildir (üstteki **Kurulum** bölümüne bakın).
 
@@ -107,6 +111,8 @@ ork mode yardimci sor         # ajanların açtığı yardımcılar her şeyi so
 ork mode yardimci otomatik    # (varsayılan) yardımcılar sormadan çalışsın
 ork mode ana otomatik         # sizin açtığınız ajan da otomatik çalışsın
 ```
+
+`manual` (sor) her araç çağrısını size sorar; `auto` Claude Code'un kendi otomatik modudur (yalnızca kendi güvenlik kontrolünün durdurduğu şeyleri sorar). Bu ayar yalnızca Claude ajanları içindir; diğer araçlar kendi onay sistemiyle çalışır. `ana` = sizin açtığınız ajan, `yardimci` = bir ajanın açtığı ajan, `sor` = `manual`, `otomatik` = `auto`.
 
 Varsayılan: sizin açtığınız (ana) ajan sorar, yardımcılar otomatiktir. Ayar kalıcıdır, yeni açılan ajanlarda
 geçerlidir ve yalnızca kendi terminalinizden değiştirilebilir. Ana ajan otomatik moddaysa onun ekranındaki
@@ -165,7 +171,7 @@ aktarım için onay istemez. Hedef ajanın kendi araç onayları geçerliliğini
 
 | Durum | Orknex ne yapar? |
 |---|---|
-| Uygun yardımcı ajan var | Aynı projede, aynı üst ajana bağlı, farklı bir ajan aracı kullanan boşta bir yardımcı ajan seçer. Aynı çalışma klasörünü tercih eder. Yardımcı ajanın gelen kutusu hazır ve boş olmalı, izin ayarları da uyumlu olmalı. |
+| Uygun yardımcı ajan var | Aynı projede, aynı üst ajana bağlı, farklı bir ajan aracı kullanan boşta bir ajan seçer; iki ajan da ana ajan (kök) olabilir. Aynı çalışma klasörünü tercih eder. Hedefin gelen kutusu hazır olmalı, bekleyen mesajı ve açık yardımcı ajanı bulunmamalı, kotası ya da onay sorusu görünmemeli, salt okunur ayarı da uyumlu olmalı. |
 | Aktarım oldu | Eski teslimatı iptal eder, görev mesajını yeni ajanın gelen kutusuna koyar. Gönderen ve görev bağımlılıkları korunur. Sohbet geçmişi, yerel dosyalar ve kaydedilmemiş değişiklikler taşınmaz. |
 | Uygun yardımcı ajan yok | Yeni ajan açmaz. `ork task` görevini yeniden gönderilmeye hazır duruma (`ready`) alır. Kota uyarısı kalkınca tekrar göndermeyi dener. Sıradan mesajın teslimatını iptal eder ve gönderene bildirir. |
 | Ajan mesajı onaylamış veya açıkça yanıtlamış | İşi ikinci kez göndermez. Ajanın kendi içinde başlattığı alt görevler ayrıca taşınmaz. |
@@ -173,11 +179,13 @@ aktarım için onay istemez. Hedef ajanın kendi araç onayları geçerliliğini
 **İşi kim aldı?** Panelde `KOTA DOLDU` ve eski teslimatta `İPTAL · KOTA DOLDU` görebilirsiniz.
 Aynı işi yeniden göndermeden önce kendi terminalinizde `ork inbox` ile aktarım bildirimindeki
 ajan adlarını ve iş sayılarını kontrol edin. `ork task list` ile kayıtlı görevlerin güncel
-sahibini görün. Kota uyarısı kalkıncaya kadar ilk ajana yeni görev gönderemezsiniz.
+sahibini görün. Kota uyarısı kalkıncaya kadar ilk ajana yeni mesaj ya da görev gönderemezsiniz.
+
+Bir ajanı durdurduğunuzda (ya da oturumu koptuğunda) bitirmediği görevler iptal edilir; gönderenlere haber verilir, panelde `İPTAL · AJAN KAPANDI` yazar.
 
 ## Telegram bildirimi (`ork telegram`)
 
-Bir ajan onay beklediğinde, kotası dolduğunda ya da kota yeniden açıldığında, size mesaj yazdığında veya bağlantısı koptuğunda
+Bir ajan onay beklediğinde, kotası dolduğunda ya da kota yeniden açıldığında, size mesaj yazdığında, bağlantısı koptuğunda veya işini bitirdiğinde (en az 1 dakika çalıştıktan sonra)
 telefonunuza kısa bir Telegram mesajı gelir (ör. `Orknex: w2 (codex) 40 sn'dir onay bekliyor.`).
 
 Kurulum:
@@ -186,7 +194,7 @@ Kurulum:
 2. Bota bir ad, sonra `bot` ile biten bir kullanıcı adı verin. Bu botu yalnızca Orknex için kullanın.
 3. BotFather'ın verdiği token'ı kopyalayın.
 4. Kendi terminalinizde `ork telegram setup` çalıştırın ve token'ı yapıştırın (ekranda görünmez).
-5. Ekranda çıkan 6 haneli kodu Telegram'da kendi botunuza yazın. Telefonunuza deneme mesajı gelir.
+5. Telegram'da kendi botunuzu açıp **Start**'a basın, sonra ekranda çıkan 6 haneli kodu botunuza yazın (2 dakika beklenir). Telefonunuza deneme mesajı gelir.
 
 Diğer komutlar: `ork telegram status`, `ork telegram test`, `ork telegram off` (token'ı siler).
 Sohbet kimliğinizi biliyorsanız kod adımını `ork telegram setup --chat-id <id>` ile atlayabilirsiniz.
@@ -232,7 +240,21 @@ Ayrıntılı başlatma seçeneği listesi için [docs/commands.md](commands.md) 
 
 - **Salt okunur inceleme:** `ork start --cwd <klasör> --read-only [--web-domains a.com,b.com]` — ajan dosyaları okur, siteleri okur, kod değiştiremez; raporunu kendi çıktı klasörüne yazar (Claude, Gemini, Codex).
 - **GitHub sorunundan ajan:** `ork issue <numara|bağlantı>` — sorunu salt okunur okur, ajanı onunla başlatır.
-- **Kod incelemesi:** `ork review <ajan>` — ajanın değişikliklerini gösterir; `--comment dosya:satır "yorum"` ile satır yorumları tek mesaj olarak ajana gider.
+- **Kod incelemesi:** `ork review <ajan>` — ajanın değişikliklerini satır numaralarıyla gösterir; `--comment dosya:satır "yorum"` ile satır yorumları tek mesaj olarak ajana gider, `--interactive` ile yorumları terminalde tek tek yazarsınız (yalnızca operatör; menüde **Diğer → Değişikliklere yorum yaz**). Ajan `--wt` ile kendi kopyasında açılmış olmalıdır.
 - **Bağımlı görevler:** `ork task add "<başlık>" --to <ajan> [--after <görev>]`, `ork task list`, `ork task done <id>`, `ork task cancel <id>` — görev, bağlı olduğu görevler bitince ajana gelen kutusundan iletilir.
 - **Çalışma kopyaları:** `ork worktrees` listeler, `ork worktrees clean` yalnızca durmuş ajanların temiz kopyalarını siler (kaydedilmemiş iş korunur).
-- **Evren sağlayıcısı (isteğe bağlı):** `ork start --cli evren --model <model>`; kurulum ve anahtar için [docs/configuration.md](configuration.md#evren-agents-optional-codex-harness-on-an-openai-compatible-gateway).
+- **Evren sağlayıcısı (isteğe bağlı):** `ork start --cli evren --model <model>`; kurulum ve anahtar için [docs/configuration.md](configuration.md#evren-agents-optional-codex-harness-on-an-openai-compatible-gateway) (İngilizce). Evren yalnızca `~/.config/evren/env` dosyası varsa kullanılabilir. **Uyarı:** Evren üçüncü taraf bir servistir; ajanın istemleri, okuduğu dosya içerikleri ve araç çıktıları o servise gönderilir. Evren ajanlarını gizli bilgiler, anahtarlar ya da müşteri verisi üzerinde kullanmayın.
+
+## Hangi araç neyi sorar?
+
+Orknex hiçbir aracı onay sistemini atlayacak şekilde başlatmaz, ama her araç "ne zaman sorulur" kuralını kendi belirler:
+
+| Araç | Ne zaman sorar |
+|---|---|
+| Claude | `manual`: dışarıdan izin verilenler dışındaki her araç çağrısını sorar. `auto`: yalnızca Claude Code'un kendi güvenlik kontrolünün durdurduğunu sorar ([`ork mode`](#claude-onay-modu-ork-mode)). |
+| Codex, Evren | Çalışma alanı kum havuzunun (sandbox) dışına çıkan komutları ve ağı, izin listesi dışındaki MCP araçlarını sorar. |
+| Gemini (`agy`) | agy'nin sıkı (strict) moduna göre sorar. |
+| Grok | Her eylemi sormaz: güvenli eylemler (dosya düzenleme, `curl`) sorusuz çalışır; yıkıcı ya da riskli olanlar onay ekranında durur. |
+| Muse | Her eylemi sormaz: çalışma alanına yazma ve kum havuzundaki komutlar sorusuz çalışır; kum havuzunun dışına çıkan her şey sorulur. |
+
+Ayrıntılar için [docs/security.md](security.md) (İngilizce).

@@ -41,11 +41,11 @@ function agent(overrides: Partial<AgentListItem> = {}): AgentListItem {
 }
 
 describe('Turkish human CLI text', () => {
-  it('uses Çalışıyor for busy and points approval rows at ork approvals', () => {
+  it('uses çalışıyor for busy and points approval rows at ork approvals', () => {
     // The default follows the host locale; this test asserts Turkish, so pin it.
     setUiLanguage('tr');
     const busy = formatAgentRow(agent({ status: 'busy' }));
-    expect(busy).toContain('Çalışıyor');
+    expect(busy).toContain('çalışıyor');
     expect(busy).not.toContain('meşgul');
 
     const waiting = formatStatusHuman({
@@ -115,7 +115,7 @@ describe('Turkish human CLI text', () => {
       status: 'busy',
       tmuxAttachCmd: 'tmux attach',
       deduplicated: false,
-    })).toContain('durum: Çalışıyor');
+    })).toContain('durum: çalışıyor');
 
     expect(formatStopHuman({
       agentId: 'ag_1',
@@ -123,7 +123,7 @@ describe('Turkish human CLI text', () => {
       status: 'stopped',
       alreadyStopped: false,
       stoppedDescendants: ['w2'],
-    })).toBe('w1 durduruldu (ag_1) · işçiler: w2');
+    })).toBe('w1 durduruldu (ag_1) · yardımcılar: w2');
     expect(formatStopAllHuman({ stopped: [], markedDead: [], totalStopped: 0 })).toBe('Durdurulacak ajan yok.');
 
     expect(formatInboxHuman({

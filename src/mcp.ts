@@ -217,7 +217,7 @@ export function createOrknexMcpServer(): McpServer {
           .min(1)
           .max(64)
           .optional()
-          .describe('Optional role by name; the agent receives its instructions as its first message. Ready-made: tester (testçi), reviewer (incelemeci; reviews only, by instruction), coder (kodlayıcı), advisor (danışman; critiques a plan, writes no code). The operator may have more: see `availableRoles` in agent_list. You cannot create or change roles. Local only.'),
+          .describe('Optional role by name; the agent receives its instructions as its first message. Ready-made: tester (testci), reviewer (inceleyici; reviews only, instruction only), coder (kodlayici), advisor (danisman; critiques a plan, writes no code). The operator may have more: see `availableRoles` in agent_list. You cannot create or change roles. Local only.'),
       },
     },
     async (args, extra) =>

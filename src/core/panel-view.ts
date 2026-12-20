@@ -83,7 +83,7 @@ export const OFFICE_LABELS: Record<'tr' | 'en', OfficeLabels> = {
       busy: 'çalışıyor',
       waiting_approval: 'onay bekliyor',
       starting: 'açılıyor',
-      stopped: 'durduruldu',
+      stopped: 'durdu',
       dead: 'koptu',
     },
   },

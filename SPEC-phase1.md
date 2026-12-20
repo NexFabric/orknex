@@ -110,6 +110,8 @@ orknex/
 
 Validated with Zod on every command. Fail closed if missing or invalid (except `orknex init`).
 
+Phase 1 snapshot (2026-11-24), not the current tree: the sample's `maxRuntimeSec` of 3600 is the Phase 1 value; the current default is 28800.
+
 ```json
 {
   "version": 1,
@@ -301,7 +303,7 @@ All queries are parameterized. No `DROP`/`TRUNCATE`/destructive `ALTER`.
 ## 7. Live-Verified Claude Rule File (`rules/claude.json`)
 
 Verified on 2026-11-24 against live `claude 2.1.331`:
-- Launching `claude` without `--permission-mode manual` inherited `auto mode on` from user settings. **Passing
+- Phase 1 snapshot (2026-11-24), not the current tree. Launching `claude` without `--permission-mode manual` inherited `auto mode on` from user settings. **Passing
   `--permission-mode manual` explicitly is mandatory** so approvals stay ON regardless of global defaults.
   `buildLaunchCommand()` enforces `--permission-mode manual` on `claude` (rejecting any other mode or missing mode
   with `POLICY_DENIED`) even if `~/.orknex/rules/claude.json` is overridden locally.
@@ -532,7 +534,7 @@ Returns `{ text: string, redacted: boolean }`.
 ## 11. Verification & Test Plan
 
 ### 11.1 Automated Vitest Suite (fast, deterministic, zero Claude API cost)
-`npm test` runs `pretest` (`npm run build`) followed by `vitest run` across 7 test files (**40/40 tests passing**).
+`npm test` runs `pretest` (`npm run build`) followed by `vitest run` across 7 test files (**40/40 tests passing**). Phase 1 snapshot (2026-11-24), not the current tree. Current tree: 59 test files; orknex-mcp registers 8 tools including note_add; Claude launch mode is manual or auto; default maxRuntimeSec is 28800.
 Uses isolated `ORKNEX_HOME` in `os.tmpdir()` and isolated `tmux -L orknex-test-<pid>` socket (cleaned up in `afterAll`)
 with `test/fixtures/mock-cli.mjs` rendering Claude-like TUI screens (`idle`, `busy`, `waiting_approval`,
 `idle_with_secret_scrollback`) plus real stdio MCP `Client` + `StdioClientTransport` verification (`test/cli-mcp.test.ts`).
@@ -566,7 +568,7 @@ Verified test cases:
     agent; reused agent names do not collide on `messages.from_key`; two rapid sends within `wakeDebounceSec` emit only
     one tmux paste (`test/messages-and-wake.test.ts`).
 13. **Compiled CLI & stdio MCP integration:** `dist/cli.js` emits clean JSON envelopes on stdout; `dist/mcp.js` exposes
-    all 7 tools over stdio MCP and enforces token auth (`test/cli-mcp.test.ts`).
+    all 7 tools (Phase 1 snapshot; the current tree registers 8, including `note_add`) over stdio MCP and enforces token auth (`test/cli-mcp.test.ts`).
 
 ### 11.2 Live End-to-End Smoke Checklist (Phase 1 "Done When")
 Verified live against `claude 2.1.331` on 2026-11-24 (`[x]` = verified live, `[ ]` = optional two-agent drill):

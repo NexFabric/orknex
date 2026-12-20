@@ -403,7 +403,7 @@ export function cancelUndeliveredTasks(
     insertSystemMessage(
       ctx,
       senderId,
-      `[orknex] ${agent.name} ${reason === 'agent dead' ? 'was lost' : 'was stopped'} with ${tasks.count} unfinished task(s) you sent it (never acknowledged); they were CANCELLED: ${formatPreview(tasks, true)}. Give them to another agent.`,
+      `[orknex] ${agent.name} ${reason === 'agent dead' ? 'disconnected' : 'was stopped'} with ${tasks.count} unfinished task(s) you sent it (never acknowledged); they were CANCELLED: ${formatPreview(tasks, true)}. Give them to another agent.`,
       `undelivered-${agent.id}-${nowIso}`,
       nowIso,
     );
@@ -416,7 +416,7 @@ export function cancelUndeliveredTasks(
       pick(
         `${agent.name} ${reason === 'agent dead' ? 'koptu' : 'durduruldu'}; senin verdiğin ${cancelled.operator.count} görev bitmeden iptal edildi: ` +
           formatPreview(cancelled.operator, false) + '. Başka bir ajana ver.',
-        `${agent.name} ${reason === 'agent dead' ? 'was lost' : 'was stopped'}; ${cancelled.operator.count} task(s) you gave were cancelled before finishing: ` +
+        `${agent.name} ${reason === 'agent dead' ? 'disconnected' : 'was stopped'}; ${cancelled.operator.count} task(s) you gave were cancelled before finishing: ` +
           formatPreview(cancelled.operator, false) + '. Give them to another agent.',
       ),
       `undelivered-${agent.id}-${nowIso}`,

@@ -129,7 +129,7 @@ function copyOne(rel: string, srcRoot: string, dstRoot: string): 'copied' | 'ski
     throw copyRefused(rel, 'kaynak çözümlenemedi', 'cannot resolve the source');
   }
   if (!isInside(realSrc, srcRoot)) {
-    throw copyRefused(rel, 'kaynak ana dizinin dışına çıkıyor', 'the source resolves outside the repo');
+    throw copyRefused(rel, 'kaynak projenin dışına çıkıyor', 'the source resolves outside the repo');
   }
 
   // Walk the destination's parent chain from the worktree root: no symlinks, create what is missing.
@@ -157,7 +157,7 @@ function copyOne(rel: string, srcRoot: string, dstRoot: string): 'copied' | 'ski
     }
   }
   if (!isInside(fs.realpathSync(path.dirname(dest)), dstRoot)) {
-    throw copyRefused(rel, 'hedef çalışma alanının dışına çıkıyor', 'the destination resolves outside the worktree');
+    throw copyRefused(rel, 'hedef kopyanın dışına çıkıyor', 'the destination resolves outside the worktree');
   }
   try {
     const destStat = fs.lstatSync(dest);
@@ -202,7 +202,7 @@ function copyOne(rel: string, srcRoot: string, dstRoot: string): 'copied' | 'ski
       throw copyRefused(rel, 'kaynak çözümlenemedi', 'cannot resolve the source');
     }
     if (realAfter !== realSrc || !isInside(realAfter, srcRoot)) {
-      throw copyRefused(rel, 'kaynak ana dizinin dışına çıkıyor', 'the source resolves outside the repo');
+      throw copyRefused(rel, 'kaynak projenin dışına çıkıyor', 'the source resolves outside the repo');
     }
     data = fs.readFileSync(fdIn);
   } finally {
@@ -454,7 +454,7 @@ export function runWorktreeSetup(opts: RunWorktreeSetupOptions): WorktreeSetupRe
     return new WorktreeSetupError(
       code,
       pick(
-        `Çalışma alanı hazırlığı başarısız oldu (${stage}): ${reason}. Çalışma alanı incelemen için bırakıldı: ${worktreePath}`,
+        `Kopya (worktree) hazırlığı başarısız oldu (${stage}): ${reason}. Kopya incelemen için bırakıldı: ${worktreePath}`,
         `Worktree setup failed (${stage}): ${reason}. The worktree was kept for you to inspect: ${worktreePath}`,
       ),
       stage,

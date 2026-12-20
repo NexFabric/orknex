@@ -116,13 +116,13 @@ src/
     ├── agents.ts       Lifecycle: start, list, screen, stop, reconcileAndWake
     ├── messages.ts     Inbox: sendMessage, inboxRead, inboxAck, operator_messages
     ├── panel.ts        Read-only 127.0.0.1 HTTP/SSE server, paneActivity stream detector, and `agent_runs` tracker
-    ├── panel-html.ts   Zero-CDN Orknex Stage dashboard (`Görevler`, `Değişiklikler`, `Mesajlar`; `Çalışmalar` and `Denetim kaydı` under `Diğer`)
+    ├── panel-html.ts   Zero-CDN Orknex Stage dashboard (`Tasks`, `Changes`, `Messages`; `Runs` and `Audit log` under `More`)
     ├── worktree.ts     Phase 4 isolated git worktree lifecycle & dirty preservation
     ├── git-safe.ts     Flags/env so a repository's config can never run a program (fsmonitor, hooks, filters)
     ├── diff.ts         Read-only agent diff for `GET /api/diff` (copied index, sensitive files hidden, redacted, capped)
     ├── limits.ts       Quota handoff, task ownership, cancellation and recovery notices
     ├── resume.ts       `orknex resume`: reopen ended claude/codex/gemini/grok agents as new rows with the recorded session id (codex: from its MCP `_meta`; agy: from its per-agent log, `session-id.ts`)
-    ├── outbox.ts       Notification outbox (fixed words only, incl. `agent_done` = "iş bitti"); any process may enqueue
+    ├── outbox.ts       Notification outbox (fixed words only, incl. `agent_done`, "worked for … and is done"); any process may enqueue
     ├── project.ts      Project key of an agent (main repo of a worktree), stored once at start in `agents.project_root`
     ├── delivery.ts     Message delivery state (read/delivered/waiting/held/gone/stuck), read-only
     ├── worktree-cleanup.ts  `orknex worktrees [clean]`: list and remove only finished, clean, fully-on-another-branch worktrees
@@ -134,7 +134,7 @@ src/
     ├── auth.ts         IDs, ork_ tokens, SHA-256, timingSafeEqual, mcp.json
     ├── audit.ts        Append-only redacted audit_log writer & reader
     ├── config.ts       ~/.orknex/config.json loader, init, realpath allowlist, `ensureAllowedWorkspaceDir`
-    ├── db.ts           SQLite WAL setup + schema migrations 001–021
+    ├── db.ts           SQLite WAL setup + schema migrations 001–022
     ├── global-mcp.ts   Registry for CLIs with a global MCP list (agy, grok): list/add/remove for `setup-agy`/`setup-grok`
     ├── agy-mcp.ts      agy adapter (`agy mcp list` parser, add argv) on top of global-mcp.ts
     ├── rules.ts        Per-CLI rule loader & launch command hardening (`claude`, `gemini`, `codex`, `grok`, `muse`, `evren`)
@@ -149,6 +149,20 @@ src/
     ├── i18n.ts         Turkish/English pick for human CLI text
     ├── approval-alert.ts     One system message to the parent of a child stuck on an approval
     ├── mcp-identity.ts       Identity-file loader for `orknex-mcp`
+    ├── approval-claim.ts     Cross-process claim so one approval prompt gets one key press (`orknex approve`, migration 018)
+    ├── notes.ts        Project notes (`orknex note`, MCP `note_add`): stored per project, delivered to its agents as untrusted data
+    ├── panel-owner.ts  Finds which process listens on the panel port, only to name the command that closes it (never signals)
+    ├── panel-view.ts   Pure view helpers of the panel page (task grouping, approval target), embedded into the page script and unit-tested
+    ├── resume-mode.ts  Reads the permission mode a resumed agent's CLI shows in its footer (used by reconcile and resume)
+    ├── retention.ts    History retention: prune old `audit_log` rows and acknowledged messages (`orknex retention`)
+    ├── search.ts       Message search behind `orknex search` (redacted snippets)
+    ├── sensitive-paths.ts    Path segments whose content review diffs hide (`.git`, `.ssh`, `.aws`, `.orknex`, …)
+    ├── session-id.ts   Conversation ids of codex (from MCP `_meta`) and agy (from its per-agent log) for resume
+    ├── start-reservation.ts  Start/removal reservations (migrations 019/020): slot, name, idempotency key and cwd held before any worktree or tmux session exists
+    ├── successor.ts    The resume chain (`resumed_from`): which live agent continues an ended one
+    ├── terminal-text.ts      Strips terminal control sequences from peer/agent-controlled text before it is printed or pasted
+    ├── tmux-hint.ts    Names the install command for `tmux` when it is missing (installs nothing itself)
+    ├── worktree-safety.ts    What would be lost if an agent worktree were removed (shared by `worktrees clean` and stop cleanup)
     ├── redact.ts       11-rule regex redactor + sensitive-key object redactor
     ├── logger.ts       Redacted JSONL logger (stderr + logs/orknex.jsonl)
     ├── errors.ts       OrknexError + JSON Envelope error mapper
@@ -230,12 +244,14 @@ scrollback above the prompt box is intentionally ignored so agent output quoting
 `3500ms` SHA-256 `paneActivity` streaming detector on top of `idle` so mid-stream
 output stays `busy` (never overriding `waiting_approval`).
 
-| Order | Condition (evaluated on bottom `chromeLines`) | Resulting State |
+| Order | Condition (row 1 uses `hasSession`; the other rows are evaluated on the bottom `chromeLines`) | Resulting State |
 | --- | --- | --- |
 | 1 | `tmux has-session` fails | `stopped` (if DB `stopped`) else `dead` |
 | 2 | Any `patterns.waitingApproval` regex matches (case-insensitive) | `waiting_approval` |
 | 3 | Any `patterns.busy` regex matches (case-insensitive) | `busy` |
 | 4 | All `patterns.idleAll` regexes match (`─{10,}`, `❯`, footer) | `idle` |
+| 4a | Gemini only: the feedback survey footer ends the screen. What sits above it is classified first (approval prompt → `waiting_approval`, busy spinner → `busy`); otherwise | `idle` |
+| 4b | Claude only: a background-task panel under the composer had focus and replaced the status line, no approval prompt or spinner matched, and the composer box is still there | `idle` |
 | 5 | `ageSec <= startupGraceSec` (`15s`) | `starting` |
 | 6 | Unrecognized screen after startup grace (fail-safe) | `waiting_approval` |
 
@@ -281,10 +297,11 @@ Failure atomicity:
   it marks the agent `dead` (which cancels its still-pending tasks: acked, `cancelled_at`,
   reason `agent dead`; live senders get one system line, the operator a note for its own
   tasks; the same happens with reason `agent stopped` on `stop`) and removes its `.mcp.json`.
-  If still alive, it restores `last_woken_at` and leaves the message as `deferred_busy` so a
+  If still alive, it restores `last_woken_at` to its pre-claim value and leaves the message as `deferred_busy` so a
   subsequent `reconcileAndWake()` retries cleanly.
 - `WAKE_BLOCKED` (an approval prompt appeared before the paste or Enter) is not a tmux error:
-  the rows become `blocked_approval` and `last_woken_at` is kept.
+  the rows become `blocked_approval`; `last_woken_at` is restored to the value it had before the
+  wake claimed it (in `agent_send`; `reconcileAndWake` keeps its value, so the debounce still applies).
 
 ---
 
@@ -341,7 +358,7 @@ and counts. Audit events are `agent_limit` and `agent_limit_cleared`.
 | Prompt explanation is advice only | `explain.ts` output is display text beside the raw redacted prompt; the approval code, the answerable check and the key press never read it. The screen is untrusted, so "high" may come from any suspicious text and "low" only from one short read-only command in a fully visible Claude Bash box. |
 | Roles | Names match `ROLE_NAME_RE` (no path can be formed); role files must be small regular files. Writes are operator-CLI-only and audited; agents pass a name to `agent_start`. The text travels as an inbox message, never argv or keystrokes, and changes no permission. |
 | Reading outside `ORKNEX_HOME` for usage | `usage.ts` opens only `<claude config>/projects/<folder>/<recorded session UUID>.jsonl` (`O_NOFOLLOW`, regular file; symlinked folders skipped), reads appended bytes asynchronously (1 MB chunks, 256 MB per file at most) and keeps only message id, timestamp and token counts. The panel serves a cached result refreshed at most every 30 s, never parsing inside a request. Subagent transcripts and conversations started by `/clear` are not counted. |
-| Operator-only settings | `orknex mode`, `telegram`, `retention`, `resume`, and the lifecycle commands `send`, `start`, `go`, `screen`, `stop`, `reconcile`, `audit`, `setup-agy`, `setup-grok` (like `attach`, `issue`, `review`, `worktrees clean`, `note add/remove`, `task add/done/cancel`, `approve`) are refused with agent identity env, inside the orknex `$TMUX`, in a worker pane (process ancestry) and without a terminal. None is an MCP tool. Limit: an agent with an unrestricted shell on the same account (including a Claude agent in `auto`, where Claude Code's safety check is the only gate) can still edit `config.json`, read `telegram.env` or detach a process to fake a terminal. |
+| Operator-only settings | Two guards, both refuse with agent identity env (`ORKNEX_AGENT_ID`, `ORKNEX_SESSION_TOKEN`, `ORKNEX_MCP_ENV_FILE`) and none is an MCP tool. **`assertHumanTerminal`** covers the operator-only settings and actions `mode`, `telegram`, `retention`, `resume`, `attach`, `issue`, `review`, `worktrees clean`, `note add/remove`, `task add/done/cancel`, `approve`/`approvals`: identity env, the orknex `$TMUX` socket (for most of them), worker-pane ancestry and a terminal are all checked, and without a terminal the command is refused. **`assertNotWorkerShell`** covers `send`, `start`, `go`, `screen`, `stop`, `reconcile`, `audit`, `setup-agy`, `setup-grok`: it refuses inside the orknex `$TMUX` socket but needs no terminal, so the operator's root Claude session and scripts keep working. `stop --reason terminal_closed` (the close-window hook, where tmux exports `$TMUX`) is checked by process ancestry instead. Limit: an agent with an unrestricted shell on the same account (including a Claude agent in `auto`, where Claude Code's safety check is the only gate) can still edit `config.json`, read `telegram.env` or detach a process to fake a terminal. |
 | Telegram outbound only | Only `sendMessage` at runtime (`getUpdates` only during setup). Bodies are fixed words plus agent name, CLI, duration or reset time. After the final failed attempt a job is closed (`sent_at` set, `last_error` `gave up: …`) instead of staying pending; a quiet flush also closes exhausted rows left by a crash, and `status` does not count them as pending. The token is only in `telegram.env`; request URLs are never logged. |
 | Resume | A resume is a new row, id and token launched through `startAgent`, so every launch guard applies again; only the exact recorded session id is reopened; a screen showing a looser permission mode stops the agent; a mode not verified in time is persisted (`agents.resume_pending_mode`): no wake (reconcile, `agent_send`) and no task reaches that agent until reconcile sees the expected mode in the footer (audited `resume_verified`). |
 | Panel diff | `GET /api/diff` runs git with hooks, fsmonitor, external diff, textconv and repository filters disabled, on a copy of the index; contents of sensitive files are never read into the answer; output is redacted and capped. |
@@ -367,7 +384,7 @@ and counts. Audit events are `agent_limit` and `agent_limit_cleared`.
 `openDatabase()` enforces `0700`/`0600` permissions and sets:
 `PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;`
 
-Tables across migrations `001`–`021`:
+Tables across migrations `001`–`022`:
 - `001_initial`:
   - `agents`: identity, `parent_id` tree, `depth`, `cli`, `cwd`, `tmux_session`,
     `token_hash`, `status`, partial unique `idx_agents_active_name` &
@@ -385,16 +402,16 @@ Tables across migrations `001`–`021`:
 - `004_agent_runs`: adds `agent_runs` (`id`, `agent_id`, `agent_name`, `cli`,
   `status`, `prompt_preview`, `started_at`, `ended_at`, `duration_sec`)
   populated by `panel.ts` (`syncAgentRuns`) to power the live
-  `Çalışmalar` timeline without writing passive `audit_log` rows. A run opens
+  `Runs` timeline without writing passive `audit_log` rows. A run opens
   after busy persists (start = first busy observation) and closes only after
   idle persists 5 s with no older unacked task (hard cap 90 s; end = first idle
   observation), so a slow model's idle-looking pause never splits one task.
-  The `Görevler` tab is derived: each two-party conversation is walked once,
+  The `Tasks` tab is derived: each two-party conversation is walked once,
   oldest first. `agent_send replyTo` (migration `006`, `messages.reply_to` /
   `operator_messages.reply_to`) links an answer explicitly; otherwise a message
   from the operator or an ancestor is always a task, and a worker's message
   answers the OLDEST open task it received (not answered, not explicitly
-  answered later, not acked before it); several open tasks mark it `TAHMİNİ`.
+  answered later, not acked before it); several open tasks mark it `ESTIMATED`.
 - `005_scoped_agent_idempotency`: replaces the global active `idempotency_key`
   unique index with one scoped per caller (`COALESCE(parent_id, '')`), so two
   callers reusing the same `agent_start` key never receive each other's agent.
@@ -435,6 +452,7 @@ Tables across migrations `001`–`021`:
   removal and a start/resume into the same tree never interleave.
 - `021_resume_pending_mode`: `agents.resume_pending_mode`, the mode an
   unverified resume must still show before it is woken or given tasks.
+- `022_project_notes`: `project_notes` for `orknex note` and MCP `note_add`.
 
 Upgrading: all migrations only add tables or columns, so processes still running
 the previous build keep working on the migrated database. Restart `orknex ui` and

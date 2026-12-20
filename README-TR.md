@@ -8,7 +8,7 @@
 
 **🇬🇧 English version: [README.md](README.md)** · Web sitesi: [nexfabric.github.io/orknex](https://nexfabric.github.io/orknex/)
 
-Birden fazla yapay zekâ kodlama ajanını (Claude Code, Codex, Gemini, Grok, Muse, Evren) tek bir terminalden yan yana çalıştırın. Her ajan kendi `tmux` oturumunda çalışır, birbirlerine mesaj atabilirler ve kontrol sizde kalır: her onay sorusu sizi bekler.
+Birden fazla yapay zekâ kodlama ajanını (Claude Code, Codex, Gemini, Grok, Muse, Evren) tek bir terminalden yan yana çalıştırın. Her ajan kendi `tmux` oturumunda çalışır, birbirlerine mesaj gönderebilir ve kontrol sizde kalır: her onay sorusu sizi bekler.
 
 <p align="center"><img src="https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png" width="620" alt="Orknex Stage, yerel web paneli: ortadaki orkestratör ajan dört ajana (Gemini, Grok, Claude Sonnet, Claude Haiku) görev dağıtıyor"></p>
 
@@ -85,7 +85,7 @@ Bu belgelerde *operatör* sizsiniz: terminalin başındaki, ajanları başlatan 
 | [docs/security.md](docs/security.md) | Güvenlik garantileri, ajan aracı başına güvenlik modeli, onay soruları (İngilizce) |
 | [docs/development.md](docs/development.md) | Derleme, testler, sorun giderme, sürümler (İngilizce) |
 | [README.md](README.md) | Bu sayfanın İngilizcesi |
-| [docs/rehber.tr.md](docs/rehber.tr.md) | Ayrıntılı Türkçe rehber: adım adım kurulum, ilk 10 dakika, roller, onay modu, Telegram, geçmiş kayıtları |
+| [docs/rehber.tr.md](docs/rehber.tr.md) | Ayrıntılı Türkçe rehber: adım adım kurulum, ilk 10 dakika, roller, onay modu, Telegram, geçmiş kayıtlar |
 | [CHANGELOG.md](CHANGELOG.md) | Her sürümde neyin değiştiği |
 | [RULES.md](RULES.md) | Tek sayfalık kurallar kılavuzu: roller, ajan aracı başına güvenlik, araç izinleri (İngilizce, sonunda Türkçe özet) |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Sistem diyagramları, durum makinesi, güvenlik modeli (İngilizce) |

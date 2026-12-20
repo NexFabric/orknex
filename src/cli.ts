@@ -180,7 +180,7 @@ Pencereyi kapatmak ajanı durdurur; açık kalsın istiyorsan Ctrl+b sonra d, ya
   ork ui                                  Live web panel
   ork claude orchestrator --model opus    Start an orchestrator
   ork claude my-tests --role tester       Start an agent with a role (see: ork roles)
-  ork codex w1 --no-attach                Start a worker (without connecting to its window)
+  ork codex w1 --no-attach                Start a helper agent (without connecting to its window)
   ork status                              Who is doing what
   ork usage                               How much each agent has used
   ork approvals                           What is waiting for approval, with codes
@@ -714,6 +714,12 @@ export function closestCommand(name: string, known: readonly string[]): string |
 
 /** Turkish, actionable first line; the code goes last. Unknown cases keep the original message. */
 function humanErrorText(code: string, message: string): string {
+  const text = humanErrorTextWithCode(code, message);
+  // A validation error is the operator's typo, not a failure worth a code; JSON envelopes keep it.
+  return code === 'VALIDATION_ERROR' && text.endsWith(` [${code}]`) ? text.slice(0, -` [${code}]`.length) : text;
+}
+
+function humanErrorTextWithCode(code: string, message: string): string {
   const unknown = /^Unknown command: (.*)$/.exec(message);
   if (unknown !== null) {
     const name = unknown[1] ?? '';
@@ -726,13 +732,37 @@ function humanErrorText(code: string, message: string): string {
   }
   const missing = /^Missing required flag --(.+)$/.exec(message);
   if (missing?.[1] === 'idempotency-key') {
-    return `${pick('Her mesaja benzersiz bir ad ver', 'Give every message a unique name')}: --idempotency-key gorev-1 [${code}]`;
+    return `${pick('Her mesaja benzersiz bir ad ver: --idempotency-key gorev-1', 'Give every message a unique name: --idempotency-key task-1')} [${code}]`;
   }
   if (missing?.[1] !== undefined) {
     return `${pick(`Eksik seçenek: --${missing[1]} gerekli. Yardım için`, `Missing option: --${missing[1]} is required. For help`)}: ork --help [${code}]`;
   }
-  if (/^Missing required argument/.test(message)) {
-    return `${pick(`Eksik bilgi: ${message}. Yardım için`, `${message}. For help`)}: ork --help [${code}]`;
+  const missingArg = /^Missing required argument <(.+)>$/.exec(message);
+  if (missingArg?.[1] !== undefined) {
+    return `${pick(`Eksik bilgi: ${missingArg[1]} gerekli. Yardım için`, `Missing argument: ${missingArg[1]} is required. For help`)}: ork --help [${code}]`;
+  }
+  const unknownOption = /^Unknown option (.+) for command (.+)$/.exec(message);
+  if (unknownOption !== null) {
+    return pick(
+      `Bu seçeneği tanımıyorum: ${unknownOption[1]} (${unknownOption[2]} komutunda). Yardım için: ork --help`,
+      `Unknown option: ${unknownOption[1]} (for ${unknownOption[2]}). For help: ork --help`,
+    ) + ` [${code}]`;
+  }
+  const noValue = /^Flag --(.+) does not take a value$/.exec(message);
+  if (noValue !== null) {
+    return pick(`--${noValue[1]} bir değer almaz.`, `--${noValue[1]} does not take a value.`) + ` [${code}]`;
+  }
+  const missingValue = /^Missing value for --(.+)$/.exec(message);
+  if (missingValue !== null) {
+    return pick(`--${missingValue[1]} için bir değer gerekli.`, `A value is required for --${missingValue[1]}.`) + ` [${code}]`;
+  }
+  const badInt = /^Invalid integer for --(.+): (.*)$/.exec(message);
+  if (badInt !== null) {
+    return pick(`--${badInt[1]} bir sayı olmalı: ${badInt[2]}`, `--${badInt[1]} must be a whole number: ${badInt[2]}`) + ` [${code}]`;
+  }
+  const badRange = /^Out-of-range integer for --(.+): (.*)$/.exec(message);
+  if (badRange !== null) {
+    return pick(`--${badRange[1]} izin verilen aralığın dışında: ${badRange[2]}`, `--${badRange[1]} is outside the allowed range: ${badRange[2]}`) + ` [${code}]`;
   }
   switch (code) {
     case 'AGENT_NOT_FOUND':
@@ -741,7 +771,7 @@ function humanErrorText(code: string, message: string): string {
     case 'AGENT_LIMIT_REACHED':
       return `${pick('Bu ajanın kotası dolu; kota açılana kadar ona mesaj gönderilmez. Başka bir ajana ver', 'This agent is at its usage limit; messages cannot be sent until it clears. Give it to another agent')} [${code}]`;
     case 'AGENT_NOT_ACTIVE':
-      return `${pick('Bu ajan kapalı. Menüden "Kapanan ajanları geri getir" ile açabilirsin', 'This agent is closed. Bring it back from the menu with the resume entry')} [${code}]`;
+      return `${pick('Bu ajan kapalı. Geri getirmek için: ork resume <isim> (ya da menüden "Kapanan ajanları geri getir")', 'This agent is closed. Bring it back with: ork resume <name>')} [${code}]`;
     case 'TMUX_ERROR':
       return /ENOENT/.test(message)
         ? `${tmuxMissingMessage(pick('tr', 'en') as TmuxHintLang)} [${code}]`
@@ -757,7 +787,7 @@ function humanErrorText(code: string, message: string): string {
 
 const STATUS_TR: Readonly<Record<string, string>> = {
   idle: 'boşta',
-  busy: 'Çalışıyor',
+  busy: 'çalışıyor',
   waiting_approval: 'onay bekliyor',
   starting: 'başlıyor',
   stopped: 'durdu',
@@ -786,7 +816,7 @@ export function formatAgentRow(agent: AgentListItem, all: readonly AgentListItem
     row += ` · ${pick('rol', 'role')}: ${agent.role}`;
   }
   if (parent !== undefined) {
-    row += ` · ${pick(`${parent.name}'in işçisi`, `helper of ${parent.name}`)}`;
+    row += ` · ${pick(`yardımcısı: ${parent.name}`, `helper of ${parent.name}`)}`;
   }
   const notice = limitNoticeOf(agent);
   if (notice !== undefined) {
@@ -1091,7 +1121,7 @@ export function formatStopHuman(res: StopAgentResult): string {
   const suffix = res.alreadyStopped ? pick(' (zaten durmuştu)', ' (it was already stopped)') : '';
   const desc =
     res.stoppedDescendants.length > 0
-      ? ` · ${pick('işçiler', 'helpers')}: ${res.stoppedDescendants.join(', ')}`
+      ? ` · ${pick('yardımcılar', 'helpers')}: ${res.stoppedDescendants.join(', ')}`
       : '';
   return stripTerminalControlsLine(`${res.name} ${pick('durduruldu', 'stopped')} (${res.agentId})${suffix}${desc}`);
 }
@@ -1136,7 +1166,7 @@ function armStopOnTerminalClose(tmuxSocket: string, tmuxSession: string, agentId
     process.stderr.write(
       pick(
         'Uyarı: pencere kapanınca durdurma kurulamadı (yol boşluk/özel karakter içeriyor); ajan açık kalır, `ork stop` ile durdur.\n',
-        'Warning: stop-on-window-close could not be set up (the path has spaces or special characters); the agent stays open, stop it with `ork stop`.\n',
+        'Warning: automatic stop when the window closes could not be set up (the path has spaces or special characters); the agent stays open, stop it with `ork stop`.\n',
       ),
     );
   }
@@ -1156,18 +1186,21 @@ function reconcileAgentAfterAttach(agentId: string, requestId: string): void {
 }
 
 function formatReconcileHuman(res: ReconcileResult): string {
-  return `Reconciled=${res.reconciled} woken=${res.woken.length} markedDead=${res.markedDead.length}`;
+  return pick(
+    `Kontrol edildi: ${res.reconciled}; uyandırılan: ${res.woken.length}; koptu olarak işaretlenen: ${res.markedDead.length}`,
+    `Checked: ${res.reconciled}; woken: ${res.woken.length}; marked disconnected: ${res.markedDead.length}`,
+  );
 }
 
 function formatAuditHuman(entries: readonly AuditLogRow[]): string {
   if (entries.length === 0) {
-    return 'No audit log entries.';
+    return pick('İşlem kaydı boş.', 'The action log is empty.');
   }
   return entries
     .map(
       (entry) =>
         stripTerminalControlsLine(
-          `${entry.timestamp}  ${entry.action}  caller=${entry.caller_id}  target=${entry.target_id ?? '-'}  outcome=${entry.outcome}${entry.error_code ? `  error=${entry.error_code}` : ''}`,
+          `${entry.timestamp}  ${entry.action}  ${pick('kim', 'who')}=${entry.caller_id}  ${pick('hedef', 'target')}=${entry.target_id ?? '-'}  ${pick('sonuç', 'result')}=${entry.outcome}${entry.error_code ? `  ${pick('hata', 'error')}=${entry.error_code}` : ''}`,
         ),
     )
     .join('\n');
@@ -1548,12 +1581,12 @@ async function runIssue(
         'VALIDATION_ERROR',
         setup !== undefined
           ? pick(
-              `${rawCli} henüz orknex gelen kutusuna bağlı değil, issue'yu okuyamaz. Önce bir kez \`${setup}\` çalıştır.`,
-              `${rawCli} is not wired to the orknex inbox yet and could not read the issue. Run \`${setup}\` once first.`,
+              `${rawCli} henüz orknex mesajlarını alamıyor. Önce bir kez \`${setup}\` çalıştır.`,
+              `${rawCli} cannot receive orknex messages yet. Run \`${setup}\` once first.`,
             )
           : pick(
-              `${rawCli} orknex gelen kutusuna bağlı değil (kural dosyası MCP ayarını vermiyor), issue'yu okuyamaz.`,
-              `${rawCli} is not wired to the orknex inbox (its rule passes no MCP config) and could not read the issue.`,
+              `${rawCli} orknex mesajlarını alamıyor (kural dosyası MCP ayarını vermiyor).`,
+              `${rawCli} cannot receive orknex messages (its rule passes no MCP config).`,
             ),
       );
     }
@@ -1903,8 +1936,8 @@ function formatTaskDeliveries(deliveries: readonly TaskDelivery[]): string[] {
     }
     if (d.reason === 'AGENT_NOT_WIRED') {
       return pick(
-        `${d.taskId} hazır ama ${agent} orknex gelen kutusuna bağlı değil (gemini: \`orknex setup-agy\`, grok: \`orknex setup-grok\`); görev bekliyor.`,
-        `${d.taskId} is ready but ${agent} is not wired to the orknex inbox (gemini: \`orknex setup-agy\`, grok: \`orknex setup-grok\`); the task waits.`,
+        `${d.taskId} hazır ama ${agent} henüz orknex mesajlarını alamıyor (bir kez çalıştır: gemini \`ork setup-agy\`, grok \`ork setup-grok\`); görev bekliyor.`,
+        `${d.taskId} is ready but ${agent} cannot receive orknex messages yet (run once: gemini \`ork setup-agy\`, grok \`ork setup-grok\`); the task waits.`,
       );
     }
     return d.reason === 'AGENT_NOT_ACTIVE'
@@ -2599,7 +2632,7 @@ async function run(): Promise<number> {
           jsonMode,
           requestId,
           result,
-          `Initialized Orknex home at ${result.home} (config=${result.configPath}, created=${result.created})${onPath('tmux') ? '' : `\n${tmuxMissingMessage(pick('tr', 'en') as TmuxHintLang)}`}`,
+          `${pick(`Orknex klasörü hazır: ${result.home} (ayar dosyası: ${result.configPath}, ${result.created ? 'yeni oluşturuldu' : 'zaten vardı'})`, `Orknex home is ready: ${result.home} (config: ${result.configPath}, ${result.created ? 'newly created' : 'already existed'})`)}${onPath('tmux') ? '' : `\n${tmuxMissingMessage(pick('tr', 'en') as TmuxHintLang)}`}`,
         );
         return 0;
       }
@@ -2845,7 +2878,7 @@ async function run(): Promise<number> {
             jsonMode,
             requestId,
             sent,
-            `${sent.comments} ${pick('not', 'note(s)')} → ${sent.send.toName}. ${formatSendHuman(sent.send)}`,
+            `${sent.comments} ${pick('yorum', 'comment(s)')} → ${sent.send.toName}. ${formatSendHuman(sent.send)}`,
           );
           return 0;
         }
@@ -2873,7 +2906,7 @@ async function run(): Promise<number> {
             if (ref.trim().length === 0) {
               return items;
             }
-            process.stdout.write(pick('Notun: ', 'Your note: '));
+            process.stdout.write(pick('Yorumun: ', 'Your comment: '));
             const text = await nextLine();
             if (text === null) {
               return null;
@@ -2887,11 +2920,11 @@ async function run(): Promise<number> {
           }
         });
         if (picked === null || picked.length === 0) {
-          process.stdout.write(`${pick('Gönderilecek not yok, hiçbir şey gönderilmedi.', 'No notes; nothing was sent.')}\n`);
+          process.stdout.write(`${pick('Gönderilecek yorum yok, hiçbir şey gönderilmedi.', 'No comments; nothing was sent.')}\n`);
           return 0;
         }
         const yes = await withPrompt(async (nextLine) => {
-          process.stdout.write(`${pick(`${picked.length} not ${agent} ajanına gönderilsin mi? (e/h): `, `Send ${picked.length} note(s) to ${agent}? (y/n): `)}`);
+          process.stdout.write(`${pick(`${picked.length} yorum ${agent} ajanına gönderilsin mi? (e/h): `, `Send ${picked.length} comment(s) to ${agent}? (y/n): `)}`);
           const answer = (await nextLine())?.trim().toLowerCase();
           return answer === 'e' || answer === 'evet' || answer === 'y' || answer === 'yes';
         });
@@ -2900,7 +2933,7 @@ async function run(): Promise<number> {
           return 0;
         }
         const sent = await withContextAsync((ctx) => sendReviewFeedback(ctx, agent, picked, requestId, view));
-        process.stdout.write(`${sent.comments} ${pick('not', 'note(s)')} → ${sent.send.toName}. ${formatSendHuman(sent.send)}\n`);
+        process.stdout.write(`${sent.comments} ${pick('yorum', 'comment(s)')} → ${sent.send.toName}. ${formatSendHuman(sent.send)}\n`);
         return 0;
       }
 
@@ -3222,7 +3255,7 @@ async function run(): Promise<number> {
           throw new OrknexError(
             'VALIDATION_ERROR',
             pick(
-              'Kullanım: ork mode <ana|yardimci> <sor|otomatik>',
+              'Kullanım: ork mode <ana|yardimci> <sor|otomatik> (ana = senin açtığın ajan, yardımcı = bir ajanın açtığı; sor = her komutta sorar, otomatik = Claude Code otomatik modu)',
               'Usage: ork mode <root|child> <manual|auto> (root = started by you, child = started by an agent; manual = ask, auto = Claude Code auto mode)',
             ),
           );
@@ -3300,7 +3333,7 @@ async function run(): Promise<number> {
             ? ''
             : `\n${pick(
                 `Şimdi silinen: ${result.pruned.auditRows} işlem kaydı, ${result.pruned.messages + result.pruned.operatorMessages} okunmuş mesaj.`,
-                `Deleted now: ${result.pruned.auditRows} audit rows, ${result.pruned.messages + result.pruned.operatorMessages} answered messages.`,
+                `Deleted now: ${result.pruned.auditRows} action-log entries, ${result.pruned.messages + result.pruned.operatorMessages} read messages.`,
               )}`;
         writeSuccess(jsonMode, requestId, result, `${describe(days)}${removed}`);
         return 0;
@@ -3324,7 +3357,7 @@ async function run(): Promise<number> {
         rejectExtraPositionals(positionals, 0);
         const port = parseOptionalIntFlag(flags, 'port') ?? panelPort();
         if (port < 0 || port > 65535) {
-          throw new OrknexError('VALIDATION_ERROR', 'ui --port must be between 0 and 65535');
+          throw new OrknexError('VALIDATION_ERROR', pick('--port 0 ile 65535 arasında olmalı', '--port must be between 0 and 65535'));
         }
         const noOpen = getBooleanFlag(flags, 'no-open');
         const sends = isOperatorShell(loadConfig().tmuxSocket);

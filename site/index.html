@@ -33,7 +33,8 @@
   .hero { padding:64px 0 40px; }
   h1 { font-size:clamp(34px,6vw,56px); line-height:1.1; margin:0 0 20px; }
   .lead { font-size:20px; color:var(--mute); max-width:680px; margin:0 0 28px; }
-  .btns a { display:inline-block; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600; margin:0 10px 10px 0; }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; }
+  .btns a { display:inline-block; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600; }
   .primary { background:var(--accent); color:#06281a; }
   .ghost { border:1px solid var(--line); color:var(--text); }
   pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; overflow-x:auto; font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
@@ -45,12 +46,16 @@
   .flow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:15px; }
   .flow span { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px; }
   .flow i { color:var(--mute); font-style:normal; }
+  @media (max-width:640px) {
+    .flow { flex-direction:column; align-items:stretch; }
+    .flow i { align-self:center; transform:rotate(90deg); }
+  }
   .clis span { display:inline-block; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 14px; margin:0 8px 8px 0; font-size:15px; }
   footer { border-top:1px solid var(--line); margin-top:64px; padding:28px 0 48px; color:var(--mute); font-size:15px; }
   .shot { width:100%; max-width:620px; margin:28px auto 0; height:auto; border:1px solid var(--line); border-radius:12px; display:block; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  code { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.9em; }
+  code { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.9em; white-space:nowrap; }
   [data-l] { display:none; }
   html[data-lang="en"] [data-l="en"], html[data-lang="tr"] [data-l="tr"] { display:revert; }
 </style>
@@ -69,7 +74,7 @@
   <section class="hero">
     <h1 data-l="en">Just orchestration.<br>No office politics.</h1><h1 data-l="tr">Sadece orkestrasyon.<br>Ofis politikası yok.</h1>
     <p class="lead" data-l="en">Run several coding agents side by side, each in its own isolated terminal. They message each other, you watch everything in one place, and every approval stays yours.</p>
-    <p class="lead" data-l="tr">Birden fazla kodlama ajanını yan yana, her biri kendi ayrı terminalinde çalıştırın. Ajanlar birbirine mesaj atar, her şeyi tek yerden izlersiniz, her onay sizde kalır.</p>
+    <p class="lead" data-l="tr">Birden fazla kodlama ajanını yan yana, her birini ayrı bir terminalde çalıştırın. Ajanlar birbirine mesaj atar, her şeyi tek yerden izlersiniz, her onay sizde kalır.</p>
     <div class="btns">
       <a class="primary" href="#start"><span data-l="en">Get started</span><span data-l="tr">Başlayın</span></a>
       <a class="ghost" href="https://github.com/NexFabric/orknex">GitHub</a>
@@ -83,7 +88,7 @@
       <div class="card">
         <h3 data-l="en">Many agents, one view</h3><h3 data-l="tr">Çok ajan, tek ekran</h3>
         <p data-l="en">Claude Code, Codex, Gemini, Grok, Muse and Evren each run in their own tmux session. A local web panel shows who is working, waiting or done.</p>
-        <p data-l="tr">Claude Code, Codex, Gemini, Grok, Muse ve Evren kendi tmux oturumunda çalışır. Yerel web paneli kimin çalıştığını, beklediğini ya da bitirdiğini gösterir.</p>
+        <p data-l="tr">Claude Code, Codex, Gemini, Grok, Muse ve Evren'in her biri kendi tmux oturumunda çalışır. Yerel web paneli kimin çalıştığını, beklediğini ya da bitirdiğini gösterir.</p>
       </div>
       <div class="card">
         <h3 data-l="en">They talk to each other</h3><h3 data-l="tr">Birbirleriyle konuşurlar</h3>
@@ -104,7 +109,7 @@
       <span data-l="en">You</span><span data-l="tr">Siz</span><i aria-hidden="true">→</i><span>ork</span><i aria-hidden="true">→</i><span data-l="en">agents in tmux</span><span data-l="tr">tmux içinde ajanlar</span><i aria-hidden="true">⇄</i><span data-l="en">SQLite inbox + MCP</span><span data-l="tr">SQLite gelen kutusu + MCP</span><i aria-hidden="true">→</i><span data-l="en">local web panel (127.0.0.1)</span><span data-l="tr">yerel web paneli (127.0.0.1)</span>
     </div>
     <p style="color:var(--mute)" data-l="en">Orknex itself runs on your machine and adds no cloud service, account or telemetry. The only thing it sends out on its own is optional Telegram notifications, which you turn on yourself.</p>
-    <p style="color:var(--mute)" data-l="tr">Orknex kendi makinenizde çalışır; bulut servisi, hesap ya da veri toplama (telemetri) eklemez. Kendiliğinden dışarı gönderdiği tek şey, sizin açtığınız isteğe bağlı Telegram bildirimleridir.</p>
+    <p style="color:var(--mute)" data-l="tr">Orknex'in kendisi makinenizde çalışır; bulut servisi, hesap ya da veri toplama (telemetri) eklemez. Dışarıya kendi başına gönderdiği tek şey, sizin açtığınız isteğe bağlı Telegram bildirimleridir.</p>
     <img class="shot" src="panel-stage.png" width="1100" height="1404" loading="lazy" alt="Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents">
   </section>
 
@@ -114,12 +119,12 @@
     <p style="color:var(--mute)" data-l="tr">macOS veya Linux (Windows'ta WSL), Node.js 20.15+, tmux 3.3+, git ve giriş yapmış olduğunuz en az bir ajan aracı gerekir.</p>
 <pre data-l="en">npm i -g @nexfabric/orknex
 cd your-project
-ork                # opens the menu: start an agent, answer approvals, open the panel</pre>
+ork</pre>
 <pre data-l="tr">npm i -g @nexfabric/orknex
 cd projeniz
-ork                # menüyü açar: ajan başlatın, onayları yanıtlayın, paneli açın</pre>
-    <p style="color:var(--mute)" data-l="en">Prefer commands? <code>ork claude w1</code> starts an agent, <code>ork ui</code> opens the local panel, <code>ork approvals</code> lists pending approvals.</p>
-    <p style="color:var(--mute)" data-l="tr">Komut mu istersiniz? <code>ork claude w1</code> ajan başlatır, <code>ork ui</code> yerel paneli açar, <code>ork approvals</code> bekleyen onayları listeler.</p>
+ork</pre>
+    <p style="color:var(--mute)" data-l="en"><code>ork</code> opens the menu (start an agent, answer approvals, open the panel). Prefer commands? <code>ork claude w1</code> starts an agent, <code>ork ui</code> opens the local panel, <code>ork approvals</code> lists pending approvals.</p>
+    <p style="color:var(--mute)" data-l="tr"><code>ork</code> menüyü açar (ajan başlatın, onayları yanıtlayın, paneli açın). Komut mu istersiniz? <code>ork claude w1</code> ajan başlatır, <code>ork ui</code> yerel paneli açar, <code>ork approvals</code> bekleyen onayları listeler.</p>
     <div class="clis">
       <span>Claude Code</span><span>Codex</span><span>Gemini</span><span>Grok</span><span>Muse</span><span>Evren</span>
     </div>
@@ -127,7 +132,7 @@ ork                # menüyü açar: ajan başlatın, onayları yanıtlayın, pa
   </main>
 
   <footer>
-    <span>MIT · NexFabric</span> · <span data-l="en">Independent project, not affiliated with or endorsed by the tool vendors named here.</span><span data-l="tr">Bağımsız bir projedir; adı geçen araçların üreticileriyle bir bağı yoktur ve onlar tarafından onaylanmamıştır.</span> ·
+    <span>MIT · NexFabric</span> · <span data-l="en">Independent project, not affiliated with or endorsed by the tool vendors named here</span><span data-l="tr">Bağımsız bir projedir; adı geçen araçların üreticileriyle bir bağı yoktur ve onlar tarafından onaylanmamıştır</span> ·
     <a href="https://github.com/NexFabric/orknex">GitHub</a> ·
     <a href="https://github.com/NexFabric/orknex/blob/main/SECURITY.md"><span data-l="en">Security</span><span data-l="tr">Güvenlik</span></a> ·
     <a href="https://github.com/NexFabric/orknex/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="tr">Değişiklik günlüğü</span></a>
@@ -140,6 +145,7 @@ ork                # menüyü açar: ajan başlatın, onayları yanıtlayın, pa
     var shotAlts = { en: 'Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents', tr: 'Orknex Stage, yerel web paneli: ortadaki orkestratör ajan dört ajana görev dağıtıyor' };
     function set(l) {
       root.setAttribute('data-lang', l); root.lang = l; document.title = titles[l];
+      document.getElementById('lang-switch').setAttribute('aria-label', l === 'tr' ? 'Dil' : 'Language');
       document.querySelector('.shot').alt = shotAlts[l];
       try { localStorage.setItem('orknex-lang', l); } catch (e) {}
       document.getElementById('b-en').setAttribute('aria-pressed', String(l === 'en'));

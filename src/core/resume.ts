@@ -140,7 +140,7 @@ function resumeBlocker(ctx: OrknexContext, row: AgentRow, planned: ReadonlySet<s
     return pick(`"${row.name}" adında açık bir ajan zaten var.`, `An agent named "${row.name}" is already open.`);
   }
   if (getActiveDescendantsBottomUp(db, row.id).length > 0) {
-    return pick(`"${row.name}" geri getirilemez: alt ajanları hâlâ açık. Önce durdur: ork stop <isim>`, `"${row.name}" cannot be brought back: its helpers are still open. Stop them first: ork stop <name>`);
+    return pick(`"${row.name}" geri getirilemez: yardımcı ajanları hâlâ açık. Önce durdur: ork stop <isim>`, `"${row.name}" cannot be brought back: its helpers are still open. Stop them first: ork stop <name>`);
   }
   if (row.parent_id !== null && !planned.has(row.parent_id) && !activeSuccessor(db, row.parent_id)) {
     const parent = rowById(db, row.parent_id);

@@ -206,8 +206,8 @@ export function loadConfig(home?: string): OrknexConfig {
       throw new OrknexError(
         'VALIDATION_ERROR',
         pick(
-          'Orknex henüz kurulmadı. Proje klasörünüzde bir kez `ork` yazın; ayarları o oluşturur.',
-          'Orknex is not set up yet. Run `ork` once in your project folder; it creates the settings.',
+          'Orknex henüz kurulmadı. Proje klasöründe `ork init` yaz (ya da `ork` menüsünden ilk ajanını başlat).',
+          'Orknex is not set up yet. Run `ork init` in your project folder (or start your first agent from the `ork` menu).',
         ),
       );
     }
