@@ -18,7 +18,7 @@ Safety guarantees, the per-CLI safety model and how approval prompts are handled
   mode) and `muse` with `--approval-mode untrusted` (rejecting `--yolo`,
   `--disable-approval`, `--disable-sandbox`, `--trust-workspace`, `never`).
   `evren` runs the same `codex` binary under the same codex guard plus a
-  provider pin (see "Evren agents" below).
+  provider pin (see [Evren agents](configuration.md)).
   See "Safety model per CLI" below: grok and muse do not ask before every
   action the way claude's manual mode does.
 - **Zero raw terminal injection:** Message bodies are stored in SQLite, never
@@ -71,7 +71,7 @@ cli, how long, the first prompt line from the redacted screen, labelled untruste
 the parent when it is idle. It is sent again only after the child left `waiting_approval` and re-entered it. An
 operator parent keeps today's behaviour (panel + notification). The alert never answers the prompt.
 
-**Read-only analysis profile (operator decision, 2026-11-26).** `orknex start --read-only [--web-domains a.com,b.com]`
+**Read-only analysis profile .** `orknex start --read-only [--web-domains a.com,b.com]`
 (MCP `agent_start` `readOnly` / `webDomains`), `claude`, `gemini` and `codex` only (`grok` is refused, see below).
 The approval mode stays (`manual` / `request-review`); Orknex only pre-allows a generated, validated list:
 
@@ -79,7 +79,6 @@ The approval mode stays (`manual` / `request-review`); Orknex only pre-allows a 
 |---|---|---|
 | `claude` | `Read(//<cwd>/**)` (also Grep/Glob), `Read`/`Edit(//<outDir>/**)`, `WebSearch`, `WebFetch(domain:<d>)` | `Bash`, `NotebookEdit`, `Edit(//<cwd>/**)` (covers Write) |
 | `gemini` | `read(<cwd>)`, `read(<outDir>)`, `write_file(<outDir>)`, `read_url(<d>)` (agy matches a directory only in this bare form) | `command(*)`, `write_file(<cwd>)`, `mcp(<server>/*)` for every other agy MCP server (agy deny beats allow) |
-
 | `codex` | Launches `-a never -s workspace-write -C <outDir>` with `sandbox_workspace_write.{network_access=false, writable_roots=[], exclude_slash_tmp=true, exclude_tmpdir_env_var=true}`: nothing prompts, escalations fail inside the sandbox, only `outDir` is writable, no network (`webDomains` refused); the repo stays readable, name its path in the task | repo writes, network, anything outside the sandbox |
 
 `outDir` is `~/.orknex/out/<agentId>` (outside the repo, `0700`, returned by `start`); domains are plain hostnames
@@ -107,16 +106,7 @@ environment to MCP children, so only `ORKNEX_HOME` is forwarded, as a
 `-c mcp_servers.orknex.tools.<tool>.approval_mode="approve"`; every other tool
 still asks the operator.
 
-| Tool | Inputs | Behavior |
-| --- | --- | --- |
-| `agent_start` | `{ cwd, cli?, name?, idempotencyKey?, worktree?, model?, role?, readOnly?, webDomains? }` | Spawn a child agent (`depth = caller.depth + 1`, `cli`: `claude\|gemini\|codex\|grok\|muse\|evren`; `model` only for `evren`) inside `allowedDirs` and, for an agent caller, inside its own project (`OUTSIDE_PROJECT` otherwise, also when a planted `.git` gitdir file would resolve the child to another project; read-only-profile agents are refused). `webDomains` is operator-only (an agent passing it gets `POLICY_DENIED`). |
-| `agent_list` | `{ includeStopped?, limit? }` | Reconcile live states and list managed agents + unread counts. An agent sees only itself, its parent, its descendants and agents of its own project (other projects' agents are not listed). |
-| `agent_send` | `{ to, body, idempotencyKey, replyTo? }` | Send a redacted message to an active agent inbox (safe-waking if `idle`) or to `to: "operator"` (`operator_messages`). Reaches only the operator, itself, its parent, its descendants and agents of its own project; any other target answers `AGENT_NOT_FOUND`, the same as an unknown name. Reusing an `idempotencyKey` with a different body is refused (`VALIDATION_ERROR`). `replyTo` = the `messageId` you are answering (must be a message that recipient sent you); it links the answer to its task in the panel's `Görevler` tab. Reusing an `idempotencyKey` with a different `replyTo` is refused. |
-| `inbox_read` | `{ limit? }` | Read pending messages addressed to **this agent only** (`untrusted: true`). |
-| `inbox_ack` | `{ messageId }` | Acknowledge a message belonging to **this agent only**. |
-| `note_add` | `{ body }` | Add a project note that every later agent of the project sees (untrusted data). Claude agents launched in `manual` mode only; never auto-allowed. |
-| `agent_screen` | `{ agent, lines? }` | Read redacted terminal tail lines and classified status of an active agent: the caller itself, its parent or a descendant (`POLICY_DENIED` otherwise). |
-| `agent_stop` | `{ agent }` | Bottom-up cascade-stop a **strict descendant** of this agent (`POLICY_DENIED` otherwise). |
+The MCP tools an agent can call are listed in [docs/commands.md](commands.md#mcp-tools).
 
 ---
 

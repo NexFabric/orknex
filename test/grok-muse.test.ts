@@ -688,7 +688,7 @@ describe('orknex setup-grok (fake grok on PATH)', () => {
   });
 
   it('prints a Turkish summary without --json', () => {
-    const res = runCli([], {}, false);
+    const res = runCli([], { LC_ALL: 'tr_TR.UTF-8' }, false);
     expect(res.status).toBe(0);
     expect(res.stdout).toContain('grok için orknex MCP sunucusu eklendi');
     expect(res.stdout).toContain('context7');

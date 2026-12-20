@@ -4,6 +4,7 @@ import path from 'node:path';
 import { assertAllowedDir } from './config.js';
 import { OrknexError } from './errors.js';
 import { GIT_HARDENING_ARGS, safeGitEnv } from './git-safe.js';
+import { pick } from './i18n.js';
 import type { OrknexConfig } from './types.js';
 
 export interface WorktreeResult {
@@ -270,7 +271,7 @@ export class RealWorktreeManager implements WorktreeManager {
     try {
       runGit(['-C', repoRoot, 'show-ref', '--verify', '--quiet', `refs/heads/${opts.branchName}`]);
     } catch {
-      throw new OrknexError('VALIDATION_ERROR', `Dal artık yok: "${opts.branchName}"`);
+      throw new OrknexError('VALIDATION_ERROR', pick(`Dal artık yok: "${opts.branchName}"`, `The branch no longer exists: "${opts.branchName}"`));
     }
     try {
       // No `-b`: check out the existing branch, never create or reset one.

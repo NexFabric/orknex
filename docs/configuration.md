@@ -142,6 +142,11 @@ Set `ORKNEX_HOME` to override `~/.orknex`.
 ```
 
 Notes:
+- **Ranges (validated on load):** `tmuxSocket` only letters, digits, `.`, `_`, `-`; `limits.maxAgents` ≥ 1; `limits.maxDepth` ≥ 0;
+  `limits.maxMessagesPerMinute` 1–10000; `worktreeSetupTimeoutSec` 1–7200; `worktreeSetupPortRange` two ports from 1024 to 65535
+  with `from` ≤ `to`; `worktreeSetup` per repo: at most 100 `copy` entries and 50 `run` steps of at most 200 arguments, each up
+  to 8192 characters. `defaultCli` is currently informational (the CLI is always chosen at start). `notifications.telegram.enabled`
+  is written by `ork telegram`, not edited by hand.
 - **`allowedDirs`:** Add every project directory agents are permitted to run in.
   Symlinks escaping these directories and `..` traversals are rejected.
 - **`permissions.autoAllowMcpTools`:** An allowlist. Only the exact names
@@ -158,7 +163,7 @@ Notes:
   gemini agents are never nudged.
 - **`integrations.grokMcpRegistered`:** Set only by `orknex setup-grok`
   (default `false`). While false, grok agents are never nudged.
-- **`notifications.onDone` / `doneMinBusySec`:** "İş bitti" notification (macOS and Telegram) when an agent
+- **`notifications.onDone` / `doneMinBusySec`:** "Done" notification (macOS and Telegram) when an agent
   goes straight from busy to idle after at least `doneMinBusySec` (default 60). Not after an approval prompt, a
   usage-limit stop, or for stopped/dead agents. It never uses up the approval alert's debounce slot. The body
   holds only name, CLI, event and duration.
@@ -167,6 +172,7 @@ Notes:
   `LANG`): `tr*` gives Turkish, anything else English.
 - **`claude.settingSources`:** which Claude Code settings files a Claude agent reads: `"user"` (default: a repository's own
   `.claude/settings*.json` is ignored), `"user,project"` or `"user,project,local"`. Applies to agents started afterwards.
+- **`permissions.claudeMode`:** `{ "root": "manual|auto", "child": "manual|auto" }`, set with `ork mode` (default: agents you start `manual`, agents they start `auto`). Applies to agents started afterwards; changing it is refused inside any agent shell and audited as `mode_change`.
 - **`agentEnv.passthrough`:** exact environment variable names an agent may inherit. Secret-looking variables (names with
   `TOKEN`, `SECRET`, `PASSWORD`, `API_KEY`, `AUTH`, `COOKIE` and similar, or starting with `AWS_`, `GH_`, `GITHUB_`,
   `GITLAB_`) are stripped before the orknex tmux server starts; the CLI sign-in

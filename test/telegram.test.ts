@@ -320,7 +320,7 @@ describe('telegram notifications', () => {
         ? ['script', ['-q', '/dev/null', ...argv]]
         : ['script', ['-qec', quoted, '/dev/null']];
     return spawnSync(cmd, cmdArgs as string[], {
-      env: { PATH: minimalPathWithTmux(), HOME: root, ORKNEX_HOME: home, ...extraEnv },
+      env: { PATH: minimalPathWithTmux(), HOME: root, ORKNEX_HOME: home, LC_ALL: 'tr_TR.UTF-8', ...extraEnv },
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });

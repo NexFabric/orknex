@@ -1,4 +1,5 @@
 import { loadConfig } from './config.js';
+import { pick } from './i18n.js';
 import { redactSecrets } from './redact.js';
 import type { OrknexContext } from './service.js';
 
@@ -49,29 +50,33 @@ function dedupeKey(event: NotificationEvent): string {
 
 /** Whole minutes from one minute up; below that whole seconds (only when the threshold is set under 60). */
 export function formatBusyDuration(busySec: number): string {
-  return busySec < 60 ? `${Math.max(0, Math.round(busySec))} sn` : `${Math.floor(busySec / 60)} dk`;
+  return busySec < 60
+    ? `${Math.max(0, Math.round(busySec))} ${pick('sn', 's')}`
+    : `${Math.floor(busySec / 60)} ${pick('dk', 'min')}`;
 }
 
 function describe(event: NotificationEvent): string {
   switch (event.kind) {
     case 'approval':
       return event.waitedSec < 60
-        ? `${Math.round(event.waitedSec)} sn'dir onay bekliyor.`
-        : `${Math.floor(event.waitedSec / 60)} dk'dır onay bekliyor.`;
+        ? pick(`${Math.round(event.waitedSec)} sn'dir onay bekliyor.`, `has been waiting for approval for ${Math.round(event.waitedSec)} s.`)
+        : pick(`${Math.floor(event.waitedSec / 60)} dk'dır onay bekliyor.`, `has been waiting for approval for ${Math.floor(event.waitedSec / 60)} min.`);
     case 'limit_reached': {
       const duration = RESET_DURATION_RE.exec(event.notice)?.[1];
-      if (duration) return `kota doldu. Kalan süre: ${duration}.`;
+      if (duration) return pick(`kota doldu. Kalan süre: ${duration}.`, `hit its usage limit. Time left: ${duration}.`);
       const reset = RESET_TIME_RE.exec(event.notice)?.[1];
-      return reset === undefined ? 'kota doldu.' : `kota doldu. Sıfırlanma: ${reset.replace(/\.$/, '')}.`;
+      return reset === undefined
+        ? pick('kota doldu.', 'hit its usage limit.')
+        : pick(`kota doldu. Sıfırlanma: ${reset.replace(/\.$/, '')}.`, `hit its usage limit. Resets: ${reset.replace(/\.$/, '')}.`);
     }
     case 'limit_cleared':
-      return 'kota açıldı.';
+      return pick('kota açıldı.', 'usage limit cleared.');
     case 'operator_message':
-      return 'sana mesaj yazdı.';
+      return pick('sana mesaj yazdı.', 'sent you a message.');
     case 'agent_dead':
-      return 'koptu.';
+      return pick('koptu.', 'died.');
     case 'agent_done':
-      return `${formatBusyDuration(event.busySec)} çalıştı, işi bitti.`;
+      return pick(`${formatBusyDuration(event.busySec)} çalıştı, işi bitti.`, `worked for ${formatBusyDuration(event.busySec)} and is done.`);
   }
 }
 

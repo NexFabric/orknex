@@ -305,8 +305,11 @@ function maybeNotifyApproval(
 
   if (ctx.config.notifications.macos) {
     ctx.notifier.notify(
-      'Orknex: onay gerekiyor',
-      `${agent.name} onay bekliyor — bağlan: orknex attach ${agent.name}`,
+      pick('Orknex: onay gerekiyor', 'Orknex: approval needed'),
+      pick(
+        `${agent.name} onay bekliyor — bağlan: orknex attach ${agent.name}`,
+        `${agent.name} is waiting for approval — connect: orknex attach ${agent.name}`,
+      ),
     );
   }
   return true;
@@ -413,8 +416,13 @@ export function notifyDoneClaimed(
     return;
   }
   ctx.notifier.notify(
-    'Orknex: iş bitti',
-    redactSecrets(`${agent.name} (${agent.cli}) ${formatBusyDuration(claim.busySec)} çalıştı, işi bitti.`).text,
+    pick('Orknex: iş bitti', 'Orknex: work finished'),
+    redactSecrets(
+      pick(
+        `${agent.name} (${agent.cli}) ${formatBusyDuration(claim.busySec)} çalıştı, işi bitti.`,
+        `${agent.name} (${agent.cli}) worked for ${formatBusyDuration(claim.busySec)} and finished.`,
+      ),
+    ).text,
   );
 }
 
@@ -1483,7 +1491,7 @@ export function startAgent(
             .prepare("SELECT 1 FROM agents WHERE resumed_from = ? AND status NOT IN ('stopped', 'dead')")
             .get(resume.from.id)
         ) {
-          throw new OrknexError('NAME_CONFLICT', `"${resume.from.name}" zaten geri getirildi`);
+          throw new OrknexError('NAME_CONFLICT', pick(`"${resume.from.name}" zaten geri getirildi`, `"${resume.from.name}" has already been resumed`));
         }
 
         const txCountRow = ctx.db
@@ -1726,15 +1734,19 @@ export function startAgent(
       deduplicated: false,
       ...(roleName !== undefined ? { role: roleName } : {}),
       ...(readOnlyLaunch !== undefined ? { outDir: readOnlyLaunch.outDir } : {}),
-      ...(claudeMode === 'auto' ? { notice: CLAUDE_AUTO_MODE_NOTICE } : {}),
+      ...(claudeMode === 'auto' ? { notice: claudeAutoModeNotice() } : {}),
       ...(notesMessageId !== undefined ? { notesMessageId } : {}),
     };
   }
 }
 
 /** Told to the operator once per start of a Claude agent in auto mode. */
-export const CLAUDE_AUTO_MODE_NOTICE =
-  'Bu Claude ajanı otomatik onay modunda çalışır: komutlar sana sorulmadan çalışır, riskli işlemleri Claude Code güvenlik denetimi durdurur.';
+export function claudeAutoModeNotice(): string {
+  return pick(
+    'Bu Claude ajanı otomatik onay modunda çalışır: komutlar sana sorulmadan çalışır, riskli işlemleri Claude Code güvenlik denetimi durdurur.',
+    'This Claude agent runs in auto-approval mode: commands run without asking you; Claude Code\'s safety check stops risky actions.',
+  );
+}
 
 // Quota is an account signal, not a reason to broaden the worker's access.
 // Probe before taking SQLite's write lock. The insert rechecks eligibility under it.
@@ -1920,8 +1932,11 @@ export function reconcileAndWake(ctx: OrknexContext, requestId: string): Reconci
 
       if (shouldNotifyRuntime && ctx.config.notifications.macos) {
         ctx.notifier.notify(
-          'Orknex: süre aşıldı',
-          `${agent.name} en fazla çalışma süresini aştı (${agent.max_runtime_sec} sn)`,
+          pick('Orknex: süre aşıldı', 'Orknex: time limit exceeded'),
+          pick(
+            `${agent.name} en fazla çalışma süresini aştı (${agent.max_runtime_sec} sn)`,
+            `${agent.name} exceeded its maximum run time (${agent.max_runtime_sec} s)`,
+          ),
         );
       }
     }

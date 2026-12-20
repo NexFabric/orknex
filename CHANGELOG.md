@@ -6,10 +6,19 @@ All notable changes to Orknex are recorded here. The format follows
 behaviour or configuration; a patch bump (0.x.y) only fixes things.
 
 How a release is cut (see docs/development.md → "Releases and versions"): add the changes under `## [Unreleased]` as you merge them, then
-move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `npm version x.y.z`, which writes
-`package.json` and creates the `vx.y.z` git tag. A test refuses a `package.json` version that has no heading here.
+move them under a new `## [x.y.z] - YYYY-MM-DD` heading in the same commit as `npm version x.y.z --no-git-tag-version`,
+which writes `package.json`; the `vx.y.z` tag is created by hand after the merge. A test refuses a `package.json` version that has no heading here.
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-20
+
+### Changed
+
+- Documentation: config ranges, install-from-source label, one-time panel link, more topics in the Turkish guide; the site gets a favicon and share tags.
+- Every remaining Turkish-only message now follows the chosen language: desktop and Telegram notifications, the output of `start`, `send`, `inbox`, `search`, `approvals`, `telegram`, `setup-agy` / `setup-grok`, `mode`, and the quota texts. A test keeps English output free of Turkish.
+- `ork --help` headings, the title and the `evren-key` note now follow the chosen language; the help lists `list --no-reconcile` and `screen --passive`.
+- The command reference documents `orknex note` and now holds the MCP tool table (it was inside the security page).
 
 ## [0.1.5] - 2026-12-20
 

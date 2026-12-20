@@ -1,7 +1,7 @@
 # Orknex — Phase 1 Technical Specification
 
 Created: 2026-11-24.
-Verified against local environment: macOS, `tmux 3.7b`, `claude 2.1.331`, Node `v20.15.0` (and nvm `v22.4.0`), `npm`.
+Written against tmux 3.x, Claude Code 2.x and Node 20.
 
 > **Historical (2026-11-24).** This is the Phase 1 design, not the current behaviour. Later changes, for example that a
 > managed agent's `agent_send`/`agent_list` reach only the operator, itself, its parent, its descendants and agents of its own

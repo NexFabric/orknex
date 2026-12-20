@@ -149,7 +149,7 @@ describe('CLI and stdio MCP integration', () => {
   it('prints help and exits 0 on --help', () => {
     const res = runCli(['--help']);
     expect(res.status).toBe(0);
-    expect(res.stdout).toContain('Usage:');
+    expect(res.stdout).toMatch(/Usage:|Kullanım:/);
     expect(res.stdout).toContain('orknex <command>');
   });
 
