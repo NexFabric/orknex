@@ -11,6 +11,12 @@ which writes `package.json`; the `vx.y.z` tag is created by hand after the merge
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-21
+
+### Changed
+
+- The front page now says plainly that Claude agents in auto mode act without asking on what Claude Code judges safe, and that some other agent CLIs do not ask before every action.
+
 ## [0.2.4] - 2026-12-21
 
 ### Fixed
