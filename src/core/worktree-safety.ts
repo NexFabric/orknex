@@ -55,13 +55,13 @@ function isUnchangedSetupCopy(rel: string, copyList: ReadonlySet<string>, repoRo
  * Throws on any git failure.
  */
 export function checkWorktreeSafety(ctx: OrknexContext, canonical: string, branch: string | null): SafetyCheck {
-  const clean = runGit(['-C', canonical, 'status', '--porcelain']).trim().length === 0;
+  const clean = runGit(['-C', canonical, 'status', '--porcelain', '--ignore-submodules=all']).trim().length === 0;
 
   // `<repo>/.orknex-worktrees/<id>`: the main checkout is the copy source.
   const repoRoot = path.dirname(path.dirname(canonical));
   const copyList = new Set(findWorktreeSetup(ctx.config, repoRoot)?.copy ?? []);
   let ignoredKept = 0;
-  for (const entry of runGit(['-C', canonical, 'status', '--porcelain', '--ignored=matching', '-z']).split('\0')) {
+  for (const entry of runGit(['-C', canonical, 'status', '--porcelain', '--ignore-submodules=all', '--ignored=matching', '-z']).split('\0')) {
     if (!entry.startsWith('!! ')) {
       continue;
     }

@@ -166,7 +166,27 @@ export function unanswerableReason(viewLines: readonly string[], explicitPrompt:
   return null;
 }
 
+// Box tops no command text can draw: the command is always indented inside its box. Claude draws only
+// the rule; other CLIs may draw a rounded box starting in the first column.
+const RULE_TOP_RE = /^─{20,}/;
+const ROUND_TOP_RE = /^╭─/;
+
+/**
+ * Why the view cannot stand for the whole prompt, or null. The operator may only answer what they were
+ * shown in full: the top of the box must be in the view, and redaction must not have replaced anything.
+ * A prompt without such a top (Codex) cannot be proven complete and is answered in the window.
+ */
+function incompleteViewReason(cli: string, view: readonly string[], idView: readonly string[]): string | null {
+  if (view.join('\n') !== idView.join('\n')) {
+    return 'redacted_prompt';
+  }
+  const hasTop = view.some((line) => RULE_TOP_RE.test(line) || (cli !== 'claude' && ROUND_TOP_RE.test(line)));
+  return hasTop ? null : 'prompt_too_long';
+}
+
 interface Inspection {
+  /** Why the view is not the whole prompt (no code is issued then). */
+  incomplete: string | null;
   agent: AgentRow;
   view: string[];
   /** Unredacted lines: identity of the prompt only (hashed, never shown), so a changed secret changes the code. */
@@ -190,10 +210,13 @@ function inspect(ctx: OrknexContext, agent: AgentRow): Inspection | null {
   const rule = loadCliRule(agent.cli, ctx.home);
   const ageSec = Math.max(0, (ctx.now().getTime() - Date.parse(agent.created_at)) / 1000);
   const status = classifyScreen({ paneText: text, hasSession: true, dbStatus: agent.status, rule, ageSec });
+  const view = promptView(text);
+  const idView = promptView(raw);
   return {
     agent,
-    view: promptView(text),
-    idView: promptView(raw),
+    view,
+    idView,
+    incomplete: incompleteViewReason(agent.cli, view, idView),
     waiting: status === 'waiting_approval',
     explicit: showsApprovalPrompt(text, rule),
   };
@@ -209,7 +232,7 @@ export function listPendingApprovals(ctx: OrknexContext, language?: MenuLanguage
     if (seen === null || !seen.waiting) {
       continue;
     }
-    const reason = unanswerableReason(seen.view, seen.explicit);
+    const reason = unanswerableReason(seen.view, seen.explicit) ?? seen.incomplete;
     pending.push({
       agentId: row.id,
       name: row.name,
@@ -269,7 +292,7 @@ export function operatorAnswerPrompt(
     endApprovalEpisodes(ctx.db, agent.id);
     refuse('POLICY_DENIED', 'not_waiting_approval', `${agent.name} is not waiting for an approval any more`);
   }
-  const reason = unanswerableReason(firstSeen.view, firstSeen.explicit);
+  const reason = unanswerableReason(firstSeen.view, firstSeen.explicit) ?? firstSeen.incomplete;
   if (reason !== null) {
     refuse('POLICY_DENIED', reason, `This prompt cannot be answered from here; use: orknex attach ${agent.name}`);
   }

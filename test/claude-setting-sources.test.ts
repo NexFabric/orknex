@@ -30,7 +30,10 @@ describe('claude --setting-sources', () => {
     expect(sources(buildLaunchCommand(claude, { ...PARAMS, sessionId: UUID }, ALLOW).args)).toEqual(['user']);
     expect(sources(buildLaunchCommand(claude, { ...PARAMS, resumeSessionId: UUID }, ALLOW).args)).toEqual(['user']);
     const ro = { cwd: '/work/repo', outDir: '/h/out/ag_abc', webDomains: [] as string[] };
-    expect(sources(buildLaunchCommand(claude, { ...PARAMS, readOnly: ro }, ALLOW).args)).toEqual(['user']);
+    // Read-only loads no settings file and no other MCP server, whatever the operator chose.
+    const args = buildLaunchCommand(claude, { ...PARAMS, readOnly: ro, claudeSettingSources: 'user,project' }, ALLOW).args;
+    expect(sources(args)).toEqual(['']);
+    expect(args).toContain('--strict-mcp-config');
   });
 
   it('takes the operator choice from the allowlist only', () => {

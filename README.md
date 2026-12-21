@@ -69,7 +69,7 @@ Prefer commands? The menu runs the same ones:
 ```bash
 ork claude w1                   # starts a Claude Code agent named w1 and attaches to it
 ork status                      # lists running agents
-ork ui                          # starts the web panel and prints its one-time access link
+ork ui                          # starts the web panel and prints its private access link
 ork approvals                   # shows pending approval prompts and their codes
 ork approve w1 --code <code>    # answers one from your own terminal (add --deny to reject)
 ork --version                   # prints the installed version
@@ -98,7 +98,7 @@ In this documentation, the *operator* is you: the person at the terminal who sta
 Orknex never launches an agent CLI with a flag that skips its own approval system. Claude agents you start ask about
 everything; Claude agents started by an agent run in Claude Code's `auto` mode unless you change it with `ork mode`.
 Message text is never typed into a terminal, every agent gets the least access it needs, and secrets are masked in
-logs and screen captures. The web panel is read-only and opens only through a one-time local link. Details: [docs/security.md](https://github.com/NexFabric/orknex/blob/main/docs/security.md).
+logs and screen captures. The web panel is read-only and opens only through a private local link. Details: [docs/security.md](https://github.com/NexFabric/orknex/blob/main/docs/security.md).
 To report a vulnerability, see [SECURITY.md](https://github.com/NexFabric/orknex/blob/main/SECURITY.md).
 
 ## Contributing

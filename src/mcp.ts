@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { getUiLanguage } from './core/i18n.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -206,7 +207,7 @@ export function createOrknexMcpServer(): McpServer {
         readOnly: z
           .boolean()
           .optional()
-          .describe('Read-only analysis profile (claude, gemini, codex): file reads in cwd, web reads on webDomains (claude/gemini) and writes only into the returned outDir run without approval prompts; repo writes are denied. For codex the agent runs in a sandbox rooted at outDir with no network and is never asked for approval: commands that need more fail instead of prompting; tell it the repo path in the task. Not supported for grok (it cannot refuse writes without prompting; give grok read/grep-only tasks instead).'),
+          .describe('Read-only analysis profile (claude, gemini): file reads in cwd, web reads on webDomains (claude/gemini) and writes only into the returned outDir run without approval prompts; repo writes are denied. Not supported for codex or grok (writes cannot be refused reliably); give them read/grep-only tasks instead.'),
         webDomains: z
           .array(z.string().min(1).max(253))
           .max(10)
@@ -262,7 +263,7 @@ export function createOrknexMcpServer(): McpServer {
     async (args, extra) =>
       runAuthenticatedTool('agent_list', extra._meta, (ctx, caller, requestId) => {
         // Names only: agents pick a role, its text goes to the agent that gets it.
-        const availableRoles = listRoles(ctx.home, ctx.config.language ?? 'tr').map((r) => r.name);
+        const availableRoles = listRoles(ctx.home, ctx.config.language ?? getUiLanguage()).map((r) => r.name);
         return { ...listAgents(ctx, caller, args, requestId), availableRoles };
       }),
   );

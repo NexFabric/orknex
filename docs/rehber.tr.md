@@ -33,7 +33,7 @@ Komut ezberlemeniz gerekmez. Terminalde proje klasörünüze geçin ve sadece `o
 - Menüden: yeni ajan başlatma (rol seçerek), ajana bağlanma (**Bir ajana bağlan**), onay verme / reddetme, kapananları geri getirme (**Kapanan ajanları geri getir**),
   **Bitmiş kopyalara bak ve temizle** (yalnızca silinebilecek kopya varsa görünür),
   **Diğer** (altında **Rollerim**, **Görevler** (GitHub hazırsa "GitHub issue'sunu bir ajana görev olarak ver" de burada), **Proje notları** ve **Değişikliklere yorum yaz** (yalnızca açık ajan varsa görünür)),
-  **Kullanım**, web panelini açıp kapatma (menü panelin tek seferlik bağlantısını sizin için açar), ajan durdurma, ayarlar (Telegram kurulumu adım adım yazılıdır; geçmiş kayıtların ne kadar saklanacağı da burada) ve yardım.
+  **Kullanım**, web panelini açıp kapatma (menü panelin özel bağlantısını sizin için açar), ajan durdurma, ayarlar (Telegram kurulumu adım adım yazılıdır; geçmiş kayıtların ne kadar saklanacağı da burada) ve yardım.
 - Onay bekleyen varsa en üstte çıkar. Sorunun sade açıklaması ve risk seviyesi düğmelerin hemen üstünde yazar.
   Hazır seçili olan **Geri**'dir; yanlışlıkla onaylamazsınız. Bu ekranda numara tuşları da kapalı.
 - Ajanın ekranındayken menüye dönmek için `Ctrl+b`, sonra `d`. Pencereyi kapatmak ajanı durdurur; yalnızca `Ctrl+b`, sonra `d` ajanı açık tutar.
@@ -59,7 +59,7 @@ Hedef: bir ana ajan işleri yürütür, siz onayları tek yerden verirsiniz.
    `TAHMİNİ` yazıyorsa yardımcı ajan yanıtı göreve bağlamamıştır; sizin bir şey yapmanız gerekmez.
    **Değişiklikler** sekmesi, seçili ajanın dosyaları nasıl değiştirdiğini gösterir. Gizli ve hassas dosyaların
    (`.env`, anahtarlar, `package.json`, `auth/` gibi) ve git'e eklenmemiş yeni dosyaların içeriği gösterilmez.
-   Panel yalnızca gösterir. Her açılışta yeni, tek seferlik bir erişim bağlantısı (`http://127.0.0.1:4321/?k=…`) üretilir; menü bunu sizin için açar, `ork ui` yazdırır. Düz `http://127.0.0.1:4321` adresi 401 sayfası gösterir; bağlantıyı kimseyle paylaşmayın.
+   Panel yalnızca gösterir. Her açılışta yeni, özel bir erişim bağlantısı (`http://127.0.0.1:4321/?k=…`) üretilir; menü bunu sizin için açar, `ork ui` yazdırır. Düz `http://127.0.0.1:4321` adresi 401 sayfası gösterir; bağlantıyı kimseyle paylaşmayın.
 7. **İşiniz bitince:** **Bir ajanı durdur** (birden fazla ajan açıksa **Hepsini durdur** da vardır).
 
 Sonra bakabilecekleriniz: **Kullanım** (kim ne kadar harcadı), **Diğer → Rollerim**, **Ayarlar** (Claude onay modu, Telegram bildirimi, dil, **Geçmiş kayıtlar**: varsayılan hep saklanır, isterseniz eski kayıtlar silinir). Bilgisayar yeniden başlarsa menüde **Kapanan ajanları geri getir** çıkar
@@ -238,7 +238,7 @@ Bugün: toplam 1,1 milyon
 
 Ayrıntılı başlatma seçeneği listesi için [docs/commands.md](commands.md) (İngilizce).
 
-- **Salt okunur inceleme:** `ork start --cwd <klasör> --read-only [--web-domains a.com,b.com]` — ajan dosyaları okur, siteleri okur, kod değiştiremez; raporunu kendi çıktı klasörüne yazar (Claude, Gemini, Codex).
+- **Salt okunur inceleme:** `ork start --cwd <klasör> --read-only [--web-domains a.com,b.com]` — ajan dosyaları okur, siteleri okur, kod değiştiremez; raporunu kendi çıktı klasörüne yazar (Claude, Gemini).
 - **GitHub sorunundan ajan:** `ork issue <numara|bağlantı>` — sorunu salt okunur okur, ajanı onunla başlatır.
 - **Kod incelemesi:** `ork review <ajan>` — ajanın değişikliklerini satır numaralarıyla gösterir; `--comment dosya:satır "yorum"` ile satır yorumları tek mesaj olarak ajana gider, `--interactive` ile yorumları terminalde tek tek yazarsınız (yalnızca operatör; menüde **Diğer → Değişikliklere yorum yaz**). Ajan `--wt` ile kendi kopyasında açılmış olmalıdır.
 - **Bağımlı görevler:** `ork task add "<başlık>" --to <ajan> [--after <görev>]`, `ork task list`, `ork task done <id>`, `ork task cancel <id>` — görev, bağlı olduğu görevler bitince ajana gelen kutusundan iletilir.

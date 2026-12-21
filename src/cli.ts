@@ -16,6 +16,7 @@ import {
   fetchGithubIssue,
   parseIssueRef,
   redactSecrets,
+  isCommandAvailable,
   stripTerminalControls,
   stripTerminalControlsLine,
   repoUrlOf,
@@ -686,15 +687,20 @@ function writeError(jsonMode: boolean, requestId: string, err: unknown): void {
 /** Edit distance (Levenshtein) between two short strings. */
 export function editDistance(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let before: number[] = [];
   for (let i = 1; i <= a.length; i += 1) {
     const row = [i];
     for (let j = 1; j <= b.length; j += 1) {
+      // Two swapped neighbours ("stauts") count as one slip, not two.
+      const swapped = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
       row[j] = Math.min(
+        swapped ? (before[j - 2] ?? 0) + 1 : Number.MAX_SAFE_INTEGER,
         (prev[j] ?? 0) + 1,
         (row[j - 1] ?? 0) + 1,
         (prev[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
       );
     }
+    before = prev;
     prev = row;
   }
   return prev[b.length] ?? 0;
@@ -842,7 +848,7 @@ export function formatStartHuman(res: StartAgentResult): string {
   const lines = [
     `${pick('Ajan başladı', 'Agent started')}: ${res.name} (${res.agentId})${dedup}`,
     `  ${pick('durum', 'state')}: ${status}`,
-    `  ${pick('klasör', 'folder')}: ${res.cwd}`,
+    `  ${pick('klasör', 'folder')}: ${stripTerminalControlsLine(res.cwd)}`,
   ];
   if (res.worktreeBranch) {
     lines.push(`  ${pick('dal', 'branch')}: ${res.worktreeBranch}`);
@@ -1308,9 +1314,9 @@ function assertNotWorkerShell(command: string, opts: { viaProcessAncestry?: bool
   const { tmuxSocket } = loadConfig();
   if (opts.viaProcessAncestry !== true) {
     assertNotInsideOrknexTmux(command, tmuxSocket);
-    return;
   }
-  if (ancestorPaneSession(listOrknexPanes(command, tmuxSocket).sessionByPid) !== undefined) {
+  // The process tree also catches a shell that dropped $TMUX (`env -u TMUX`). Without tmux there are no panes.
+  if (findTmux() !== null && ancestorPaneSession(listOrknexPanes(command, tmuxSocket).sessionByPid) !== undefined) {
     throw new OrknexError('POLICY_DENIED', operatorOnlyText(command));
   }
 }
@@ -1355,19 +1361,37 @@ interface OrknexPaneInventory {
  * Pane pid and pane tty of every orknex session. No server means no panes; any other failure leaves
  * the inventory unknown, and an unknown inventory must not read as "not inside a worker" (fail closed).
  */
+/** tmux from PATH, else from its usual places: a trimmed PATH must not switch the pane checks off. */
+function findTmux(): string | null {
+  if (isCommandAvailable('tmux', process.env.PATH)) {
+    return 'tmux';
+  }
+  const usual = ['/opt/homebrew/bin/tmux', '/usr/local/bin/tmux', '/usr/bin/tmux', '/bin/tmux'];
+  return usual.find((file) => fs.existsSync(file)) ?? null;
+}
+
 function listOrknexPanes(command: string, tmuxSocket: string): OrknexPaneInventory {
-  let paneList: string;
-  try {
-    paneList = execFileSync('tmux', ['-L', tmuxSocket, 'list-panes', '-a', '-F', '#{pane_pid} #{pane_tty} #{session_name}'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-  } catch (err) {
-    const stderr = (err as { stderr?: unknown }).stderr;
-    if (!isNoTmuxServerError(typeof stderr === 'string' ? stderr : '')) {
-      throw new OrknexError('POLICY_DENIED', `${command} could not list the orknex panes to verify where it runs; try again`);
+  const tmux = findTmux();
+  if (tmux === null) {
+    throw new OrknexError('POLICY_DENIED', `${command} needs tmux to verify where it runs, and tmux was not found. Install tmux, then try again`);
+  }
+  // Also ask where the server is without TMUX_TMPDIR, so changing that variable cannot hide the panes.
+  const { TMUX_TMPDIR: tmpdir, ...plainEnv } = process.env;
+  const envs: NodeJS.ProcessEnv[] = tmpdir === undefined ? [process.env] : [process.env, plainEnv];
+  let paneList = '';
+  for (const env of envs) {
+    try {
+      paneList += execFileSync(tmux, ['-L', tmuxSocket, 'list-panes', '-a', '-F', '#{pane_pid} #{pane_tty} #{session_name}'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env,
+      });
+    } catch (err) {
+      const stderr = (err as { stderr?: unknown }).stderr;
+      if (!isNoTmuxServerError(typeof stderr === 'string' ? stderr : '')) {
+        throw new OrknexError('POLICY_DENIED', `${command} could not list the orknex panes to verify where it runs; try again`);
+      }
     }
-    paneList = '';
   }
   const sessionByPid = new Map<number, string>();
   const sessionByTty = new Map<string, string>();
@@ -1535,7 +1559,7 @@ function attachToStarted(outcome: OperatorStartOutcome<unknown>, requestId: stri
     ? ` · ${pick('klasör eklendi', 'folder added')} (${outcome.started.cwd})`
     : '';
   process.stdout.write(
-    `▶ ${outcome.started.name} (${outcome.started.cli}${outcome.started.role ? `, ${pick('rol', 'role')}: ${outcome.started.role}` : ''}) ${pick('başlatıldı', 'started')}${note} · Panel: http://127.0.0.1:${panelPort()} · ${pick('Çıkış', 'Leave')}: Ctrl+b d\n`,
+    `▶ ${outcome.started.name} (${outcome.started.cli}${outcome.started.role ? `, ${pick('rol', 'role')}: ${outcome.started.role}` : ''}) ${pick('başlatıldı', 'started')}${note} · Panel: ork ui · ${pick('Çıkış', 'Leave')}: Ctrl+b d\n`,
   );
   armStopOnTerminalClose(outcome.tmuxSocket, outcome.tmuxSession, outcome.started.agentId);
   let exitCode = 1;
@@ -3368,6 +3392,7 @@ async function run(): Promise<number> {
       }
 
       case 'ui': {
+        assertNotWorkerShell('ui');
         rejectExtraPositionals(positionals, 0);
         const port = parseOptionalIntFlag(flags, 'port') ?? panelPort();
         if (port < 0 || port > 65535) {

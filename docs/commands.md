@@ -19,7 +19,7 @@ without a saved choice, your system locale decides). `--json` keys and values ne
 | --- | --- | --- |
 | `ork <cli>` / `orknex go` | `<claude\|codex\|gemini\|grok\|muse\|evren> [name] [--model <id>] [--cwd <dir>] [--wt\|--worktree] [--worktree-branch <branch>] [--role <role>] [--no-attach] [--json]` | Quick launcher: auto-inits `~/.orknex`, auto-prunes dead tmux sessions, safely auto-allows safe project folders, auto-names (`orkagent<N>`, reusing stopped/dead names), starts, and attaches. **Closing the terminal window stops the agent**: closing the last terminal attached to the agent stops it, however it was attached (`ork attach` included); only `Ctrl+b` then `d` keeps it running. `--no-attach` never ties a terminal to the agent. |
 | `orknex init` | `[--cwd <dir>] [--json]` | Create `~/.orknex/` (`0700`), `config.json` (`0600`), and SQLite DB. Defaults `--cwd` to current directory. |
-| `orknex start` | `--cwd <dir> [--cli claude\|gemini\|codex\|grok\|muse\|evren] [--model <id>] [--name <name>] [--role <role>] [--worktree] [--worktree-branch <branch>] [--read-only [--web-domains <a,b>]] [--idempotency-key <key>] [--json]` | Validate allowlist/limits and start an agent (optionally in an isolated git worktree). |
+| `orknex start` | `--cwd <dir> [--cli claude\|gemini\|codex\|grok\|muse\|evren] [--model <id>] [--name <name>] [--role <role>] [--worktree] [--worktree-branch <branch>] [--read-only [--web-domains <a,b>]] (read-only: claude and gemini only) [--idempotency-key <key>] [--json]` | Validate allowlist/limits and start an agent (optionally in an isolated git worktree). |
 | `orknex list` | `[--include-stopped\|--all] [--limit <n>] [--no-reconcile] [--json]` | Reconcile live tmux states, trigger deferred wakes, and list agents with `unreadCount`, grouped under their project (the main repo of a worktree agent; `--json` adds `project` and `projectRoot`). `--no-reconcile` is a read-only listing (no reconcile, wake or stop). |
 | `orknex status` | `[--watch] [--interval <sec>] [--include-stopped\|--all] [--json]` | Show live status view (with `--watch` auto-refresh and `waiting_approval` highlight; an approval row points to `ork approvals`). |
 | `orknex roles` | `[list \| show <role> \| add [name] \| edit <role> \| remove <role>] [--json]` | List and manage agent roles; start with one via `--role <role>` on `ork <cli>`. See [Agent roles (Turkish guide)](rehber.tr.md#ajan-rolleri-ork-roles). |
@@ -46,11 +46,11 @@ without a saved choice, your system locale decides). `--json` keys and values ne
 | `orknex audit` | `[--limit <n>] [--json]` | Print recent entries from `audit_log` (`1..1000`, default `50`). |
 | `orknex setup-agy` | `[--remove] [--json]` | One-time, operator-only: register (add-or-update) the static `orknex` MCP server in agy's global list (`agy mcp add orknex -- <node> <dist/mcp.js>`), verify it with `agy mcp list`, and set `integrations.agyMcpRegistered`. `--remove` runs `agy mcp remove orknex` and clears the flag. Other agy servers are never touched; refused inside a managed agent shell. |
 | `orknex setup-grok` | `[--remove] [--json]` | Same for grok: `grok mcp add orknex --scope user --transport stdio -e 'ORKNEX_MCP_ENV_FILE=${ORKNEX_MCP_ENV_FILE}' -e 'ORKNEX_HOME=${ORKNEX_HOME}' -- <node> <dist/mcp.js>` (user scope `~/.grok/config.toml`, never `--scope project`), verified with `grok mcp list`, sets `integrations.grokMcpRegistered`. `--remove` runs `grok mcp remove orknex --scope user`. Other grok servers are never touched; refused inside a managed agent shell. |
-| `orknex ui` | `[--port <n>] [--no-open]` | Starts the read-only 127.0.0.1 Orknex Stage panel (default port 4321); prints and opens a one-time link; the plain URL answers 401; a new token at every start. See [Orknex Stage](#orknex-stage) below. |
+| `orknex ui` | `[--port <n>] [--no-open]` | Starts the read-only 127.0.0.1 Orknex Stage panel (default port 4321); prints and opens a private link; the plain URL answers 401; a new token at every start. See [Orknex Stage](#orknex-stage) below. |
 
 ### Orknex Stage
 
-`orknex ui` prints and opens a one-time access link `http://127.0.0.1:<port>/?k=<token>`. The token is new at every start
+`orknex ui` prints and opens a private access link `http://127.0.0.1:<port>/?k=<token>`. The token is new at every start
 and kept only in memory; the link sets a `SameSite=Strict` cookie, and without it the page answers 401 and `/api/*` is
 refused. Cross-site requests to `/api/*` are refused too (opening the page from a link is allowed).
 

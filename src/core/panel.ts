@@ -142,7 +142,7 @@ export interface PanelServerOptions {
 
 export interface PanelServerHandle {
   url: string;
-  /** `url` plus the one-time access token (`/?k=`): the only address that opens the panel. Never log it. */
+  /** `url` plus the per-start access token (`/?k=`): the only address that opens the panel. Never log it. */
   accessUrl: string;
   /** Ready-made `Cookie` header value of an authorised client (tests). */
   cookie: string;
@@ -1085,7 +1085,7 @@ function isTopLevelPageNavigation(req: IncomingMessage): boolean {
   const pathname = (req.url ?? '').split('?')[0];
   const mode = req.headers['sec-fetch-mode'];
   const dest = req.headers['sec-fetch-dest'];
-  return pathname === '/' && mode === 'navigate' && dest === 'document';
+  return /^\/(?:p\/[0-9a-f]{32}\/)?$/.test(pathname ?? '') && mode === 'navigate' && dest === 'document';
 }
 
 function isCrossSiteRequest(req: IncomingMessage, boundPort: number): boolean {
@@ -1121,6 +1121,14 @@ function applyCommonSecurityHeaders(res: ServerResponse): void {
 }
 
 const PANEL_COOKIE = 'orknex_panel';
+
+/**
+ * Secret folder the panel is served from. Cookies ignore ports, so with `Path=/` any other server on
+ * 127.0.0.1 would be sent the token; it cannot guess this path.
+ */
+function panelBasePath(accessToken: string): string {
+  return `/p/${crypto.createHash('sha256').update(`path:${accessToken}`).digest('hex').slice(0, 32)}/`;
+}
 /** Browser-only language choice, set by the page's TR | EN switch; never stored by the server. */
 const LANGUAGE_COOKIE = 'orknex_lang';
 /** Longest `Cookie` header looked at, so a hostile header costs nothing. */
@@ -1357,7 +1365,10 @@ export async function startPanelServer(
     }
 
     const parsedUrl = new URL(req.url ?? '/', `http://127.0.0.1:${boundPort}`);
-    const pathname = parsedUrl.pathname;
+    const basePath = panelBasePath(accessToken);
+    const pathname = parsedUrl.pathname.startsWith(basePath)
+      ? `/${parsedUrl.pathname.slice(basePath.length)}`
+      : parsedUrl.pathname;
 
     const authorised = tokenMatches(cookieValue(req.headers.cookie, PANEL_COOKIE), accessToken);
 
@@ -1366,14 +1377,14 @@ export async function startPanelServer(
       if (tokenMatches(parsedUrl.searchParams.get('k'), accessToken)) {
         // The token leaves the address bar and history; the cookie is not readable by page scripts.
         res.writeHead(303, {
-          'Set-Cookie': `${PANEL_COOKIE}=${accessToken}; HttpOnly; SameSite=Strict; Path=/`,
-          Location: '/',
+          'Set-Cookie': `${PANEL_COOKIE}=${accessToken}; HttpOnly; SameSite=Strict; Path=${basePath}`,
+          Location: basePath,
         });
         res.end();
         return;
       }
       if (authorised) {
-        res.writeHead(303, { Location: '/' });
+        res.writeHead(303, { Location: basePath });
         res.end();
         return;
       }

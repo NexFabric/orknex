@@ -12,7 +12,7 @@ named below. A Turkish cheat sheet for the operator is at the end.
 | **Operator** | You, in your own terminal (`orknex …`, `ork …`) | Everything, incl. `setup-agy` |
 | **Orchestrator** | The root agent you start (`ork claude orch --model opus`, depth 0) | Starts/messages/stops its own descendants |
 | **Managed agent** | Any agent started through Orknex (`claude`, `codex`, `gemini`/agy, `grok`, `muse`, `evren`) | Reads only its own inbox, messages others, may start children within limits |
-| **Panel** | `orknex ui` on `http://127.0.0.1:4321`, opened through its one-time access link | Read-only (GET/HEAD), never types into a terminal, a page request never writes agent state |
+| **Panel** | `orknex ui` on `http://127.0.0.1:4321`, opened through its private access link | Read-only (GET/HEAD), never types into a terminal, a page request never writes agent state |
 
 ## 2. Always true (cannot be switched off by a rule file or an agent)
 
@@ -30,7 +30,7 @@ named below. A Turkish cheat sheet for the operator is at the end.
 4. **Least privilege identity.** Agent tokens live only in `0600` files under `~/.orknex/run/`; `inbox_*`
    are caller-only; `agent_stop` is descendant-only.
 5. **Redaction.** Secrets are masked in messages, screens, audit rows, logs and panel text.
-6. **Read-only panel**, bound to `127.0.0.1`, cross-site requests refused. It needs the one-time access link
+6. **Read-only panel**, bound to `127.0.0.1`, cross-site requests refused. It needs the private access link
    `/?k=<token>` that `ork ui` prints (new at every start); plain `http://127.0.0.1:4321` answers 401.
 7. **Closing the terminal window stops an `ork <cli>` agent** (`Ctrl+b d` detaches and keeps it).
    Detaching from one agent never stops another.
@@ -40,7 +40,7 @@ named below. A Turkish cheat sheet for the operator is at the end.
 | CLI | Launch mode enforced | What it still asks you | MCP tools pre-approved |
 |---|---|---|---|
 | `claude` | `--permission-mode manual` or `auto`, per role via `orknex mode` (operator only) | `manual`: edits, shell, MCP tools not on the list; `auto`: what Claude Code's safety check stops | `autoAllowMcpTools` only |
-| `codex` | `-a on-request -s workspace-write` (read-only profile: `-a never -s workspace-write -C <outDir>`, no network) | anything outside the sandbox (read-only profile: nothing, escalations fail) | `autoAllowMcpTools` only |
+| `codex` | `-a on-request -s workspace-write` | anything outside the sandbox | `autoAllowMcpTools` only |
 | `gemini` (agy) | optional `--model <gemini-* id>` (one Orknex-built flag; ids from `agy models`, e.g. `gemini-4-hydrogen-high`); session `--settings` `toolPermission: strict`, `agentMode ""`, `allowNonWorkspaceAccess false` | every tool call **and** each tool-schema file read (~4 prompts per wake) | none (strict ignores allow lists) |
 | `grok` | `--permission-mode default` (vendor auto-review) + hard `--deny` for `agent_start`/`agent_stop`; no read-only profile (§12) | what the vendor review flags | `autoAllowMcpTools` only |
 | `muse` | `--approval-mode untrusted` (sandbox-bounded; no per-tool approval exists) | sandbox escapes | tools it can reach; server refuses `agent_start/stop` for it |
@@ -130,17 +130,10 @@ unattended). Code: `src/core/rules.ts`.
   (`~/.orknex/out/<agentId>`), and start reviewers in a checkout inside an allowlisted directory. Prompts that still
   appear go through the operator channel in §5; the orchestrator never answers them with raw tmux keys (§2).
 
-## 11. Codex read-only profile
+## 11. No codex read-only profile
 
-`agent_start readOnly` also covers `codex` (never `evren`). Orknex builds `-a never -s workspace-write -C <outDir>`
-plus `sandbox_workspace_write.network_access=false`, `writable_roots=[]`, `exclude_slash_tmp=true`,
-`exclude_tmpdir_env_var=true`. Why this is SAFER than `on-request`: `never` cannot escalate, so a command that needs
-more than the sandbox (e.g. a test opening a local HTTP listener) fails inside it instead of stopping on a prompt only
-the operator can answer, and the only writable root is `~/.orknex/out/<agentId>` (returned as `outDir`), so no repo
-writes are possible. Codex can still READ the repo (the sandbox limits writes); the task message must name the repo
-path. `never` is accepted ONLY with this Orknex-built sandbox (`assertSafeCodexArgs`, `readOnlyOutDir`): rule
-overrides and user args still cannot pass `never`, `-C`, or any `sandbox_workspace_write` override; the bypass and
-`danger-full-access` flags stay forbidden. `webDomains` is refused for codex (no network). `--add-dir` is refused too (it would add a writable root beside `-C`).
+`readOnly` is refused for `codex` (and `evren`): codex still runs the commands the operator's own `~/.codex` rules allow
+outside its sandbox, even with `-a never`, so "read-only" could not be promised. Use `claude` or `gemini`.
 
 ## 12. Stuck-approval alert and grok
 
@@ -217,7 +210,7 @@ boundary. These guards stop ordinary use from an agent's shell, not a determined
 ## Türkçe operatör özeti
 
 **Günlük kullanım** (adım adım: docs/rehber.tr.md → "İlk 10 dakika")
-- Panel: `ork ui` her açılışta tek seferlik bir bağlantı (`http://127.0.0.1:4321/?k=…`) yazdırır ve açar (menü de senin için açar); düz `http://127.0.0.1:4321` 401 gösterir. İlk sekme **Görevler** (kim kime ne verdi, durum, cevap; satıra
+- Panel: `ork ui` her açılışta özel bir bağlantı (`http://127.0.0.1:4321/?k=…`) yazdırır ve açar (menü de senin için açar); düz `http://127.0.0.1:4321` 401 gösterir. İlk sekme **Görevler** (kim kime ne verdi, durum, cevap; satıra
   tıklayınca açılır). **Değişiklikler**: seçili ajanın kodda ne değiştirdiği. Terminal ve **Ayrıntılar** kapalı
   gelir; diğer düğmeler üstteki **Menü**'de.
 - Ajan penceresinde fare tekerleği konuşmayı kaydırır; metin seçmek için **Option** basılı sürükle.

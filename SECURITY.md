@@ -46,9 +46,9 @@ These are documented, and they are not yet fixed:
 
 - Control-file deny rules (for example the Orknex config, `rules/` and `run/` folders) are enforced for Claude
   agents only. Other CLIs rely on their own approval modes.
-- The Codex read-only profile confines writes, not reads: an agent in that profile can still read files on disk.
+- There is no read-only profile for Codex or Grok: writes could not be refused reliably.
 - Agent CLI sign-in keys (for example `ANTHROPIC_API_KEY`) that are present in your environment are shared by
   every agent that inherits them.
 
-The local web panel (`ork ui`) listens only on `127.0.0.1`, is read-only, and needs the one-time access link that
+The local web panel (`ork ui`) listens only on `127.0.0.1`, is read-only, and needs the private access link that
 `ork ui` prints and opens for that run.

@@ -1272,7 +1272,7 @@ export function buildLaunchCommand(
   const readOnly = params.readOnly;
   if (readOnly !== undefined) {
     if (rule.cli !== 'claude' && rule.cli !== 'gemini' && rule.cli !== 'codex') {
-      denyPolicy(`Read-only profile is only supported for claude, gemini and codex, not ${rule.cli}`);
+      denyPolicy(`Read-only profile is only supported for claude and gemini, not ${rule.cli}`);
     }
     assertReadOnlyParams(readOnly);
   }
@@ -1414,7 +1414,12 @@ export function buildLaunchCommand(
     if (!(CLAUDE_SETTING_SOURCES as readonly string[]).includes(sources)) {
       denyPolicy(`Invalid Claude setting sources "${sources}"`);
     }
-    args.push('--setting-sources', sources);
+    if (readOnly !== undefined) {
+      // Read-only must not inherit allow rules or MCP servers from the operator's own settings either.
+      args.push('--setting-sources', '', '--strict-mcp-config');
+    } else {
+      args.push('--setting-sources', sources);
+    }
   }
 
   if (rule.cli === 'claude' && params.claudeModel !== undefined) {

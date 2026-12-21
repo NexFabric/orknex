@@ -1,4 +1,5 @@
 /** Pure logic of the interactive menu: texts, items, keys and drawing. No I/O (see menu.ts). */
+import { stripTerminalControls, stripTerminalControlsLine } from './core/terminal-text.js';
 import type { MenuLanguage } from './core/types.js';
 
 const TR = {
@@ -133,10 +134,10 @@ const TR = {
   worktreesConfirm: 'Bunlar silinsin mi? Yalnızca işi tamamen kaydedilmiş kopyalar silinir; işi başka dala alınmış dal da silinir.',
   worktreesGo: 'Evet, sil',
 
-  panelOpened: 'Web paneli tarayıcıda açıldı: {url}',
+  panelOpened: 'Web paneli tarayıcıda açıldı.',
   panelStarted: 'Panel arka planda çalışıyor; menüden çıksan da açık kalır.',
   panelHowStop: 'Kapatmak için: menüde "Web panelini aç", sonra "Paneli kapat".',
-  panelElsewhere: 'Panel zaten açık: {url}\nGiriş bağlantısı (gizli anahtar) yalnızca panel başlarken gösterilir, bu yüzden burada yeniden gösterilemez.\nYeni bağlantı için eski paneli kapat ({how}), sonra paneli buradan yeniden aç.',
+  panelElsewhere: 'Panel zaten açık ({url} adresinde).\nGiriş bağlantısı (gizli anahtar) yalnızca panel başlarken gösterilir, bu yüzden burada yeniden gösterilemez.\nYeni bağlantı için eski paneli kapat ({how}), sonra paneli buradan yeniden aç.',
   panelStopKill: 'terminalde: kill {pid}',
   panelStopCtrlC: 'onu açtığın terminalde Ctrl+C\'ye bas',
   panelFailed: 'Panel açılamadı ({port} numaralı port başka bir program tarafından kullanılıyor olabilir). Ayrıntı için terminalde "ork ui" yaz.',
@@ -337,10 +338,10 @@ const EN: Readonly<Record<TextKey, string>> = {
   worktreesConfirm: 'Remove them? Only copies whose work is fully saved are removed; a branch whose work is on another branch is deleted too.',
   worktreesGo: 'Yes, remove',
 
-  panelOpened: 'The web panel opened in your browser: {url}',
+  panelOpened: 'The web panel opened in your browser.',
   panelStarted: 'The panel runs in the background and stays open after you quit this menu.',
   panelHowStop: 'To close it: choose "Open the web panel" in this menu, then "Close the panel".',
-  panelElsewhere: 'The panel is already open: {url}\nIts access link (a secret key) is shown only when the panel starts, so it cannot be shown again here.\nFor a new link, close the old panel ({how}), then open the panel again from here.',
+  panelElsewhere: 'The panel is already open (at {url}).\nIts access link (a secret key) is shown only when the panel starts, so it cannot be shown again here.\nFor a new link, close the old panel ({how}), then open the panel again from here.',
   panelStopKill: 'in a terminal: kill {pid}',
   panelStopCtrlC: 'press Ctrl+C in the terminal that opened it',
   panelFailed: 'The panel could not be opened (port {port} may be in use by another program). Type "ork ui" in the terminal to see why.',
@@ -588,13 +589,15 @@ export function renderScreen(screen: Screen, color: boolean): string {
   const paint = (code: string, value: string): string => (color ? `\x1b[${code}m${value}\x1b[0m` : value);
   const rows = screen.items.map((item, i) => {
     const number = screen.numbers !== false && i < SHORTCUTS.length ? `${SHORTCUTS[i]}.` : '  ';
-    return i === screen.index ? paint('7;1', `> ${number} ${item.label} `) : `  ${number} ${item.label}`;
+    // Labels carry folder names; a name must not reach the terminal as a control sequence.
+    const label = stripTerminalControlsLine(item.label);
+    return i === screen.index ? paint('7;1', `> ${number} ${label} `) : `  ${number} ${label}`;
   });
   const wrap = (value: string): string => (screen.width === undefined ? value : wrapText(value, screen.width));
   return [
     paint('1;36', 'Orknex'),
     '',
-    ...screen.lines.map(wrap),
+    ...screen.lines.map((line) => wrap(stripTerminalControls(line))),
     '',
     ...rows.map(wrap),
     '',

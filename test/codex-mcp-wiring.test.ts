@@ -94,18 +94,11 @@ describe('codex launch wiring (token-free orknex MCP overrides)', () => {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
 
-  it('startAgent(codex, readOnly) returns outDir and launches never + outDir-rooted sandbox', () => {
-    const res = startAgent(ctx, OPERATOR, { cwd: workDir, name: 'cdxro', cli: 'codex', readOnly: true }, generateRequestId());
-    const launch = tmux.launches[0];
-    if (!launch || res.outDir === undefined) throw new Error('missing launch or outDir');
-    expect(res.outDir).toBe(fs.realpathSync(path.join(path.resolve(home), 'out', res.agentId)));
-    const i = launch.args.indexOf('-C');
-    expect(launch.args[i + 1]).toBe(res.outDir);
-    expect(launch.args.slice(0, 4)).toEqual(['-a', 'never', '-s', 'workspace-write']);
-    expect(launch.args).toContain('sandbox_workspace_write.network_access=false');
+  it('refuses readOnly for codex: its own allow rules would run outside the sandbox', () => {
     expect(() =>
-      startAgent(ctx, OPERATOR, { cwd: workDir, name: 'cdxro2', cli: 'codex', readOnly: true, webDomains: ['a.example.com'] }, generateRequestId()),
-    ).toThrow(/webDomains/);
+      startAgent(ctx, OPERATOR, { cwd: workDir, name: 'cdxro', cli: 'codex', readOnly: true }, generateRequestId()),
+    ).toThrow(/readOnly is only supported/);
+    expect(tmux.launches).toHaveLength(0);
   });
 
   it('startAgent(codex) passes only the run-file path, never the token, and approves only the allowlist', () => {

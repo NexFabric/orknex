@@ -67,7 +67,7 @@ Komutla çalışmayı mı tercih edersiniz? Menü de aynı komutları çalışt�
 ```bash
 ork claude w1                   # w1 adında bir Claude Code ajanı başlatır ve ona bağlanır
 ork status                      # çalışan ajanları listeler
-ork ui                          # web panelini başlatır ve tek kullanımlık erişim bağlantısını gösterir
+ork ui                          # web panelini başlatır ve özel erişim bağlantısını gösterir
 ork approvals                   # bekleyen onay sorularını ve kodlarını gösterir
 ork approve w1 --code <kod>     # bir onay sorusunu kendi terminalinizden yanıtlar (reddetmek için --deny ekleyin)
 ork --version                   # kurulu sürümü yazdırır
@@ -93,7 +93,7 @@ Bu belgelerde *operatör* sizsiniz: terminalin başındaki, ajanları başlatan 
 
 ## Güvenlik
 
-Orknex, hiçbir ajan aracını kendi onay sistemini atlayan bir seçenekle başlatmaz. Sizin başlattığınız Claude ajanları her şeyi sorar; bir ajanın başlattığı Claude ajanları, `ork mode` ile değiştirmezseniz Claude Code'un `auto` modunda çalışır. Orknex mesaj metnini asla bir terminale yazmaz, her ajana en az yetkiyi verir ve günlüklerdeki ve ekran çıktılarındaki gizli bilgileri maskeler. Web paneli salt okunurdur ve yalnızca tek kullanımlık yerel bir bağlantıyla açılır. Ayrıntılar: [docs/security.md](docs/security.md). Bir güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
+Orknex, hiçbir ajan aracını kendi onay sistemini atlayan bir seçenekle başlatmaz. Sizin başlattığınız Claude ajanları her şeyi sorar; bir ajanın başlattığı Claude ajanları, `ork mode` ile değiştirmezseniz Claude Code'un `auto` modunda çalışır. Orknex mesaj metnini asla bir terminale yazmaz, her ajana en az yetkiyi verir ve günlüklerdeki ve ekran çıktılarındaki gizli bilgileri maskeler. Web paneli salt okunurdur ve yalnızca özel yerel bir bağlantıyla açılır. Ayrıntılar: [docs/security.md](docs/security.md). Bir güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
 
 ## Katkı
 

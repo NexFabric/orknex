@@ -36,7 +36,7 @@ import {
   syncLimitNotice,
 } from './limits.js';
 import { claimSurveySkip, ruleWiresOrknexMcp } from './messages.js';
-import { pick } from './i18n.js';
+import { getUiLanguage, pick } from './i18n.js';
 import { deriveProjectRoot, projectLabelOf, projectRootOrCwd } from './project.js';
 import { findRole, listRoles, roleMessage, roleMessageKey, type Role } from './roles.js';
 import { forbiddenModeOnScreen } from './resume-mode.js';
@@ -189,7 +189,7 @@ const StartAgentInputSchema = z.object({
   worktree: z.union([z.boolean(), z.string().min(1).max(64)]).optional(),
   /** Model: Evren id (cli "evren", defaults to config integrations.evrenModel), Claude alias/id, or agy id `gemini-*` (cli "gemini"). */
   model: z.string().min(1).max(40).optional(),
-  /** Read-only analysis profile (claude/gemini/codex): reads + listed web domains + writes only to outDir. */
+  /** Read-only analysis profile (claude/gemini): reads + listed web domains + writes only to outDir. */
   readOnly: z.boolean().optional(),
   webDomains: z.array(z.string().min(1).max(253)).max(READ_ONLY_MAX_WEB_DOMAINS).optional(),
   /** Name of a role (ready-made or the operator's own) the agent starts with. */
@@ -912,7 +912,7 @@ function roleOfProfile(launchProfile: string | null): string | null {
 
 /** The role asked for, refused up front when it does not exist or this CLI could never read it. */
 function requireRole(ctx: OrknexContext, wanted: string, rule: CliRule): Role {
-  const language = ctx.config.language ?? 'tr';
+  const language = ctx.config.language ?? getUiLanguage();
   const role = findRole(ctx.home, wanted, language);
   if (role === null) {
     const names = listRoles(ctx.home, language).map((r) => r.name).join(', ');
@@ -955,14 +955,11 @@ export function startAgent(
     // sandbox.toml. There is no safe read-only mode, and the bypass flags stay forbidden: refuse.
     throw new OrknexError(
       'VALIDATION_ERROR',
-      'readOnly is not supported for cli "grok" (no way to refuse writes outside a report dir without prompting). Start grok normally and give it read/grep-only tasks, or use claude, codex or gemini for read-only reviews',
+      'readOnly is not supported for cli "grok" (no way to refuse writes outside a report dir without prompting). Start grok normally and give it read/grep-only tasks, or use claude or gemini for read-only reviews',
     );
   }
-  if (input.readOnly === true && input.cli !== 'claude' && input.cli !== 'gemini' && input.cli !== 'codex') {
-    throw new OrknexError('VALIDATION_ERROR', 'readOnly is only supported for cli "claude", "gemini" and "codex"');
-  }
-  if (input.readOnly === true && input.cli === 'codex' && (input.webDomains ?? []).length > 0) {
-    throw new OrknexError('VALIDATION_ERROR', 'webDomains is not supported for codex (its read-only sandbox has no network)');
+  if (input.readOnly === true && input.cli !== 'claude' && input.cli !== 'gemini') {
+    throw new OrknexError('VALIDATION_ERROR', 'readOnly is only supported for cli "claude" and "gemini" (codex would still run the commands your own codex rules allow, outside its sandbox)');
   }
   if (input.webDomains !== undefined && input.readOnly !== true) {
     throw new OrknexError('VALIDATION_ERROR', 'webDomains requires readOnly');
