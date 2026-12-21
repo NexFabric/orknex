@@ -8,14 +8,14 @@
 
 **🇬🇧 English version: [README.md](README.md)** · Web sitesi: [nexfabric.github.io/orknex](https://nexfabric.github.io/orknex/)
 
-Birden fazla yapay zekâ kodlama ajanını (Claude Code, Codex, Gemini, Grok, Muse, Evren) tek bir terminalden yan yana çalıştırın. Her ajan kendi `tmux` oturumunda çalışır, birbirlerine mesaj gönderebilir ve kontrol sizde kalır: her onay sorusu sizi bekler.
+Birden fazla yapay zekâ kodlama ajanını (Claude Code, Codex, Gemini, Grok, Muse, Evren) tek bir terminalden yan yana çalıştırın. Her ajan kendi `tmux` oturumunda çalışır, birbirlerine mesaj gönderebilir ve kontrol sizde kalır: ajanların ne zaman izin isteyeceğini seçebilirsiniz.
 
 <p align="center"><img src="https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png" width="620" alt="Orknex Stage, yerel web paneli: ortadaki orkestratör ajan dört ajana (Gemini, Grok, Claude Sonnet, Claude Haiku) görev dağıtıyor"></p>
 
 ## Neden Orknex
 
 - **Tüm ajanlar tek yerde.** Hepsini tek bir menüden başlatın, izleyin ve durdurun: `ork` yazın.
-- **Onaylarınız açık kalır.** Orknex, bir ajan aracının kendi onay sorularını atlayan başlatma seçeneklerini reddeder. Sorulara siz yanıt verirsiniz.
+- **Onaylarınız açık kalır.** Orknex, bir ajan aracının kendi onay sorularını atlayan başlatma seçeneklerini reddeder. Bir ajan size soru sorduğunda Orknex sizin yerinize yanıtlamaz. Claude ajanları için modu siz seçersiniz: `manual` modda izin gereken işlemlerde size sorulur; `auto` modda Claude Code güvenli bulduğu işlemleri kendisi onaylar ve sormadan yapar. Varsayılan olarak sizin başlattığınız ajanlar `manual`, ajanların başlattığı yardımcılar `auto` modundadır (**Ayarlar** menüsünden ya da `ork mode` ile değiştirilir). Diğer araçlar kendi kurallarıyla sorar; Grok ve Muse her işlemden önce sormaz.
 - **Önce yerel.** Orknex'in kendisi yalnızca sizin makinenizde çalışır (`tmux`, SQLite, MCP). Web paneli `127.0.0.1` üzerinde dinler ve salt okunurdur.
 - **Ajanlar birbirleriyle konuşabilir.** Mesajlar yerel bir gelen kutusundan geçer. Mesaj metni hiçbir zaman bir terminale yazılmaz; yalnızca ajan boştayken kısa ve sabit bir uyandırma notu yazılır.
 - **Kota mı doldu?** Bekleyen iş başka bir ajan aracına aktarılabilir.
@@ -55,7 +55,7 @@ Açık ajan yok.
 ```
 
 1. **Yeni ajan başlat**'ı seçin, kullandığınız yapay zekâyı seçip onaylayın. Ajan bu klasörde açılır.
-2. Bir ajan izin istediğinde, sade bir dille açıklamasıyla birlikte **Onaylar** altında görünür. Kararı siz verirsiniz.
+2. Bir ajan izin istediğinde, sade bir dille açıklamasıyla birlikte **Onaylar** altında görünür. Kararı siz verirsiniz. (`auto` modundaki Claude ajanları çoğu işlemi sormadan yapar.)
 3. Tüm ajanları tarayıcınızda canlı izlemek için **Web panelini aç**'ı seçin.
 
 Gösterecek bir şey olunca menüye yeni satırlar eklenir (örneğin ajanlar açıkken **Bir ajana bağlan** ve **Bir ajanı durdur**).
@@ -93,7 +93,7 @@ Bu belgelerde *operatör* sizsiniz: terminalin başındaki, ajanları başlatan 
 
 ## Güvenlik
 
-Orknex, hiçbir ajan aracını kendi onay sistemini atlayan bir seçenekle başlatmaz. Sizin başlattığınız Claude ajanları her şeyi sorar; bir ajanın başlattığı Claude ajanları, `ork mode` ile değiştirmezseniz Claude Code'un `auto` modunda çalışır. Orknex mesaj metnini asla bir terminale yazmaz, her ajana en az yetkiyi verir ve günlüklerdeki ve ekran çıktılarındaki gizli bilgileri maskeler. Web paneli salt okunurdur ve yalnızca özel yerel bir bağlantıyla açılır. Ayrıntılar: [docs/security.md](docs/security.md). Bir güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
+Orknex, hiçbir ajan aracını kendi onay sistemini atlayan bir seçenekle başlatmaz. Sizin başlattığınız Claude ajanları izin gereken işlemlerde size sorar; bir ajanın başlattığı Claude ajanları, `ork mode` ile değiştirmezseniz Claude Code'un `auto` modunda çalışır ve güvenli bulunan işlemleri sormadan yapar. Orknex mesaj metnini asla bir terminale yazmaz, her ajana en az yetkiyi verir ve günlüklerdeki ve ekran çıktılarındaki gizli bilgileri maskeler. Web paneli salt okunurdur ve yalnızca özel yerel bir bağlantıyla açılır. Ayrıntılar: [docs/security.md](docs/security.md). Bir güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
 
 ## Katkı
 

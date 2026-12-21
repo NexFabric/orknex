@@ -9,14 +9,14 @@
 **🇹🇷 Türkçe okumak için: [README-TR.md](https://github.com/NexFabric/orknex/blob/main/README-TR.md)** · Website: [nexfabric.github.io/orknex](https://nexfabric.github.io/orknex/)
 
 Run several AI coding agents (Claude Code, Codex, Gemini, Grok, Muse, Evren) side by side from one terminal. Each agent
-works in its own `tmux` session, they can message each other, and you stay in charge: every approval prompt waits for you.
+works in its own `tmux` session, they can message each other, and you stay in charge: you choose when your agents have to ask.
 
 <p align="center"><img src="https://raw.githubusercontent.com/NexFabric/orknex/main/docs/images/panel-stage.png" width="620" alt="Orknex Stage, the local web panel: an orchestrator agent at the centre hands tasks to four agents (Gemini, Grok, Claude Sonnet, Claude Haiku)"></p>
 
 ## Why Orknex
 
 - **One place for all your agents.** Start, watch and stop them from a single menu: type `ork`.
-- **Your approvals stay on.** Orknex refuses launch flags that skip a CLI's own approval prompts. You answer them yourself.
+- **Your approvals stay on.** Orknex refuses launch flags that skip a CLI's own approval prompts, and when an agent asks, Orknex never answers for you. For Claude agents you pick the mode: in `manual` they ask you before actions that need permission; in `auto` Claude Code approves what it judges safe and does it without asking. By default agents you start are `manual` and helpers started by agents are `auto` (change it in **Settings** or with `ork mode`). Other CLIs follow their own rules; Grok and Muse do not ask before every action.
 - **Local first.** Orknex itself runs only on your machine (`tmux`, SQLite, MCP). The web panel listens on `127.0.0.1` and is read-only.
 - **Messages go through a local inbox.** Their text is never typed into a terminal; only a short, fixed wake-up nudge is.
 - **Quota ran out?** Pending work can move to another CLI.
@@ -95,8 +95,8 @@ In this documentation, the *operator* is you: the person at the terminal who sta
 
 ## Security
 
-Orknex never launches an agent CLI with a flag that skips its own approval system. Claude agents you start ask about
-everything; Claude agents started by an agent run in Claude Code's `auto` mode unless you change it with `ork mode`.
+Orknex never launches an agent CLI with a flag that skips its own approval system. Claude agents you start ask before
+actions that need permission; Claude agents started by an agent run in Claude Code's `auto` mode unless you change it with `ork mode`, doing what it judges safe without asking.
 Message text is never typed into a terminal, every agent gets the least access it needs, and secrets are masked in
 logs and screen captures. The web panel is read-only and opens only through a private local link. Details: [docs/security.md](https://github.com/NexFabric/orknex/blob/main/docs/security.md).
 To report a vulnerability, see [SECURITY.md](https://github.com/NexFabric/orknex/blob/main/SECURITY.md).
