@@ -1559,7 +1559,7 @@ function attachToStarted(outcome: OperatorStartOutcome<unknown>, requestId: stri
     ? ` · ${pick('klasör eklendi', 'folder added')} (${outcome.started.cwd})`
     : '';
   process.stdout.write(
-    `▶ ${outcome.started.name} (${outcome.started.cli}${outcome.started.role ? `, ${pick('rol', 'role')}: ${outcome.started.role}` : ''}) ${pick('başlatıldı', 'started')}${note} · Panel: http://127.0.0.1:${panelPort()} · ${pick('Çıkış', 'Leave')}: Ctrl+b d\n`,
+    `▶ ${outcome.started.name} (${outcome.started.cli}${outcome.started.role ? `, ${pick('rol', 'role')}: ${outcome.started.role}` : ''}) ${pick('başlatıldı', 'started')}${note} · Panel: ork ui · ${pick('Çıkış', 'Leave')}: Ctrl+b d\n`,
   );
   armStopOnTerminalClose(outcome.tmuxSocket, outcome.tmuxSession, outcome.started.agentId);
   let exitCode = 1;

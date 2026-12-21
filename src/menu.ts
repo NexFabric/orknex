@@ -977,7 +977,7 @@ async function panel(): Promise<void> {
   }
   const pid = ownPanelPid();
   const lines = [
-    t('panelOpened', { url }),
+    t('panelOpened'),
     '',
     ...(pid === null ? [elsewhereText(port)] : [t('panelStarted'), t('panelHowStop')]),
   ];
