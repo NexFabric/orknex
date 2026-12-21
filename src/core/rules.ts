@@ -1272,7 +1272,7 @@ export function buildLaunchCommand(
   const readOnly = params.readOnly;
   if (readOnly !== undefined) {
     if (rule.cli !== 'claude' && rule.cli !== 'gemini' && rule.cli !== 'codex') {
-      denyPolicy(`Read-only profile is only supported for claude, gemini and codex, not ${rule.cli}`);
+      denyPolicy(`Read-only profile is only supported for claude and gemini, not ${rule.cli}`);
     }
     assertReadOnlyParams(readOnly);
   }

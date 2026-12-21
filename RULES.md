@@ -210,7 +210,7 @@ boundary. These guards stop ordinary use from an agent's shell, not a determined
 ## Türkçe operatör özeti
 
 **Günlük kullanım** (adım adım: docs/rehber.tr.md → "İlk 10 dakika")
-- Panel: `ork ui` her açılışta tek seferlik bir bağlantı (`http://127.0.0.1:4321/?k=…`) yazdırır ve açar (menü de senin için açar); düz `http://127.0.0.1:4321` 401 gösterir. İlk sekme **Görevler** (kim kime ne verdi, durum, cevap; satıra
+- Panel: `ork ui` her açılışta özel bir bağlantı (`http://127.0.0.1:4321/?k=…`) yazdırır ve açar (menü de senin için açar); düz `http://127.0.0.1:4321` 401 gösterir. İlk sekme **Görevler** (kim kime ne verdi, durum, cevap; satıra
   tıklayınca açılır). **Değişiklikler**: seçili ajanın kodda ne değiştirdiği. Terminal ve **Ayrıntılar** kapalı
   gelir; diğer düğmeler üstteki **Menü**'de.
 - Ajan penceresinde fare tekerleği konuşmayı kaydırır; metin seçmek için **Option** basılı sürükle.

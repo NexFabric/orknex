@@ -189,7 +189,7 @@ const StartAgentInputSchema = z.object({
   worktree: z.union([z.boolean(), z.string().min(1).max(64)]).optional(),
   /** Model: Evren id (cli "evren", defaults to config integrations.evrenModel), Claude alias/id, or agy id `gemini-*` (cli "gemini"). */
   model: z.string().min(1).max(40).optional(),
-  /** Read-only analysis profile (claude/gemini/codex): reads + listed web domains + writes only to outDir. */
+  /** Read-only analysis profile (claude/gemini): reads + listed web domains + writes only to outDir. */
   readOnly: z.boolean().optional(),
   webDomains: z.array(z.string().min(1).max(253)).max(READ_ONLY_MAX_WEB_DOMAINS).optional(),
   /** Name of a role (ready-made or the operator's own) the agent starts with. */
