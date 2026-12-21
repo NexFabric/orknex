@@ -16,7 +16,7 @@ works in its own `tmux` session, they can message each other, and you stay in ch
 ## Why Orknex
 
 - **One place for all your agents.** Start, watch and stop them from a single menu: type `ork`.
-- **Your approvals stay on.** Orknex refuses launch flags that skip a CLI's own approval prompts, and when an agent asks, Orknex never answers for you. For Claude agents you pick the mode: in `manual` they ask you before actions that need permission; in `auto` Claude Code approves what it judges safe and does it without asking. By default agents you start are `manual` and helpers started by agents are `auto` (change it in **Settings** or with `ork mode`).
+- **Your approvals stay on.** Orknex refuses launch flags that skip a CLI's own approval prompts, and when an agent asks, Orknex never answers for you. For Claude agents you pick the mode: in `manual` they ask you before actions that need permission; in `auto` Claude Code approves what it judges safe and does it without asking. By default agents you start are `manual` and helpers started by agents are `auto` (change it in **Settings** or with `ork mode`). Other CLIs follow their own rules; Grok and Muse do not ask before every action.
 - **Local first.** Orknex itself runs only on your machine (`tmux`, SQLite, MCP). The web panel listens on `127.0.0.1` and is read-only.
 - **Messages go through a local inbox.** Their text is never typed into a terminal; only a short, fixed wake-up nudge is.
 - **Quota ran out?** Pending work can move to another CLI.

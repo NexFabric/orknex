@@ -15,7 +15,7 @@ Birden fazla yapay zekâ kodlama ajanını (Claude Code, Codex, Gemini, Grok, Mu
 ## Neden Orknex
 
 - **Tüm ajanlar tek yerde.** Hepsini tek bir menüden başlatın, izleyin ve durdurun: `ork` yazın.
-- **Onaylarınız açık kalır.** Orknex, bir ajan aracının kendi onay sorularını atlayan başlatma seçeneklerini reddeder. Bir ajan size soru sorduğunda Orknex sizin yerinize yanıtlamaz. Claude ajanları için modu siz seçersiniz: `manual` modda izin gereken işlemlerde size sorulur; `auto` modda Claude Code güvenli bulduğu işlemleri kendisi onaylar ve sormadan yapar. Varsayılan olarak sizin başlattığınız ajanlar `manual`, ajanların başlattığı yardımcılar `auto` modundadır (**Ayarlar** menüsünden ya da `ork mode` ile değiştirilir).
+- **Onaylarınız açık kalır.** Orknex, bir ajan aracının kendi onay sorularını atlayan başlatma seçeneklerini reddeder. Bir ajan size soru sorduğunda Orknex sizin yerinize yanıtlamaz. Claude ajanları için modu siz seçersiniz: `manual` modda izin gereken işlemlerde size sorulur; `auto` modda Claude Code güvenli bulduğu işlemleri kendisi onaylar ve sormadan yapar. Varsayılan olarak sizin başlattığınız ajanlar `manual`, ajanların başlattığı yardımcılar `auto` modundadır (**Ayarlar** menüsünden ya da `ork mode` ile değiştirilir). Diğer araçlar kendi kurallarıyla sorar; Grok ve Muse her işlemden önce sormaz.
 - **Önce yerel.** Orknex'in kendisi yalnızca sizin makinenizde çalışır (`tmux`, SQLite, MCP). Web paneli `127.0.0.1` üzerinde dinler ve salt okunurdur.
 - **Ajanlar birbirleriyle konuşabilir.** Mesajlar yerel bir gelen kutusundan geçer. Mesaj metni hiçbir zaman bir terminale yazılmaz; yalnızca ajan boştayken kısa ve sabit bir uyandırma notu yazılır.
 - **Kota mı doldu?** Bekleyen iş başka bir ajan aracına aktarılabilir.

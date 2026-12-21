@@ -16,8 +16,8 @@ named below. A Turkish cheat sheet for the operator is at the end.
 
 ## 2. Always true (cannot be switched off by a rule file or an agent)
 
-1. **Approvals stay ON.** Every CLI launches in its asking mode; unsafe flags are rejected at config and launch time
-   (see section 3). Claude agents you start default to `manual`; Claude agents started by an agent default to `auto`
+1. **Approvals stay ON.** No CLI launches with a flag that switches its approval system off; unsafe flags are rejected at config
+   and launch time (see section 3). Claude agents you start default to `manual`; Claude agents started by an agent default to `auto`
    (Claude Code's own safety check is then the boundary; `ork mode` changes either, §13). grok and muse follow the
    per-CLI table below.
 2. **No raw terminal injection.** Message text is never typed into a terminal; only a short, fixed wake-up nudge is,
