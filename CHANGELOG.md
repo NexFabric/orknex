@@ -11,6 +11,14 @@ which writes `package.json`; the `vx.y.z` tag is created by hand after the merge
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-21
+
+### Fixed
+
+- Agents now always start in the exact folder given, also when its name has special characters. Updating is recommended.
+- Role instructions follow your system language when no language has been chosen yet, instead of always being Turkish.
+- The web panel link is described correctly: it is private and works until the panel is stopped.
+
 ## [0.2.3] - 2026-12-20
 
 ### Changed

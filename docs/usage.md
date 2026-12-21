@@ -65,7 +65,7 @@ You do not need to remember any command. Go to your project folder in a terminal
 - The first run asks for a language (Türkçe / English); change it later under **Settings**.
 - Pick with the arrow keys and Enter (or press the number). `Esc` or `q`: one step back, and quit on the main screen.
 - From the menu: start an agent (with or without a role), connect to one, approve or reject, bring back closed
-  agents, **Usage**, open or close the web panel (the menu opens its one-time access link for you), stop an agent,
+  agents, **Usage**, open or close the web panel (the menu opens its private access link for you), stop an agent,
   look at and clean up finished copies (worktrees), **More** (roles, tasks, project notes, comments on changes),
   settings (including how long history is kept) and help.
 - Pending approvals appear at the top. A plain-language explanation and risk level sit right above the buttons,
@@ -77,7 +77,7 @@ You do not need to remember any command. Go to your project folder in a terminal
 The menu opens only in your own terminal; in scripts, pipes and agent shells bare `ork` prints the help. Every action
 runs the normal CLI command, with the same safety checks.
 
-The web panel opens only through the one-time access link (`http://127.0.0.1:4321/?k=<token>`) that `ork ui` prints and
+The web panel opens only through the private access link (`http://127.0.0.1:4321/?k=<token>`) that `ork ui` prints and
 opens; the menu opens it for you. The token is new at every start, and plain `http://127.0.0.1:4321` shows a 401 page.
 The panel follows your browser's language (Turkish or English); the TR | EN switch in its header overrides it and is
 remembered.
@@ -103,7 +103,7 @@ ork claude backend --wt         # custom name, isolated git worktree
 ork status                      # lists running agents
 ork approvals                   # shows pending approval prompts and their codes
 ork approve w1 --code <code>    # answers one from your own terminal (add --deny to reject)
-ork ui                          # starts the web panel and prints its one-time access link (127.0.0.1:4321)
+ork ui                          # starts the web panel and prints its private access link (127.0.0.1:4321)
 ```
 
 Give the orchestrator its own terminal window and keep it open. To free the terminal without stopping the agent,
@@ -170,7 +170,7 @@ dragging to select text. A plain drag copies the selection and shows "✓ Copied
 8. **Open the Orknex Stage panel (`127.0.0.1`, read-only):**
    ```bash
    orknex ui
-   # Prints and opens a one-time link (http://127.0.0.1:4321/?k=<token>) in your browser (Ctrl+C to stop).
+   # Prints and opens a private link (http://127.0.0.1:4321/?k=<token>) in your browser (Ctrl+C to stop).
    # Tabs Tasks (who gave which task to whom, its state and the reply), Changes (the selected agent's
    # code changes, read-only) and Messages; Runs and Audit log under "More". Approval strip on top,
    # keyboard shortcuts (`0`–`6`, `C`).

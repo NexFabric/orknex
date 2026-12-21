@@ -50,5 +50,5 @@ These are documented, and they are not yet fixed:
 - Agent CLI sign-in keys (for example `ANTHROPIC_API_KEY`) that are present in your environment are shared by
   every agent that inherits them.
 
-The local web panel (`ork ui`) listens only on `127.0.0.1`, is read-only, and needs the one-time access link that
+The local web panel (`ork ui`) listens only on `127.0.0.1`, is read-only, and needs the private access link that
 `ork ui` prints and opens for that run.

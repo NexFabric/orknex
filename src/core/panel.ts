@@ -142,7 +142,7 @@ export interface PanelServerOptions {
 
 export interface PanelServerHandle {
   url: string;
-  /** `url` plus the one-time access token (`/?k=`): the only address that opens the panel. Never log it. */
+  /** `url` plus the per-start access token (`/?k=`): the only address that opens the panel. Never log it. */
   accessUrl: string;
   /** Ready-made `Cookie` header value of an authorised client (tests). */
   cookie: string;

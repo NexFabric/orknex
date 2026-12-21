@@ -1,6 +1,6 @@
 {
   "name": "@nexfabric/orknex",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "type": "module",
   "description": "Local-first, security-hardened multi-agent orchestrator over tmux, SQLite and MCP",
   "license": "MIT",

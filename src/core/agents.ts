@@ -36,7 +36,7 @@ import {
   syncLimitNotice,
 } from './limits.js';
 import { claimSurveySkip, ruleWiresOrknexMcp } from './messages.js';
-import { pick } from './i18n.js';
+import { getUiLanguage, pick } from './i18n.js';
 import { deriveProjectRoot, projectLabelOf, projectRootOrCwd } from './project.js';
 import { findRole, listRoles, roleMessage, roleMessageKey, type Role } from './roles.js';
 import { forbiddenModeOnScreen } from './resume-mode.js';
@@ -912,7 +912,7 @@ function roleOfProfile(launchProfile: string | null): string | null {
 
 /** The role asked for, refused up front when it does not exist or this CLI could never read it. */
 function requireRole(ctx: OrknexContext, wanted: string, rule: CliRule): Role {
-  const language = ctx.config.language ?? 'tr';
+  const language = ctx.config.language ?? getUiLanguage();
   const role = findRole(ctx.home, wanted, language);
   if (role === null) {
     const names = listRoles(ctx.home, language).map((r) => r.name).join(', ');

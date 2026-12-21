@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { getUiLanguage } from './core/i18n.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -262,7 +263,7 @@ export function createOrknexMcpServer(): McpServer {
     async (args, extra) =>
       runAuthenticatedTool('agent_list', extra._meta, (ctx, caller, requestId) => {
         // Names only: agents pick a role, its text goes to the agent that gets it.
-        const availableRoles = listRoles(ctx.home, ctx.config.language ?? 'tr').map((r) => r.name);
+        const availableRoles = listRoles(ctx.home, ctx.config.language ?? getUiLanguage()).map((r) => r.name);
         return { ...listAgents(ctx, caller, args, requestId), availableRoles };
       }),
   );

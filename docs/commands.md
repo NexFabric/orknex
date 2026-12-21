@@ -46,11 +46,11 @@ without a saved choice, your system locale decides). `--json` keys and values ne
 | `orknex audit` | `[--limit <n>] [--json]` | Print recent entries from `audit_log` (`1..1000`, default `50`). |
 | `orknex setup-agy` | `[--remove] [--json]` | One-time, operator-only: register (add-or-update) the static `orknex` MCP server in agy's global list (`agy mcp add orknex -- <node> <dist/mcp.js>`), verify it with `agy mcp list`, and set `integrations.agyMcpRegistered`. `--remove` runs `agy mcp remove orknex` and clears the flag. Other agy servers are never touched; refused inside a managed agent shell. |
 | `orknex setup-grok` | `[--remove] [--json]` | Same for grok: `grok mcp add orknex --scope user --transport stdio -e 'ORKNEX_MCP_ENV_FILE=${ORKNEX_MCP_ENV_FILE}' -e 'ORKNEX_HOME=${ORKNEX_HOME}' -- <node> <dist/mcp.js>` (user scope `~/.grok/config.toml`, never `--scope project`), verified with `grok mcp list`, sets `integrations.grokMcpRegistered`. `--remove` runs `grok mcp remove orknex --scope user`. Other grok servers are never touched; refused inside a managed agent shell. |
-| `orknex ui` | `[--port <n>] [--no-open]` | Starts the read-only 127.0.0.1 Orknex Stage panel (default port 4321); prints and opens a one-time link; the plain URL answers 401; a new token at every start. See [Orknex Stage](#orknex-stage) below. |
+| `orknex ui` | `[--port <n>] [--no-open]` | Starts the read-only 127.0.0.1 Orknex Stage panel (default port 4321); prints and opens a private link; the plain URL answers 401; a new token at every start. See [Orknex Stage](#orknex-stage) below. |
 
 ### Orknex Stage
 
-`orknex ui` prints and opens a one-time access link `http://127.0.0.1:<port>/?k=<token>`. The token is new at every start
+`orknex ui` prints and opens a private access link `http://127.0.0.1:<port>/?k=<token>`. The token is new at every start
 and kept only in memory; the link sets a `SameSite=Strict` cookie, and without it the page answers 401 and `/api/*` is
 refused. Cross-site requests to `/api/*` are refused too (opening the page from a link is allowed).
 

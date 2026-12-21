@@ -289,7 +289,8 @@ export class RealTmuxClient implements TmuxClient {
       '-y',
       String(opts.rows),
       '-c',
-      opts.cwd,
+      // tmux format-expands -c (`#{…}`, `#(…)`), so a directory name could move the start elsewhere.
+      opts.cwd.replaceAll('#', '##'),
       '--',
       'env',
       'TERM=xterm-256color',

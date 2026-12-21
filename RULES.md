@@ -12,7 +12,7 @@ named below. A Turkish cheat sheet for the operator is at the end.
 | **Operator** | You, in your own terminal (`orknex …`, `ork …`) | Everything, incl. `setup-agy` |
 | **Orchestrator** | The root agent you start (`ork claude orch --model opus`, depth 0) | Starts/messages/stops its own descendants |
 | **Managed agent** | Any agent started through Orknex (`claude`, `codex`, `gemini`/agy, `grok`, `muse`, `evren`) | Reads only its own inbox, messages others, may start children within limits |
-| **Panel** | `orknex ui` on `http://127.0.0.1:4321`, opened through its one-time access link | Read-only (GET/HEAD), never types into a terminal, a page request never writes agent state |
+| **Panel** | `orknex ui` on `http://127.0.0.1:4321`, opened through its private access link | Read-only (GET/HEAD), never types into a terminal, a page request never writes agent state |
 
 ## 2. Always true (cannot be switched off by a rule file or an agent)
 
@@ -30,7 +30,7 @@ named below. A Turkish cheat sheet for the operator is at the end.
 4. **Least privilege identity.** Agent tokens live only in `0600` files under `~/.orknex/run/`; `inbox_*`
    are caller-only; `agent_stop` is descendant-only.
 5. **Redaction.** Secrets are masked in messages, screens, audit rows, logs and panel text.
-6. **Read-only panel**, bound to `127.0.0.1`, cross-site requests refused. It needs the one-time access link
+6. **Read-only panel**, bound to `127.0.0.1`, cross-site requests refused. It needs the private access link
    `/?k=<token>` that `ork ui` prints (new at every start); plain `http://127.0.0.1:4321` answers 401.
 7. **Closing the terminal window stops an `ork <cli>` agent** (`Ctrl+b d` detaches and keeps it).
    Detaching from one agent never stops another.

@@ -455,6 +455,31 @@ describe.skipIf(!hookEnabled)('real tmux client-close hook', { retry: 2 }, () =>
   });
 });
 
+describe('start directory is taken literally (isolated real tmux)', () => {
+  const socket = `orknex-test-cwd-${process.pid}-${Date.now()}`;
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'orknex-cwd-')));
+
+  afterAll(() => {
+    spawnSync('tmux', ['-L', socket, 'kill-server'], { stdio: 'ignore' });
+    removeTestTmuxSocket(socket);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('does not let tmux expand a directory name as a format', () => {
+    const client = new RealTmuxClient(socket);
+    for (const [index, name] of ['#{HOME}', 'a#(true)', 'b##c'].entries()) {
+      const cwd = path.join(root, name);
+      fs.mkdirSync(cwd);
+      const session = `cwd${index}`;
+      client.newSession({ session, cwd, cols: 80, rows: 24, command: 'sleep', args: ['60'] });
+      const actual = execFileSync('tmux', ['-L', socket, 'display-message', '-p', '-t', `=${session}:`, '#{pane_current_path}'], {
+        encoding: 'utf8',
+      }).trim();
+      expect(actual).toBe(cwd);
+    }
+  });
+});
+
 describe('wake nudge approval re-check (isolated real tmux)', () => {
   const socket = `orknex-test-wakeguard-${process.pid}-${Date.now()}`;
   let dir: string;

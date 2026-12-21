@@ -18,7 +18,7 @@ import { writeAuditLog } from './audit.js';
 import { DEFAULT_CLAUDE_MODE } from './config.js';
 import { OrknexError } from './errors.js';
 import { deliverReadyTasks, type TaskDelivery } from './tasks.js';
-import { pick } from './i18n.js';
+import { getUiLanguage, pick } from './i18n.js';
 import { insertSystemMessage } from './limits.js';
 import { ruleWiresOrknexMcp } from './messages.js';
 import { findRole, roleMessage } from './roles.js';
@@ -273,7 +273,7 @@ function roleReminder(ctx: OrknexContext, name: string | undefined): string {
     return '';
   }
   try {
-    const role = findRole(ctx.home, name, ctx.config.language ?? 'tr');
+    const role = findRole(ctx.home, name, ctx.config.language ?? getUiLanguage());
     if (role !== null) {
       return `\n\n${roleMessage(role)}`;
     }
