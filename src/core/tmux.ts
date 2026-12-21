@@ -277,6 +277,17 @@ export class RealTmuxClient implements TmuxClient {
         ),
       );
     }
+    // Two names tmux cannot take literally even escaped: `#[` (the pane silently starts in $HOME) and a
+    // trailing `;` (command separator).
+    if (opts.cwd.includes('#[') || opts.cwd.endsWith(';')) {
+      throw new OrknexError(
+        'VALIDATION_ERROR',
+        pick(
+          'Klasör adında "#[" olamaz ve ";" ile bitemez (tmux bu adı yanlış okur). Klasörü yeniden adlandır.',
+          'The folder path may not contain "#[" or end with ";" (tmux misreads it). Rename the folder.',
+        ),
+      );
+    }
     assertTmuxVersion(pick('tr', 'en') as TmuxHintLang);
     const extraEnv = sessionEnvArgs(opts.env);
     this.runTmux([

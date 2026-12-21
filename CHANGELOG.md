@@ -17,7 +17,8 @@ which writes `package.json`; the `vx.y.z` tag is created by hand after the merge
 
 - Agents now always start in the exact folder given, also when its name has special characters. Updating is recommended.
 - Role instructions follow your system language when no language has been chosen yet, instead of always being Turkish.
-- `orknex approve` answers only prompts it can show in full; longer or partly masked ones are answered in the agent window.
+- `orknex approve` answers only prompts it can show in full; longer or partly masked ones, and Codex prompts, are answered in the agent window.
+- Folder names that tmux would misread are refused.
 - Safety fixes in worktree clean-up, operator-only commands and on-screen folder names. Updating is strongly recommended.
 - The read-only profile is no longer offered for Codex, because it could not be guaranteed. Claude and Gemini keep it.
 - The web panel link is described correctly: it is private and works until the panel is stopped.

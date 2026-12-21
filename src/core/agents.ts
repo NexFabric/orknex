@@ -955,14 +955,11 @@ export function startAgent(
     // sandbox.toml. There is no safe read-only mode, and the bypass flags stay forbidden: refuse.
     throw new OrknexError(
       'VALIDATION_ERROR',
-      'readOnly is not supported for cli "grok" (no way to refuse writes outside a report dir without prompting). Start grok normally and give it read/grep-only tasks, or use claude, codex or gemini for read-only reviews',
+      'readOnly is not supported for cli "grok" (no way to refuse writes outside a report dir without prompting). Start grok normally and give it read/grep-only tasks, or use claude or gemini for read-only reviews',
     );
   }
   if (input.readOnly === true && input.cli !== 'claude' && input.cli !== 'gemini') {
     throw new OrknexError('VALIDATION_ERROR', 'readOnly is only supported for cli "claude" and "gemini" (codex would still run the commands your own codex rules allow, outside its sandbox)');
-  }
-  if (input.readOnly === true && input.cli === 'codex' && (input.webDomains ?? []).length > 0) {
-    throw new OrknexError('VALIDATION_ERROR', 'webDomains is not supported for codex (its read-only sandbox has no network)');
   }
   if (input.webDomains !== undefined && input.readOnly !== true) {
     throw new OrknexError('VALIDATION_ERROR', 'webDomains requires readOnly');

@@ -477,6 +477,11 @@ describe('start directory is taken literally (isolated real tmux)', () => {
       }).trim();
       expect(actual).toBe(cwd);
     }
+    for (const name of ['p#[x]', 'semi;']) {
+      const cwd = path.join(root, name);
+      fs.mkdirSync(cwd);
+      expect(() => client.newSession({ session: 'refused', cwd, cols: 80, rows: 24, command: 'sleep', args: ['60'] })).toThrow(/tmux/);
+    }
   });
 });
 

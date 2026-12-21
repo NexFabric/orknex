@@ -166,31 +166,22 @@ export function unanswerableReason(viewLines: readonly string[], explicitPrompt:
   return null;
 }
 
-// Box tops no command text can draw: the command is always indented inside its box.
-const BOX_TOP_RE = /^(?:─{20,}|\s?╭─)/;
-const CODEX_HEADING_RE = /^ {0,2}Would you like to [^\n]*\?\s*$/;
+// Box tops no command text can draw: the command is always indented inside its box. Claude draws only
+// the rule; other CLIs may draw a rounded box starting in the first column.
+const RULE_TOP_RE = /^─{20,}/;
+const ROUND_TOP_RE = /^╭─/;
 
 /**
  * Why the view cannot stand for the whole prompt, or null. The operator may only answer what they were
  * shown in full: the top of the box must be in the view, and redaction must not have replaced anything.
+ * A prompt without such a top (Codex) cannot be proven complete and is answered in the window.
  */
-function incompleteViewReason(cli: string, view: readonly string[], idView: readonly string[], fullText: string): string | null {
+function incompleteViewReason(cli: string, view: readonly string[], idView: readonly string[]): string | null {
   if (view.join('\n') !== idView.join('\n')) {
     return 'redacted_prompt';
   }
-  if (view.some((line) => BOX_TOP_RE.test(line))) {
-    return null;
-  }
-  // Codex draws no rule: its heading counts only when it is the only one on the whole capture, so a
-  // copy printed inside a long command cannot pose as the real one.
-  if (
-    (cli === 'codex' || cli === 'evren') &&
-    view.some((line) => CODEX_HEADING_RE.test(line)) &&
-    fullText.split(/\r?\n/).filter((line) => CODEX_HEADING_RE.test(line.trimEnd())).length === 1
-  ) {
-    return null;
-  }
-  return 'prompt_too_long';
+  const hasTop = view.some((line) => RULE_TOP_RE.test(line) || (cli !== 'claude' && ROUND_TOP_RE.test(line)));
+  return hasTop ? null : 'prompt_too_long';
 }
 
 interface Inspection {
@@ -225,7 +216,7 @@ function inspect(ctx: OrknexContext, agent: AgentRow): Inspection | null {
     agent,
     view,
     idView,
-    incomplete: incompleteViewReason(agent.cli, view, idView, raw),
+    incomplete: incompleteViewReason(agent.cli, view, idView),
     waiting: status === 'waiting_approval',
     explicit: showsApprovalPrompt(text, rule),
   };

@@ -372,7 +372,7 @@ and counts. Audit events are `agent_limit` and `agent_limit_cleared`.
 ### Known limits
 
 - **Control-file deny rules are Claude-only.** The deny rules that keep agents away from `~/.orknex/config.json`, `rules/` and `run/` are enforced by Claude's own permission system; the other CLIs rely on their own approval modes.
-- **The codex read-only profile confines writes and network, not reads.** An agent started with it can still read files the operator account can read.
+- **No read-only profile for codex or grok.** Writes could not be refused reliably, so `readOnly` is refused.
 - **Sign-in keys are shared.** Agent CLI sign-in variables kept in the agent environment (`AGENT_CLI_AUTH_ENV`) are visible to every agent.
 - **Arbitrary shell on the operator account is out of scope.** Such an agent can reach the tmux socket or fake a terminal (invariant 7); each CLI's command approval is the boundary there.
 - **tmux 3.3 or newer** is required (verified on 3.3a and 3.4); `init` and agent start refuse an older version.
