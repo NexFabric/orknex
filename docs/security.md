@@ -72,14 +72,13 @@ the parent when it is idle. It is sent again only after the child left `waiting_
 operator parent keeps today's behaviour (panel + notification). The alert never answers the prompt.
 
 **Read-only analysis profile.** `orknex start --read-only [--web-domains a.com,b.com]`
-(MCP `agent_start` `readOnly` / `webDomains`), `claude`, `gemini` and `codex` only (`grok` is refused, see below).
+(MCP `agent_start` `readOnly` / `webDomains`), `claude` and `gemini` only (`grok` and `codex` are refused, see below).
 The approval mode stays (`manual` / `request-review`); Orknex only pre-allows a generated, validated list:
 
 | CLI | Runs without a prompt | Denied |
 |---|---|---|
 | `claude` | `Read(//<cwd>/**)` (also Grep/Glob), `Read`/`Edit(//<outDir>/**)`, `WebSearch`, `WebFetch(domain:<d>)` | `Bash`, `NotebookEdit`, `Edit(//<cwd>/**)` (covers Write) |
 | `gemini` | `read(<cwd>)`, `read(<outDir>)`, `write_file(<outDir>)`, `read_url(<d>)` (agy matches a directory only in this bare form) | `command(*)`, `write_file(<cwd>)`, `mcp(<server>/*)` for every other agy MCP server (agy deny beats allow) |
-| `codex` | Launches `-a never -s workspace-write -C <outDir>` with `sandbox_workspace_write.{network_access=false, writable_roots=[], exclude_slash_tmp=true, exclude_tmpdir_env_var=true}`: nothing prompts, escalations fail inside the sandbox, only `outDir` is writable, no network (`webDomains` refused); the repo stays readable, name its path in the task | repo writes, network, anything outside the sandbox |
 
 `outDir` is `~/.orknex/out/<agentId>` (outside the repo, `0700`, returned by `start`); domains are plain hostnames
 (max 10, no wildcards). Anything else (reads outside the cwd, other domains) still prompts the human.
@@ -89,7 +88,10 @@ refuses shell commands instead of prompting, but grok's file-edit tool still wri
 outside an `Edit(...)` allow rule), and its `--sandbox` profiles cannot name a custom report directory without a global
 `sandbox.toml`. There is no safe way to limit writes without prompts, and the bypass flags stay forbidden, so
 `agent_start readOnly` is refused for grok. Grok reviewers can stall on approval prompts: give them read/grep-only
-tasks (the parent alert above tells the orchestrator when one is stuck), or use claude/codex/gemini for read-only reviews.
+tasks (the parent alert above tells the orchestrator when one is stuck), or use claude/gemini for read-only reviews.
+
+**Why no read-only profile for `codex`:** codex still runs the commands your own `~/.codex` rules allow outside its
+sandbox, even with `-a never`, so Orknex cannot promise that nothing is written. `readOnly` is refused for codex.
 
 Identity: Claude passes `ORKNEX_AGENT_ID` / `ORKNEX_SESSION_TOKEN` to the MCP
 process from the `0600` run file. Codex only gets the run file's path

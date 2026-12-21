@@ -238,7 +238,7 @@ Bugün: toplam 1,1 milyon
 
 Ayrıntılı başlatma seçeneği listesi için [docs/commands.md](commands.md) (İngilizce).
 
-- **Salt okunur inceleme:** `ork start --cwd <klasör> --read-only [--web-domains a.com,b.com]` — ajan dosyaları okur, siteleri okur, kod değiştiremez; raporunu kendi çıktı klasörüne yazar (Claude, Gemini, Codex).
+- **Salt okunur inceleme:** `ork start --cwd <klasör> --read-only [--web-domains a.com,b.com]` — ajan dosyaları okur, siteleri okur, kod değiştiremez; raporunu kendi çıktı klasörüne yazar (Claude, Gemini).
 - **GitHub sorunundan ajan:** `ork issue <numara|bağlantı>` — sorunu salt okunur okur, ajanı onunla başlatır.
 - **Kod incelemesi:** `ork review <ajan>` — ajanın değişikliklerini satır numaralarıyla gösterir; `--comment dosya:satır "yorum"` ile satır yorumları tek mesaj olarak ajana gider, `--interactive` ile yorumları terminalde tek tek yazarsınız (yalnızca operatör; menüde **Diğer → Değişikliklere yorum yaz**). Ajan `--wt` ile kendi kopyasında açılmış olmalıdır.
 - **Bağımlı görevler:** `ork task add "<başlık>" --to <ajan> [--after <görev>]`, `ork task list`, `ork task done <id>`, `ork task cancel <id>` — görev, bağlı olduğu görevler bitince ajana gelen kutusundan iletilir.

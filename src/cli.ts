@@ -16,6 +16,7 @@ import {
   fetchGithubIssue,
   parseIssueRef,
   redactSecrets,
+  isCommandAvailable,
   stripTerminalControls,
   stripTerminalControlsLine,
   repoUrlOf,
@@ -842,7 +843,7 @@ export function formatStartHuman(res: StartAgentResult): string {
   const lines = [
     `${pick('Ajan başladı', 'Agent started')}: ${res.name} (${res.agentId})${dedup}`,
     `  ${pick('durum', 'state')}: ${status}`,
-    `  ${pick('klasör', 'folder')}: ${res.cwd}`,
+    `  ${pick('klasör', 'folder')}: ${stripTerminalControlsLine(res.cwd)}`,
   ];
   if (res.worktreeBranch) {
     lines.push(`  ${pick('dal', 'branch')}: ${res.worktreeBranch}`);
@@ -1308,9 +1309,9 @@ function assertNotWorkerShell(command: string, opts: { viaProcessAncestry?: bool
   const { tmuxSocket } = loadConfig();
   if (opts.viaProcessAncestry !== true) {
     assertNotInsideOrknexTmux(command, tmuxSocket);
-    return;
   }
-  if (ancestorPaneSession(listOrknexPanes(command, tmuxSocket).sessionByPid) !== undefined) {
+  // The process tree also catches a shell that dropped $TMUX (`env -u TMUX`). Without tmux there are no panes.
+  if (isCommandAvailable('tmux', process.env.PATH) && ancestorPaneSession(listOrknexPanes(command, tmuxSocket).sessionByPid) !== undefined) {
     throw new OrknexError('POLICY_DENIED', operatorOnlyText(command));
   }
 }
@@ -3368,6 +3369,7 @@ async function run(): Promise<number> {
       }
 
       case 'ui': {
+        assertNotWorkerShell('ui');
         rejectExtraPositionals(positionals, 0);
         const port = parseOptionalIntFlag(flags, 'port') ?? panelPort();
         if (port < 0 || port > 65535) {

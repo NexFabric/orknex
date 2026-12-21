@@ -410,7 +410,8 @@ describe('Orknex read-only local UI panel', () => {
     expect(snap.pendingApprovals[0]?.name).toBe('main');
     expect(snap.pendingApprovals[0]?.question).toBe('Do you want to proceed?');
     expect(snap.pendingApprovals[0]?.explanation.risk).toMatch(/^Risk: /);
-    expect(snap.pendingApprovals[0]?.code).toMatch(/^[0-9a-f]{6}$/);
+    // A masked prompt cannot be answered from outside the agent window.
+    expect(snap.pendingApprovals[0]?.code).toBeNull();
     expect(snap.pendingApprovals[0]?.prompt).toContain('[REDACTED:anthropic_key]');
     expect(snap.pendingApprovals[0]?.prompt).not.toContain('sk-ant-secretvalue1234567890abcdef');
     const approvalCtx = makeContext();

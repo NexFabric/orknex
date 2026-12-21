@@ -1,4 +1,5 @@
 /** Pure logic of the interactive menu: texts, items, keys and drawing. No I/O (see menu.ts). */
+import { stripTerminalControls, stripTerminalControlsLine } from './core/terminal-text.js';
 import type { MenuLanguage } from './core/types.js';
 
 const TR = {
@@ -588,13 +589,15 @@ export function renderScreen(screen: Screen, color: boolean): string {
   const paint = (code: string, value: string): string => (color ? `\x1b[${code}m${value}\x1b[0m` : value);
   const rows = screen.items.map((item, i) => {
     const number = screen.numbers !== false && i < SHORTCUTS.length ? `${SHORTCUTS[i]}.` : '  ';
-    return i === screen.index ? paint('7;1', `> ${number} ${item.label} `) : `  ${number} ${item.label}`;
+    // Labels carry folder names; a name must not reach the terminal as a control sequence.
+    const label = stripTerminalControlsLine(item.label);
+    return i === screen.index ? paint('7;1', `> ${number} ${label} `) : `  ${number} ${label}`;
   });
   const wrap = (value: string): string => (screen.width === undefined ? value : wrapText(value, screen.width));
   return [
     paint('1;36', 'Orknex'),
     '',
-    ...screen.lines.map(wrap),
+    ...screen.lines.map((line) => wrap(stripTerminalControls(line))),
     '',
     ...rows.map(wrap),
     '',

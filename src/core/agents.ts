@@ -958,8 +958,8 @@ export function startAgent(
       'readOnly is not supported for cli "grok" (no way to refuse writes outside a report dir without prompting). Start grok normally and give it read/grep-only tasks, or use claude, codex or gemini for read-only reviews',
     );
   }
-  if (input.readOnly === true && input.cli !== 'claude' && input.cli !== 'gemini' && input.cli !== 'codex') {
-    throw new OrknexError('VALIDATION_ERROR', 'readOnly is only supported for cli "claude", "gemini" and "codex"');
+  if (input.readOnly === true && input.cli !== 'claude' && input.cli !== 'gemini') {
+    throw new OrknexError('VALIDATION_ERROR', 'readOnly is only supported for cli "claude" and "gemini" (codex would still run the commands your own codex rules allow, outside its sandbox)');
   }
   if (input.readOnly === true && input.cli === 'codex' && (input.webDomains ?? []).length > 0) {
     throw new OrknexError('VALIDATION_ERROR', 'webDomains is not supported for codex (its read-only sandbox has no network)');

