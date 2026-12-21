@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orknex — local-first orchestration for coding agents</title>
-<meta name="description" content="Run Claude Code, Codex, Gemini, Grok and more side by side in isolated tmux sessions. Agents talk through a local inbox. Every approval stays yours.">
+<meta name="description" content="Run Claude Code, Codex, Gemini, Grok and more side by side in isolated tmux sessions. Agents talk through a local inbox. You choose when they ask.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230e1116%27/%3E%3Cpath d=%27M9 22V10l14 12V10%27 fill=%27none%27 stroke=%27%237ee0b0%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Orknex — local-first orchestration for coding agents">
-<meta property="og:description" content="Run Claude Code, Codex, Gemini, Grok and more side by side in isolated tmux sessions. Agents talk through a local inbox. Every approval stays yours.">
+<meta property="og:description" content="Run Claude Code, Codex, Gemini, Grok and more side by side in isolated tmux sessions. Agents talk through a local inbox. You choose when they ask.">
 <meta property="og:url" content="https://nexfabric.github.io/orknex/">
 <meta property="og:site_name" content="Orknex">
 <meta property="og:image" content="https://nexfabric.github.io/orknex/og.png">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Orknex live stage: an orchestrator agent at the centre with four coding agents around it">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Orknex — local-first orchestration for coding agents">
-<meta name="twitter:description" content="Run Claude Code, Codex, Gemini, Grok and more side by side in isolated tmux sessions. Every approval stays yours.">
+<meta name="twitter:description" content="Run Claude Code, Codex, Gemini, Grok and more side by side in isolated tmux sessions. You choose when they ask.">
 <meta name="twitter:image" content="https://nexfabric.github.io/orknex/og.png">
 <link rel="canonical" href="https://nexfabric.github.io/orknex/">
 <style>
@@ -73,8 +73,8 @@
   <main>
   <section class="hero">
     <h1 data-l="en">Just orchestration.<br>No office politics.</h1><h1 data-l="tr">Sadece orkestrasyon.<br>Ofis politikası yok.</h1>
-    <p class="lead" data-l="en">Run several coding agents side by side, each in its own isolated terminal. They message each other, you watch everything in one place, and every approval stays yours.</p>
-    <p class="lead" data-l="tr">Birden fazla kodlama ajanını yan yana, her birini ayrı bir terminalde çalıştırın. Ajanlar birbirine mesaj atar, her şeyi tek yerden izlersiniz, her onay sizde kalır.</p>
+    <p class="lead" data-l="en">Run several coding agents side by side, each in its own isolated terminal. They message each other, you watch everything in one place, and you choose when they ask.</p>
+    <p class="lead" data-l="tr">Birden fazla kodlama ajanını yan yana, her birini ayrı bir terminalde çalıştırın. Ajanlar birbirine mesaj atar, her şeyi tek yerden izlersiniz, ne zaman size soracaklarını siz seçersiniz.</p>
     <div class="btns">
       <a class="primary" href="#start"><span data-l="en">Get started</span><span data-l="tr">Başlayın</span></a>
       <a class="ghost" href="https://github.com/NexFabric/orknex">GitHub</a>
@@ -96,9 +96,9 @@
         <p data-l="tr">Ajanlar yerel bir gelen kutusu (SQLite ve MCP araçları) üzerinden birbirine iş devreder. Orknex mesaj metnini terminale yapıştırmaz; boştaki ajana yalnızca yeni mesajı olduğunu kısa bir uyarıyla bildirir.</p>
       </div>
       <div class="card">
-        <h3 data-l="en">Approvals stay yours</h3><h3 data-l="tr">Onaylar sizde kalır</h3>
-        <p data-l="en">Orknex refuses launch flags that skip a CLI's own approval prompts, and it never answers them for you. You answer from your terminal: by attaching to the agent, or with a one-time code for simple prompts.</p>
-        <p data-l="tr">Orknex, bir ajan aracının kendi onay sorularını atlayan başlatma seçeneklerini reddeder ve bu soruları asla sizin yerinize yanıtlamaz. Siz kendi terminalinizden yanıtlarsınız: ajana bağlanarak ya da basit sorular için tek kullanımlık kodla.</p>
+        <h3 data-l="en">You choose the approvals</h3><h3 data-l="tr">Onayları siz ayarlarsınız</h3>
+        <p data-l="en">Orknex refuses launch flags that skip a CLI's own approval prompts, and it never answers them for you. Claude agents in auto mode (the default for helpers started by agents) approve what Claude Code judges safe without asking. You answer the rest from your terminal: by attaching to the agent, or with a one-time code for simple prompts.</p>
+        <p data-l="tr">Orknex, bir ajan aracının kendi onay sorularını atlayan başlatma seçeneklerini reddeder ve bu soruları asla sizin yerinize yanıtlamaz. auto modundaki Claude ajanları (ajanların başlattığı yardımcılarda varsayılan) Claude Code'un güvenli bulduğu işlemleri sormadan yapar. Size sorulanları kendi terminalinizden yanıtlarsınız: ajana bağlanarak ya da basit sorular için tek kullanımlık kodla.</p>
       </div>
     </div>
   </section>
