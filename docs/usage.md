@@ -192,3 +192,5 @@ dragging to select text. A plain drag copies the selection and shows "✓ Copied
 - [CONTRIBUTING.md](../CONTRIBUTING.md): setup, the merge gate, and the rules for code changes.
 - [SECURITY.md](../SECURITY.md): supported versions, private vulnerability reporting, and known limits.
 - [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md): community standards (Contributor Covenant 2.1).
+
+**A folder is refused at start.** tmux cannot open a folder whose path contains `#[` or ends with `;`; rename it.

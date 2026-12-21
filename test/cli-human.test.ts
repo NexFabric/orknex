@@ -225,6 +225,7 @@ describe('unknown command', () => {
     const { closestCommand } = await import('../src/cli.js');
     expect(closestCommand('lst', ['list', 'stop', 'start'])).toBe('list');
     expect(closestCommand('doctor', ['list', 'stop', 'start'])).toBeNull();
+    expect(closestCommand('stauts', ['start', 'status'])).toBe('status');
   });
 
   it('prints one short line, exits non-zero, and keeps the JSON envelope', () => {

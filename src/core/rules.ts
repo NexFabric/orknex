@@ -1414,7 +1414,12 @@ export function buildLaunchCommand(
     if (!(CLAUDE_SETTING_SOURCES as readonly string[]).includes(sources)) {
       denyPolicy(`Invalid Claude setting sources "${sources}"`);
     }
-    args.push('--setting-sources', sources);
+    if (readOnly !== undefined) {
+      // Read-only must not inherit allow rules or MCP servers from the operator's own settings either.
+      args.push('--setting-sources', '', '--strict-mcp-config');
+    } else {
+      args.push('--setting-sources', sources);
+    }
   }
 
   if (rule.cli === 'claude' && params.claudeModel !== undefined) {

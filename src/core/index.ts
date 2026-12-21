@@ -184,5 +184,6 @@ export {
   type TaskDependency,
   type TaskItem,
   type TaskStatus,
+  taskIdempotencyKey,
 } from './tasks.js';
 export * from './retention.js';

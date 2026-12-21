@@ -3521,7 +3521,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         }
         if (state.diffLoading === agentId) return;
         state.diffLoading = agentId;
-        fetch('/api/diff?agent=' + encodeURIComponent(agentId))
+        fetch('api/diff?agent=' + encodeURIComponent(agentId))
           .then((res) => {
             if (!res.ok) throw new Error('diff');
             return res.text();
@@ -3672,7 +3672,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
         }
         params.set('lines', String(state.screenLines));
 
-        const es = new EventSource('/api/events?' + params.toString());
+        const es = new EventSource('api/events?' + params.toString());
         state.source = es;
 
         es.addEventListener('snapshot', (event) => {
@@ -3699,7 +3699,7 @@ export function renderPanelHtml(nonce: string, language: MenuLanguage = 'tr'): s
             errorText.textContent = '${p('Bağlantı kesildi, yeniden bağlanılıyor...', 'Disconnected, reconnecting...')}';
             const probe = new AbortController();
             const probeTimer = setTimeout(() => probe.abort(), 1500);
-            fetch('/api/events?check=1', { signal: probe.signal })
+            fetch('api/events?check=1', { signal: probe.signal })
               .then((res) => {
                 clearTimeout(probeTimer);
                 if (res.status === 503) {

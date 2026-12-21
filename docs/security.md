@@ -73,6 +73,7 @@ operator parent keeps today's behaviour (panel + notification). The alert never 
 
 **Read-only analysis profile.** `orknex start --read-only [--web-domains a.com,b.com]`
 (MCP `agent_start` `readOnly` / `webDomains`), `claude` and `gemini` only (`grok` and `codex` are refused, see below).
+A read-only `claude` also loads none of your settings files and no other MCP server, so your own allow rules do not apply.
 The approval mode stays (`manual` / `request-review`); Orknex only pre-allows a generated, validated list:
 
 | CLI | Runs without a prompt | Denied |

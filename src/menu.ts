@@ -202,6 +202,8 @@ function readCli<T>(args: string[]): { data: T } | { error: string } {
     encoding: 'utf8',
     stdio: ['inherit', 'pipe', 'pipe'],
     env: childEnv(),
+    // Long task lists pass the 1 MB default and would reach the parser cut off.
+    maxBuffer: 64 * 1024 * 1024,
   });
   try {
     const envelope = JSON.parse(result.stdout.trim().split('\n').pop() ?? '') as Envelope<T>;
@@ -953,7 +955,11 @@ async function panel(): Promise<void> {
         await message(elsewhereText(port));
         return;
       }
-      process.kill(old, 'SIGTERM');
+      try {
+        process.kill(old, 'SIGTERM');
+      } catch {
+        // Exited by itself.
+      }
       fs.rmSync(panelPidFile(), { force: true });
       for (let i = 0; i < 25 && (await panelIsUp(port)); i += 1) {
         await new Promise((resolve) => setTimeout(resolve, 200));
@@ -977,7 +983,11 @@ async function panel(): Promise<void> {
   ];
   const picked = await choose(lines, [backItem(), ...(pid === null ? [] : [{ id: 'close', label: t('panelClose') }])]);
   if (picked === 'close' && pid !== null) {
-    process.kill(pid, 'SIGTERM');
+    try {
+      process.kill(pid, 'SIGTERM');
+    } catch {
+      // Already gone while this screen was open: closed is what was asked for.
+    }
     fs.rmSync(panelPidFile(), { force: true });
     panelAccessUrl = null;
     await message(t('panelClosed'));

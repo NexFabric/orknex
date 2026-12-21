@@ -585,14 +585,24 @@ export function liveTarget(
  */
 export function taskIdempotencyKey(db: Database.Database, taskId: string): string {
   const base = `task:${taskId}`;
-  const row = db
+  const rows = db
     .prepare(
-      `SELECT COUNT(*) AS n FROM messages
-       WHERE from_key = 'operator' AND cancelled_at IS NOT NULL
-         AND (idempotency_key = ? OR idempotency_key GLOB ?)`,
+      `SELECT idempotency_key AS k, cancelled_at FROM messages
+       WHERE from_key = 'operator' AND (idempotency_key = ? OR idempotency_key GLOB ?)`,
     )
-    .get(base, `${base}:r*`) as { n: number };
-  return row.n === 0 ? base : `${base}:r${row.n}`;
+    .all(base, `${base}:r*`) as Array<{ k: string; cancelled_at: string | null }>;
+  // The highest attempt still on record decides, not the row count: history clean-up may have removed earlier ones.
+  let latest = -1;
+  let cancelled = false;
+  for (const row of rows) {
+    const attempt = row.k === base ? 0 : Number(row.k.slice(base.length + 2));
+    if (attempt > latest) {
+      latest = attempt;
+      cancelled = row.cancelled_at !== null;
+    }
+  }
+  const next = latest < 0 ? 0 : latest + (cancelled ? 1 : 0);
+  return next === 0 ? base : `${base}:r${next}`;
 }
 
 /**

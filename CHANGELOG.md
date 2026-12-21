@@ -21,6 +21,11 @@ which writes `package.json`; the `vx.y.z` tag is created by hand after the merge
 - Folder names that tmux would misread are refused.
 - Safety fixes in worktree clean-up, operator-only commands and on-screen folder names. Updating is strongly recommended.
 - The read-only profile is no longer offered for Codex, because it could not be guaranteed. Claude and Gemini keep it.
+- The web panel's sign-in is no longer sent to other local servers.
+- Read-only Claude agents no longer inherit your own allow rules or MCP servers.
+- The menu no longer fails on very long task lists or when the panel closes by itself.
+- A retried task is no longer lost after history clean-up; restart notices mark quoted task text as untrusted.
+- Better "did you mean" for swapped letters.
 - The web panel link is described correctly: it is private and works until the panel is stopped.
 
 ## [0.2.3] - 2026-12-20

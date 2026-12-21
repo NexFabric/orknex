@@ -1318,7 +1318,9 @@ describe('Orknex read-only local UI panel', () => {
 
     const login = await httpGetRaw(port, `/?k=${token}`, anon);
     expect(login.status).toBe(303);
-    expect(login.headers.location).toBe('/');
+    // Served from a secret folder: a cookie with Path=/ would reach every other server on 127.0.0.1.
+      expect(login.headers.location).toMatch(/^\/p\/[0-9a-f]{32}\/$/);
+      expect(String(login.headers['set-cookie']?.[0])).toContain(`Path=${login.headers.location}`);
     const setCookie = String(login.headers['set-cookie']?.[0] ?? '');
     expect(setCookie).toContain(`orknex_panel=${token}`);
     expect(setCookie).toContain('HttpOnly');

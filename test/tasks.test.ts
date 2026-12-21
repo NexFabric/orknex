@@ -19,6 +19,7 @@ import {
   openDatabase,
   startAgent,
   stopAgent,
+  taskIdempotencyKey,
   type CallerContext,
   type OrknexContext,
   type TmuxClient,
@@ -592,5 +593,20 @@ describe('orknex task CLI', () => {
     }
     // Listing worktrees stays allowed.
     expect(OPERATOR_ONLY_BASH_DENY).not.toContain('Bash(orknex worktrees:*)');
+  });
+});
+
+describe('task attempt keys after history clean-up', () => {
+  const db = (rows: Array<[string, string | null]>): Database.Database => {
+    const memory = new Database(':memory:');
+    memory.exec('CREATE TABLE messages (from_key TEXT, idempotency_key TEXT, cancelled_at TEXT)');
+    for (const [key, cancelled] of rows) memory.prepare("INSERT INTO messages VALUES ('operator', ?, ?)").run(key, cancelled);
+    return memory;
+  };
+
+  it('follows the highest attempt on record, not the number of rows left', () => {
+    expect(taskIdempotencyKey(db([]), 't1')).toBe('task:t1');
+    expect(taskIdempotencyKey(db([['task:t1:r2', 'x']]), 't1')).toBe('task:t1:r3');
+    expect(taskIdempotencyKey(db([['task:t1:r1', null]]), 't1')).toBe('task:t1:r1');
   });
 });
